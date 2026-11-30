@@ -1,6 +1,28 @@
 (function () {
   'use strict';
-  document.querySelectorAll('[data-retry]').forEach(function (button) {
-    button.addEventListener('click', function () { location.reload(); });
+  // This script runs before deferred data: a hung data request must not delay it.
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest && event.target.closest('[data-retry]');
+    if (button) { location.reload(); return; }
+    var skip = event.target.closest && event.target.closest('.skip-link');
+    if (!skip) return;
+    var target = document.querySelector(skip.getAttribute('href'));
+    if (target && !target.getClientRects().length && skip.getAttribute('href') === '#meetwrap') {
+      var opponents = document.getElementById('oppwrap');
+      target = opponents && opponents.getClientRects().length ? opponents : document.getElementById('app');
+    }
+    if (!target || target.hidden) { event.preventDefault(); return; }
+    event.preventDefault();
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'nearest'});
   });
+  setTimeout(function () {
+    var loading = document.getElementById('loading');
+    var error = document.getElementById('dataerror');
+    if (!loading || loading.hidden || !error) return;
+    window.__dataFailed = true;
+    loading.hidden = true;
+    error.hidden = false;
+    error.setAttribute('role', 'alert');
+  }, 15000);
 })();

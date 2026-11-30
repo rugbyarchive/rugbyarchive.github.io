@@ -17,15 +17,18 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3864'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='7' transform='rotate(-35 16 16)' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M11 21 L21 11' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M13.5 16.5 L15.5 18.5 M16.5 13.5 L18.5 15.5' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E">
 <title>Nuck's Rugby Archive — Score Normalisation</title>
 <link rel="preload" href="assets/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/styles.css?v=b4aac4b81da4deae">
+<link rel="stylesheet" href="assets/styles.css?v=97e9dfe9fd126c20">
 <!-- loaded here, not at the foot, so the theme is set before the first paint -->
 <script src="assets/theme.js?v=17ddb5f92c9146c0"></script>
 <link rel="canonical" href="https://rugbyarchive.github.io/scoring.html">
 <link rel="stylesheet" href="assets/mobile.css?v=14c8f6a885d74e39">
 <script src="assets/table-accessibility.js?v=060379403c6d8141" defer></script>
 <script src="assets/safe-html.js?v=8fe16e3a13ddc054" defer></script>
+<script src="assets/recovery.js?v=0fe4c3e22d34cda4"></script>
 </head>
 <body>
+<a class="skip-link" href="#tablewrap">Skip to results</a>
+<a class="skip-link skip-controls" href="#app">Skip to controls</a>
 
 <header class="topbar">
   <div class="brand">
@@ -42,6 +45,7 @@
   <div class="buildinfo" id="buildinfo"></div>
 </header>
 
+<noscript><style>#loading,.skip-link{display:none!important}</style><div class="no-script-message"><h2>This interactive tool needs JavaScript</h2><p>Enable JavaScript to use filters, rankings and charts. You can still <a href="discover.html">browse team histories and rivalries</a> or <a href="about.html">read about the archive</a>.</p></div></noscript>
 <div id="loading" class="loading">
   <div class="spinner"></div>
   <p>Loading the archive…</p>
@@ -60,7 +64,7 @@
      complete set for both sides.</p>
 </div>
 
-<main id="app" class="sc" hidden>
+<main tabindex="-1" id="app" class="sc" hidden>
 
   <section class="intro">
     <h2>What this page does</h2>
@@ -100,7 +104,7 @@
   <section class="cards sccards" id="sccards"></section>
 
   <section class="scbody">
-    <aside class="eraref">
+    <aside class="eraref" tabindex="0" aria-label="Scoring systems and coverage reference">
       <div class="card-label">The scoring systems <em class="hint" id="src"></em></div>
       <table class="mini" id="eratable"></table>
       <p class="chartnote" id="goalsnote"></p>
@@ -111,10 +115,10 @@
     <div class="sctable">
       <div class="tablebar">
         <div class="count"><b id="rowcount">0</b> matches</div>
-        <div class="tablebar-right"><span class="perf" id="perf"></span></div>
+        <div class="tablebar-right"><span class="perf" id="perf" hidden></span></div>
       </div>
       <div class="tablehead" id="tablehead"></div>
-      <div class="tablewrap" id="tablewrap">
+      <div class="tablewrap" id="tablewrap" tabindex="0" aria-label="Results; use arrow keys to scroll">
         <div class="tablespacer" id="tablespacer"></div>
         <div class="tablebody" id="tablebody"></div>
         <div class="empty" id="empty" hidden>
@@ -132,6 +136,5 @@
 <script src="assets/scoring.js?v=2ba6b05d8a42e059" defer></script>
 <script src="assets/analytics.js?v=a8221e265d10dc6f" defer></script>
 <script src="assets/mobile.js?v=e94d9be2a5682242" defer></script>
-<script src="assets/recovery.js?v=c9f55a84d2cc71f1" defer></script>
 </body>
 </html>

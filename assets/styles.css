@@ -1567,3 +1567,9 @@ html[data-theme="light"]{--win:#246d4e;--draw:#725917}
 }
 
 [data-rugby-table]{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0}
+
+/* Bypass repeated controls without exposing technical URL fragments. */
+.skip-link{position:fixed;left:12px;top:10px;z-index:10000;transform:translateY(-200%);padding:12px 18px;background:var(--panel);color:var(--t-accent);border:2px solid currentColor}
+.skip-link:focus{transform:none}
+.skip-controls{left:12px}
+.no-script-message{margin:24px;padding:24px;border:1px solid var(--line);line-height:1.6}

@@ -17,7 +17,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3864'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='7' transform='rotate(-35 16 16)' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M11 21 L21 11' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M13.5 16.5 L15.5 18.5 M16.5 13.5 L18.5 15.5' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E">
 <title>Nuck's Rugby Archive — the Super Filter</title>
 <link rel="preload" href="assets/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/styles.css?v=b4aac4b81da4deae">
+<link rel="stylesheet" href="assets/styles.css?v=97e9dfe9fd126c20">
 <!-- loaded here, not at the foot, so the theme is set before the first paint -->
 <script src="assets/theme.js?v=17ddb5f92c9146c0"></script>
 <link rel="canonical" href="https://rugbyarchive.github.io/">
@@ -25,9 +25,12 @@
 <script src="assets/table-accessibility.js?v=060379403c6d8141" defer></script>
 <script src="assets/safe-html.js?v=8fe16e3a13ddc054" defer></script>
 
+<script src="assets/recovery.js?v=0fe4c3e22d34cda4"></script>
 <script id="archive-dataset" type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Nuck’s Rugby Archive", "description": "An evolving sourced archive of men’s rugby fixtures. Coverage and individual fields may be incomplete.", "url": "https://rugbyarchive.github.io/", "temporalCoverage": "1871-03-27/2026-11-29", "distribution": {"@type": "DataDownload", "contentUrl": "https://rugbyarchive.github.io/data/archive-data.js", "encodingFormat": "application/javascript"}}</script>
 </head>
 <body>
+<a class="skip-link" href="#tablewrap">Skip to results</a>
+<a class="skip-link skip-controls" href="#app">Skip to controls</a>
 
 <header class="topbar">
   <div class="brand">
@@ -44,6 +47,7 @@
   <div class="buildinfo" id="buildinfo"></div>
 </header>
 
+<noscript><style>#loading,.skip-link{display:none!important}</style><div class="no-script-message"><h2>This interactive tool needs JavaScript</h2><p>Enable JavaScript to use filters, rankings and charts. You can still <a href="discover.html">browse team histories and rivalries</a> or <a href="about.html">read about the archive</a>.</p></div></noscript>
 <div id="loading" class="loading">
   <div class="spinner"></div>
   <p>Loading the archive…</p>
@@ -55,7 +59,7 @@
   <button type="button" class="ghostbtn" data-retry>Try again</button>
 </div>
 
-<main id="app" hidden>
+<main tabindex="-1" id="app" hidden>
 
   <aside class="filters" id="filters">
     <div class="filters-head">
@@ -424,7 +428,7 @@
     <div class="matchtable" role="table"
          aria-label="Matches matching the current filters">
       <div class="tablehead" id="tablehead" role="row"></div>
-      <div class="tablewrap" id="tablewrap">
+      <div class="tablewrap" id="tablewrap" tabindex="0" aria-label="Results; use arrow keys to scroll">
         <div class="tablespacer" id="tablespacer" aria-hidden="true"></div>
         <div class="tablebody" id="tablebody" role="rowgroup"></div>
         <div class="empty" id="empty" hidden>
@@ -444,7 +448,7 @@
 <script id="legacy-match-data" type="application/json" data-src="data/legacy-match-links.js?v=425d40072e1f4720"></script>
 <script src="assets/flags.js?v=046eb44506519478" defer></script>
 <script src="assets/insights.js?v=62f950a95ad45b06" defer></script>
-<script src="data/ranking-records.js?v=60f1a2aa102b1289" defer></script>
+<script src="data/ranking-records.js?v=e3f703de741d86d4" defer></script>
 <script src="assets/ranking-records.js?v=7546b0a5b12e4504" defer></script>
 <script src="assets/filter-charts.js?v=f828cbe32fb9efe3" defer></script>
 <script src="assets/link-state.js?v=116ba30a4b46a8ed" defer></script>
@@ -453,6 +457,5 @@
 <script src="assets/app.js?v=4dcacce66abe4d14" defer></script>
 <script src="assets/analytics.js?v=a8221e265d10dc6f" defer></script>
 <script src="assets/mobile.js?v=e94d9be2a5682242" defer></script>
-<script src="assets/recovery.js?v=c9f55a84d2cc71f1" defer></script>
 </body>
 </html>

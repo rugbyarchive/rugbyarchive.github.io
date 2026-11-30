@@ -18,6 +18,7 @@ const path = require('node:path');
       'table-accessibility',
       'scoring-scope',
       'scoring-transitions',
+      'loading-bypass',
       'share-links',
       'archive-loading',
       'rankings-links',
