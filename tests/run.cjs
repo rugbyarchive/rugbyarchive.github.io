@@ -20,6 +20,7 @@ const path = require('node:path');
       'scoring-transitions',
       'loading-bypass',
       'quarantine',
+      'opponent-perspective',
       'share-links',
       'archive-loading',
       'rankings-links',

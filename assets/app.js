@@ -171,7 +171,8 @@ function passes(i) {
     var ranks, hf = S.rankSource === 'world' ? F.home_wr_rank : F.home_rank_before;
     var af = S.rankSource === 'world' ? F.away_wr_rank : F.away_rank_before;
     if (S.rankSource === 'world' && !r[F.wr_available]) return false;
-    if (t >= 0) ranks = [h === t ? r[af] : r[hf]];
+    var perspective = perspectiveIndex();
+    if (perspective >= 0) ranks = [h === perspective ? r[af] : r[hf]];
     else ranks = [r[hf], r[af]];
     var ok = false;
     for (var k = 0; k < ranks.length; k++) {
@@ -187,9 +188,12 @@ function passes(i) {
 }
 
 /* Result letter from the point of view we are analysing:
-   the selected team if there is one, otherwise the home team. */
+   the selected team, otherwise the selected opponent, otherwise the home team. */
+function perspectiveIndex() { return S.teamI >= 0 ? S.teamI : S.oppI; }
+function perspectiveName() { return S.team || S.opp || ""; }
+
 function outcome(r) {
-  var t = S.teamI;
+  var t = perspectiveIndex();
   var mine, theirs;
   if (t >= 0 && r[F.away] === t) { mine = r[F.away_score]; theirs = r[F.home_score]; }
   else { mine = r[F.home_score]; theirs = r[F.away_score]; }
@@ -197,7 +201,7 @@ function outcome(r) {
 }
 
 function myScores(r) {
-  var t = S.teamI;
+  var t = perspectiveIndex();
   if (t >= 0 && r[F.away] === t) return [r[F.away_score], r[F.home_score], true];
   return [r[F.home_score], r[F.away_score], false];
 }
@@ -1459,7 +1463,7 @@ function activeFilters() {
         ["marginMin", "marginMax"]);
   }
   if (S.oppRankMin !== null || S.oppRankMax !== null) {
-    add("opprank", (S.rankSource === "world" ? "World Rugby: " : "Archive: ") + (team ? "opponent" : "a side") + " ranked " +
+    add("opprank", (S.rankSource === "world" ? "World Rugby: " : "Archive: ") + (hasPerspective() ? "opponent" : "a side") + " ranked " +
         (S.oppRankMin === null ? "1" : S.oppRankMin) + "–" +
         (S.oppRankMax === null ? "any" : S.oppRankMax) + " at the time",
         ["oppRankMin", "oppRankMax"]);
@@ -1490,7 +1494,7 @@ function renderChips() {
 
 function renderAnalysis(a) {
   var team = S.team;
-  var persp = team || "the home team";
+  var persp = perspectiveName() || "the home team";
   document.getElementById("an-title").textContent =
     team ? team : (S.opp ? S.opp + " — all matches" : "Every match");
   var bits = activeFilters().map(function (f) { return f.label; });
@@ -1650,7 +1654,7 @@ function refresh() {
   var a = analyse(view);
   renderAnalysis(a);
   window.renderRankingRecords(S.team, S.opp);
-  window.RugbyInsights.render(D, view, S.teamI, a, function(source,lo,hi){
+  window.RugbyInsights.render(D, view, perspectiveIndex(), a, function(source,lo,hi){
     S.rankSource=source;S.oppRankMin=lo;S.oppRankMax=hi;syncControls();refresh();
   });
   drawHead();
@@ -1660,8 +1664,8 @@ function refresh() {
      toolbar next to the match count as though the two were comparable.
      verify_site.py times this independently and never read the element. */
   lastRefreshMs = performance.now() - t0;
-  window.FilterCharts.render({team:S.teamI>=0?S.team:null,from:S.yearFrom,to:S.yearTo,stats:a,
-    rows:view.map(function(i){var r=ROWS[i],sc=myScores(r);return {date:r[F.date],pf:sc[0],pa:sc[1],archiveRank:r[r[F.home]===S.teamI?F.away_rank_before:F.home_rank_before],worldRank:r[F.wr_available]?r[r[F.home]===S.teamI?F.away_wr_rank:F.home_wr_rank]:null};}),
+  window.FilterCharts.render({team:perspectiveName()||null,from:S.yearFrom,to:S.yearTo,stats:a,
+    rows:view.map(function(i){var r=ROWS[i],sc=myScores(r);return {date:r[F.date],pf:sc[0],pa:sc[1],archiveRank:r[r[F.home]===perspectiveIndex()?F.away_rank_before:F.home_rank_before],worldRank:r[F.wr_available]?r[r[F.home]===perspectiveIndex()?F.away_wr_rank:F.home_wr_rank]:null};}),
     open:function(from,to){S.yearFrom=from;S.yearTo=to;syncControls();refresh();}
   });
   writeHash();
@@ -2227,7 +2231,7 @@ function exportCSV() {
     BD_HEAD.slice(0, HALF).forEach(function (h) { bdHead.push(side + " " + h); });
   });
   var head = ["Date", "Day", "Home", "Home Score", "Away Score", "Away",
-              "Result (" + (S.team || "home") + ")", "Margin", "Competition",
+              "Result (" + (perspectiveName() || "home") + ")", "Margin", "Competition",
               "Trophy", "Match Type", "Stadium", "City", "Country", "Attendance",
               "Neutral", "World Cup", "Counts for rankings", "Full international",
               "Sides",
