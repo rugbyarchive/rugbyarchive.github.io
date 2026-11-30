@@ -19,6 +19,7 @@ const path = require('node:path');
       'scoring-scope',
       'scoring-transitions',
       'loading-bypass',
+      'quarantine',
       'share-links',
       'archive-loading',
       'rankings-links',

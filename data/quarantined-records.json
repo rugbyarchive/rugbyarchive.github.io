@@ -1,0 +1,20 @@
+[
+  {
+    "id": "GEO-USA-2009-06-22-001",
+    "canonical_id": "USA-GEO-2009-06-21-001",
+    "reason": "Duplicate with teams reversed and the report publication date used as the match date. World Rugby dates the Bowl final to Sunday 21 June; its Monday 22 June report describes the same USA 31-13 Georgia result.",
+    "sources": [
+      "https://www.world.rugby/beta/match/11035",
+      "https://www.world.rugby/news/24451/usa-close-in-on-georgia"
+    ]
+  },
+  {
+    "id": "ISR-BIH-2008-09-06-001",
+    "canonical_id": "ISR-CYP-2008-09-06-001",
+    "reason": "Misattributed duplicate: Israel 23-14 Cyprus is already present. The Cyprus union results and World Rugby fixture identify Cyprus, not Bosnia and Herzegovina, as the opponent on 6 September 2008.",
+    "sources": [
+      "https://www.cyprus-rugby.com/international-rugby/past-fixtures-and-results",
+      "https://www.world.rugby/beta/match/10697"
+    ]
+  }
+]
