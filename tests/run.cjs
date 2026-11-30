@@ -22,6 +22,7 @@ const path = require('node:path');
       'quarantine',
       'opponent-perspective',
       'toggle-states',
+      'general-feedback',
       'share-links',
       'archive-loading',
       'rankings-links',

@@ -34,6 +34,7 @@
       <a href="rankings.html">Rankings Time Machine</a>
       <a href="head-to-head.html">Head to Head</a>
       <a href="scoring.html">Score Normalisation</a>
+      <a href="discover.html">Explore teams</a>
       <a href="about.html">About</a>
     </nav>
       <div class="themeswitch" id="themeswitch" role="group" aria-label="Colour theme"><button type="button" data-theme="terminal" aria-pressed="true" class="on">Terminal</button><button type="button" data-theme="light" aria-pressed="false">Light</button></div>
@@ -42,11 +43,11 @@
 </header>
 
 <main class="about report-page">
-<h2>Report a match error</h2>
-<p>Spotted something that needs correcting? Share what you found. Reports are reviewed before any changes are made to the archive.</p>
+<h2 id="report-heading">Report a match error</h2>
+<p id="report-intro">Spotted something that needs correcting? Share what you found. Reports are reviewed before any changes are made to the archive.</p>
 <p id="report-loading" role="status">Loading match details…</p>
 <form id="report-form" hidden>
-<fieldset><legend>Match being reported</legend>
+<fieldset id="report-match"><legend>Match being reported</legend>
 <label for="report-fixture">Fixture</label><input id="report-fixture" name="fixture" readonly>
 <label for="report-id">Match ID</label><input id="report-id" name="match_id" readonly>
 <input name="match_url" id="report-url" type="hidden"><input name="archive_build" id="report-build" type="hidden">
@@ -70,7 +71,7 @@
 <script src="data/page-meta.js?v=5648c6c33b573261" defer></script>
 <script src="assets/report-config.js?v=331217d1c9f52d77" defer></script>
 <script src="assets/data-loader.js?v=e67c5c96fb995973" defer></script>
-<script src="assets/report.js?v=578c416ed1539426" defer></script>
+<script src="assets/report.js?v=8ebb6d8274776cd3" defer></script>
 <script src="assets/analytics.js?v=a8221e265d10dc6f" defer></script>
 <script src="assets/mobile.js?v=e94d9be2a5682242" defer></script>
 </body></html>

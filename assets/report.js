@@ -2,16 +2,18 @@
   "use strict";
   var form = document.getElementById('report-form'), loading = document.getElementById('report-loading');
   var status = document.getElementById('report-status'), send = document.getElementById('report-send');
-  var data=window.RUGBY_PAGE_META, id=new URLSearchParams(location.search).get('match');
+  var params=new URLSearchParams(location.search), general=params.get('general')==='1' && !params.has('match');
+  var data=window.RUGBY_PAGE_META, id=params.get('match');
   function recover(message){
     loading.textContent=message;var back=document.createElement('a');back.href='index.html';back.className='ghostbtn';back.textContent='Find a match in the archive';loading.appendChild(document.createElement('br'));loading.appendChild(back);
   }
   var load = window.RUGBY_LOAD;
   function bucket(key){var h=0;for(var i=0;i<key.length;i++)h=(Math.imul(h,31)+key.charCodeAt(i))>>>0;return h%64;}
   async function find(key){window.RUGBY_REPORT_ROWS=null;await load(data.report_shards[bucket(key)]);return window.RUGBY_REPORT_ROWS && Object.prototype.hasOwnProperty.call(window.RUGBY_REPORT_ROWS,key)?window.RUGBY_REPORT_ROWS[key]:null;}
-  if(!id){recover('Open a match in the archive and choose “Report an error” to identify the fixture.');return;}
-  if(!data){recover('The match details could not load. Please refresh or find the match again.');return;}
+  if(!id && !general){recover('Open a match in the archive and choose “Report an error” to identify the fixture.');return;}
+  if(!data && !general){recover('The match details could not load. Please refresh or find the match again.');return;}
   var row;
+  if (!general) {
   try{
     row=await find(id);
     if(!row){
@@ -21,13 +23,25 @@
     }
   }catch(error){recover('The match details could not load. Please refresh or find the match again.');return;}
   if(!row){recover('This match could not be identified in the current archive. Please find it again.');return;}
-  var fixture=row[0]+' — '+row[1]+' '+row[2]+'–'+row[3]+' '+row[4];
-  var matchUrl = new URL('index.html', location.href); matchUrl.hash = 'match=' + encodeURIComponent(id);
+  }
+  var fixture=general ? 'General site feedback' : row[0]+' — '+row[1]+' '+row[2]+'–'+row[3]+' '+row[4];
+  var matchUrl = new URL(general ? 'about.html#feedback' : 'index.html', location.href);
+  if (!general) matchUrl.hash = 'match=' + encodeURIComponent(id);
+  if (general) {
+    id=''; send.textContent='Send feedback';
+    document.getElementById('report-heading').textContent='Send general feedback';
+    document.getElementById('report-intro').textContent='Share an idea, ask a question, or tell us about a problem with the site. No match selection is needed.';
+    document.getElementById('report-match').hidden=true;
+    document.querySelector('label[for=report-category]').textContent='What is your feedback about?';
+    document.getElementById('report-category').innerHTML='<option value="">Choose a category</option><option>Using the site</option><option>Feature suggestion</option><option>Data or sources</option><option>Reuse question</option><option>Other</option>';
+    document.querySelector('label[for=report-message]').textContent='Your message (required)';
+    document.getElementById('report-message').placeholder='Tell us what you would like us to know.';
+  }
   document.getElementById('report-fixture').value = fixture;
   document.getElementById('report-id').value = id;
   document.getElementById('report-url').value = matchUrl.href;
   document.getElementById('report-back').href = matchUrl.href;
-  document.getElementById('report-build').value = data.meta.built;
+  document.getElementById('report-build').value = data && data.meta ? data.meta.built : '';
   loading.hidden = true; form.hidden = false;
   var endpoint = window.RUGBY_REPORT_ENDPOINT || '';
   var ready = /^https:\/\/formspree\.io\/f\/[a-zA-Z0-9]+$/.test(endpoint);
@@ -37,7 +51,7 @@
   form.addEventListener('submit', async function (event) {
     event.preventDefault();
     if (!ready || busy || !form.reportValidity()) return;
-    if (!document.getElementById('report-message').value.trim()) { status.textContent = 'Please describe the correction.'; return; }
+    if (!document.getElementById('report-message').value.trim()) { status.textContent = general ? 'Please enter your message.' : 'Please describe the correction.'; return; }
     busy = true; send.disabled = true; status.textContent = 'Sending your report…';
     var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); }, 20000);
     try {
@@ -45,8 +59,8 @@
       payload.set('fixture', fixture); payload.set('match_id', id); payload.set('match_url', matchUrl.href);
       var response = await fetch(endpoint, {method:'POST', body:payload, headers:{Accept:'application/json'}, signal:controller.signal});
       if (!response.ok) throw new Error('Rejected');
-      status.textContent = 'Thank you. Your report has been submitted for review. The match record has not been changed.';
-      send.textContent = 'Report submitted';
+      status.textContent = general ? 'Thank you. Your feedback has been submitted for review.' : 'Thank you. Your report has been submitted for review. The match record has not been changed.';
+      send.textContent = general ? 'Feedback submitted' : 'Report submitted';
     } catch (error) {
       status.textContent = error.name === 'AbortError' ? 'We could not confirm delivery. Your text is still here; please wait before trying again to avoid a duplicate report.' : 'The report could not be sent. Your text is still here. Please try again later.';
       send.disabled = false; busy = false;
