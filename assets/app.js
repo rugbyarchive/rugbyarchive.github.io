@@ -587,11 +587,11 @@ function statusChips(r) {
   var out = "";
   var fi = r[F.full_intl];
   if (fi === null) {
-    out += '<span class="st st-unk" title="The workbook records no answer for ' +
-           'this row">Test status not established</span>';
+    out += '<span class="st st-unk" title="The archive has not established Test status for ' +
+           'this match">Test status not established</span>';
   } else if (fi) {
     out += '<span class="st st-test" title="A full international - the ' +
-           'workbook\'s own Is Full International column says so">Test</span>';
+           'archive classifies this match as a Test">Test</span>';
   } else {
     out += '<span class="st st-nontest" title="Not a full international - a ' +
            'tour or representative fixture">Not a Test</span>';
@@ -602,7 +602,7 @@ function statusChips(r) {
     : '<span class="st st-norank" title="' +
       (r[F.match_class] === 0
         ? "No rating moved. Both sides are countries, but this match is "
-          + "excluded by name in the master workbook."
+          + "excluded from the archive ranking calculation."
         : "No rating moved: the rankings only change when both sides are "
           + "countries.") + '">No rating change</span>';
   if (r[F.neutral]) {
@@ -939,13 +939,13 @@ function drawerHTML(i) {
   /* ---- 4. record notes ---- */
   var notes = [];
   if (r[F.date_guessed]) {
-    notes.push("The date is stored as text in the workbook and could mean two " +
+    notes.push("The recorded date is ambiguous and could mean two " +
       "different days. It is read here as written, and no weekday is stated.");
   }
   notes.push("Test status: " + (r[F.full_intl] === null
-    ? "not established in the workbook."
-    : (r[F.full_intl] ? "a full international. The workbook's own column " +
-       "decides this, not the team roles."
+    ? "not established in the archive."
+    : (r[F.full_intl] ? "a full international. This classification " +
+       "is recorded separately from the team roles."
        : "not a full international.")));
   notes.push("Sides: " + MCLASS_LONG[r[F.match_class]] + ".");
   /* TWO ROWS ARE EXCLUDED FOR A REASON THIS SENTENCE DID NOT COVER, and it
@@ -957,14 +957,14 @@ function drawerHTML(i) {
     ? "this result moved both ratings."
     : (r[F.match_class] === 0
         ? "no rating moved, even though both sides are countries - this match "
-          + "is excluded by name in the master workbook itself."
+          + "is excluded from the archive ranking calculation."
         : "no rating moved. A match changes the rankings only when both sides "
           + "are countries.")));
   if (r[F.neutral]) {
     notes.push("Played at a neutral ground, so Home and Away here are the " +
       "fixture as listed and carry no home advantage.");
   }
-  notes.push("Spreadsheet row " + r[F.excel_row] + " of the master workbook.");
+  notes.push("Match ID: " + r[F.match_id] + ".");
   var noteHTML = "<ul class=\"dnotes\">" + notes.map(function (t) {
     return "<li>" + t + "</li>";
   }).join("") + "</ul>";
@@ -2233,7 +2233,7 @@ function exportCSV() {
               "Sides",
               "Home rank before",
               "Home rating before", "Away rank before", "Away rating before"]
-             .concat(bdHead, ["Excel row"]);
+             .concat(bdHead, ["Match ID"]);
   var out = [head.join(",")];
   var q = window.RUGBY_CSV.quote;
   for (var k = 0; k < view.length; k++) {
@@ -2264,7 +2264,7 @@ function exportCSV() {
       r[F.home_rating_before] === null ? "" : r[F.home_rating_before],
       r[F.away_rank_before] === null ? "" : r[F.away_rank_before],
       r[F.away_rating_before] === null ? "" : r[F.away_rating_before]]
-      .concat(bd, [r[F.excel_row]]).map(q).join(","));
+      .concat(bd, [r[F.match_id]]).map(q).join(","));
   }
   window.RUGBY_CSV.download(out, "nucks-rugby-archive-filtered.csv");
 }

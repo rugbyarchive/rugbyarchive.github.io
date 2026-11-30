@@ -436,14 +436,14 @@ function exportCSV() {
         return n.replace(/^home_/, "Home ").replace(/^away_/, "Away ")
                 .replace(/_/g, " ");
       }))
-      .concat(["Own-era home", "Own-era away", "Adds up?", "Excel row"])
+      .concat(["Own-era home", "Own-era away", "Adds up?", "Match ID"])
       .map(q).join(",")
   ];
   view.forEach(function (d) {
     out.push([d.r[F.date], homeName(d.r), awayName(d.r), d.hs, d.as,
       d.nh, d.na, d.swing, d.flips ? "yes" : "no"]
       .concat(d.b)
-      .concat([d.eh, d.ea, d.reconciles ? "yes" : "no", d.r[F.excel_row]])
+      .concat([d.eh, d.ea, d.reconciles ? "yes" : "no", d.r[F.match_id]])
       .map(q).join(","));
   });
   window.RUGBY_CSV.download(out, "scores-restated-" + S.target + ".csv");

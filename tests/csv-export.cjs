@@ -33,6 +33,19 @@ const fs = require('node:fs');
     const data = fs.readFileSync(await d.path());
     assert.deepEqual([...data.subarray(0, 3)], [239, 187, 191]);
     assert(data.toString('utf8').split('\r\n').length > 2);
+    if (page === 'index' || page === 'scoring') {
+      const text = data.toString('utf8');
+      assert(text.includes('Match ID'));
+      assert(!text.includes('Excel row'));
+      const ids = await p.evaluate(() => {
+        const d = window.RUGBY_DATA;
+        return d.rows.map((r) => r[d.fields.indexOf('match_id')]);
+      });
+      assert(
+        ids.some((id) => text.includes(id)),
+        'Export must contain actual stable IDs',
+      );
+    }
   }
   assert.deepEqual(errors, []);
   await b.close();
