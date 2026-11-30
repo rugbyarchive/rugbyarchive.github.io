@@ -1550,3 +1550,9 @@ html[data-theme="light"] :is(.h2h .rk,.sc .bd,.lastmatches li span,.card-label .
 html[data-theme="light"] .chartbox .axis{fill:var(--muted)}
 html[data-theme="light"] .tag.rwc{color:#735c19}
 html[data-theme="light"]{--win:#246d4e;--draw:#725917}
+
+/* Source citations must not inherit the browser's dark-blue default. */
+.match-evidence a, .match-evidence a:visited {
+  color:var(--t-accent); text-decoration:underline;
+  text-underline-offset:3px; display:inline-block; min-height:24px;
+}

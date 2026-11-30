@@ -1183,6 +1183,11 @@ function syncHeadScroll() {
 function grabFocus() {
   var a = document.activeElement;
   if (!a) return null;
+  var drawer = a.closest && a.closest(".drawer");
+  if (drawer) {
+    var targets = Array.from(drawer.querySelectorAll('a,button,input,select,textarea,[tabindex]'));
+    return {drawer:drawer.id, index:targets.indexOf(a)};
+  }
   if (a.hasAttribute && a.hasAttribute("data-exp")) {
     return '[data-exp="' + a.getAttribute("data-exp") + '"]';
   }
@@ -1193,7 +1198,11 @@ function grabFocus() {
 }
 function restoreFocus(sel) {
   if (!sel) return;
-  var el = document.querySelector(sel);
+  var el;
+  if (typeof sel === "object") {
+    var drawer = document.getElementById(sel.drawer);
+    el = drawer && drawer.querySelectorAll('a,button,input,select,textarea,[tabindex]')[sel.index];
+  } else el = document.querySelector(sel);
   if (el) el.focus({ preventScroll: true });
 }
 
@@ -2183,7 +2192,7 @@ function readHash(raw) {
   ['oppRankMin','oppRankMax'].forEach(function(k){schema[k]=L.integer(1,TEAMS.length);});
   var patch=L.parse(raw===undefined?location.hash:raw,schema,[['dateFrom','dateTo'],['yearFrom','yearTo'],['marginMin','marginMax'],['oppRankMin','oppRankMax']]);
   if(patch===null)return false;
-  Object.assign(S,LINK_DEFAULTS,patch);return true;
+  Object.assign(S,LINK_DEFAULTS,{dows:[]},patch);return true;
 }
 
 window.addEventListener("hashchange", function () {

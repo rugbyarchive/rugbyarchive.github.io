@@ -447,8 +447,9 @@ function chooseSource(source, link) {
   function apply() {
     if (request !== sourceRequest) return;
     status.hidden = true;
+    var followLatest = link ? link.day === null : S.day >= bounds()[1];
     S.source=source;S.unit=source==='world'?'snapshot':'day';S.cursor=null;S.compare='';S.sort='rank';S.dir=1;
-    var day=link && link.day!==null?link.day:S.day;
+    var day=followLatest?bounds()[1]:(link && link.day!==null?link.day:S.day);
     S.day=Math.max(bounds()[0],Math.min(bounds()[1],day));
     if(link){S.find=link.index>=0?nameAt(link.index,S.day):'';document.getElementById('f-find').value=S.find;}
     document.querySelectorAll('#f-source button').forEach(function(b){b.classList.toggle('on',b.dataset.v===S.source);b.setAttribute('aria-pressed',String(b.dataset.v===S.source));});
