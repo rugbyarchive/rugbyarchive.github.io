@@ -3,8 +3,8 @@
    Re-scores historical matches under any scoring system rugby has used.
 
    The scoring values come from RUGBY_DATA.scoring.rows, which the pipeline
-   reads out of the owner's own "Scoring Systems" sheet (SECTION 4). Nothing
-   here is hard-coded, so correcting rugby history is an Excel edit.
+   exports with any supported Match-ID-bound transition corrections. Original
+   scoring-era reconciliation is separate from the selected target system.
 
    Two numbers are computed per side:
      "as played"  - the score in the archive
@@ -142,17 +142,18 @@ function eraOf(year) {
 /* Everything we know about one restatable match. */
 function detail(i) {
   var r = ROWS[i], b = BREAK[i], y = +r[F.date].slice(0, 4);
+  var eraYear = (SC.original_era_years || {})[r[F.match_id]] || y;
   var tv = valuesFor(S.target);
   var bh = b.slice(0, HALF), ba = b.slice(HALF);
   var nh = pointsFrom(bh, tv), na = pointsFrom(ba, tv);
   var goals = y <= SC.goals_era_ends;
-  var eh = goals ? goalsFrom(bh) : pointsFrom(bh, valuesFor(y));
-  var ea = goals ? goalsFrom(ba) : pointsFrom(ba, valuesFor(y));
+  var eh = goals ? goalsFrom(bh) : pointsFrom(bh, valuesFor(eraYear));
+  var ea = goals ? goalsFrom(ba) : pointsFrom(ba, valuesFor(eraYear));
   var hs = r[F.home_score], as = r[F.away_score];
   var oldSign = hs === as ? 0 : (hs > as ? 1 : -1);
   var newSign = nh === na ? 0 : (nh > na ? 1 : -1);
   return {
-    i: i, r: r, b: b, year: y, goals: goals,
+    i: i, r: r, b: b, year: y, eraYear: eraYear, goals: goals,
     hs: hs, as: as, nh: nh, na: na, eh: eh, ea: ea,
     reconciles: (eh === hs && ea === as),
     flips: oldSign !== newSign,
@@ -271,12 +272,12 @@ function paint() {
       '<div class="num">' + (d.swing || "–") + "</div>" +
       '<div class="bd">' + d.b.slice(0, HALF).join("/") + "</div>" +
       '<div class="bd">' + d.b.slice(HALF).join("/") + "</div>" +
-      "<div>" + esc(eraOf(d.year)) + "</div>" +
+      "<div>" + esc(eraOf(d.eraYear)) + "</div>" +
       "<div>" + (d.reconciles
         ? '<span class="ok">yes</span>'
         : '<span class="no" title="' + (d.goals
             ? "goals = conversions + drop goals + goals from a mark"
-            : "under the " + d.year + " system") + '">' +
+            : "under the " + d.eraYear + " scoring values") + '">' +
           d.eh + "–" + d.ea + " ✕</span>") + "</div>" +
       "</div>";
   }

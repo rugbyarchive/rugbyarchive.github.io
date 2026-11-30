@@ -39,7 +39,15 @@ const assert = require('node:assert/strict');
     await p.waitForTimeout(100);
     for (let i = 0; i < count; i++) {
       assert.equal(
-        await targets.nth(i).evaluate((e) => e === document.activeElement),
+        await p.evaluate(
+          ({ rowId, i }) =>
+            document
+              .querySelector('#det-' + rowId)
+              .querySelectorAll('a,button,input,select,textarea,[tabindex]')[
+              i
+            ] === document.activeElement,
+          { rowId, i },
+        ),
         true,
         'Tab target ' + i + ' at ' + width,
       );
@@ -49,7 +57,15 @@ const assert = require('node:assert/strict');
       });
       await p.waitForTimeout(50);
       assert.equal(
-        await targets.nth(i).evaluate((e) => e === document.activeElement),
+        await p.evaluate(
+          ({ rowId, i }) =>
+            document
+              .querySelector('#det-' + rowId)
+              .querySelectorAll('a,button,input,select,textarea,[tabindex]')[
+              i
+            ] === document.activeElement,
+          { rowId, i },
+        ),
         true,
         'Scroll retained target ' + i,
       );

@@ -17,6 +17,7 @@ const path = require('node:path');
       'audit-critical',
       'table-accessibility',
       'scoring-scope',
+      'scoring-transitions',
       'share-links',
       'archive-loading',
       'rankings-links',

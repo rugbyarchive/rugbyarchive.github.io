@@ -781,7 +781,8 @@ function scoringBlock(r, i) {
       ' matches carry one.</p></section>';
   }
   var y = +r[F.date].slice(0, 4);
-  var era = valuesFor(y), latest = SC.rows[SC.rows.length - 1];
+  var eraYear = (SC.original_era_years || {})[r[F.match_id]] || y;
+  var era = valuesFor(eraYear), latest = SC.rows[SC.rows.length - 1];
   var checkable = era !== null;
   var sides = [
     { name: homeName(r), counts: b.slice(0, HALF), got: r[F.home_score] },
@@ -827,8 +828,8 @@ function scoringBlock(r, i) {
       pointsFrom(sides[1].counts, latest.slice(1)) + "</td><td></td></tr>"
     : "";
   var note = checkable
-    ? 'Counted under the points values in force in ' + y +
-      '. A "·" is a zero, not a gap.'
+    ? 'Counted using the ' + eraYear + ' scoring values' +
+      (eraYear !== y ? ' applicable to this match' : '') + '. A "·" is a zero, not a gap.'
     : "This archive holds no points table earlier than " + SC.rows[0][0] +
       ", so the " + y + " score is neither checked against the breakdown nor " +
       'restated. A "·" is a zero, not a gap.';
