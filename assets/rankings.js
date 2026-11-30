@@ -221,6 +221,7 @@ function paint() {
   for (var k = first; k < last; k++) html += rowHTML(rows[k]);
   bodyEl.style.transform = "translateY(" + (first * ROW_H) + "px)";
   bodyEl.innerHTML = html;
+  window.RUGBY_TABLE(headEl, bodyEl, rows.length, first, 'Rankings on the selected date');
 }
 
 function setText(id, v) { document.getElementById(id).textContent = v; }

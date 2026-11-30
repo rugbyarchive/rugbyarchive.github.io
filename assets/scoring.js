@@ -192,21 +192,23 @@ function build() {
   var flips = 0, bad = 0, biggest = null, restated = 0;
   for (var k = 0; k < ALL.length; k++) {
     var d = detail(ALL[k]);
+    // Goals and points are different units: retain early records in the archive,
+    // but do not turn their goal counts into point swings or changed winners.
+    if (d.goals) continue;
+    if (ti >= 0 && d.r[F.home] !== ti && d.r[F.away] !== ti) continue;
+    if (S.show === "flip" && !d.flips) continue;
+    if (S.show === "bad" && d.reconciles) continue;
     if (d.flips) flips++;
     if (!d.reconciles) bad++;
     if (!biggest || d.swing > biggest.swing) biggest = d;
     restated++;
-    if (ti >= 0 && d.r[F.home] !== ti && d.r[F.away] !== ti) continue;
-    if (S.show === "flip" && !d.flips) continue;
-    if (S.show === "bad" && d.reconciles) continue;
     view.push(d);
   }
 
   var tv = valuesFor(S.target);
   document.getElementById("sccards").innerHTML =
-    tile("Matches that can be restated", num(restated),
-         (100 * restated / SC.total_matches).toFixed(1) + "% of the archive — " +
-         "the rest record no try/kick breakdown") +
+    tile("Restatable matches in this view", num(restated),
+         (100 * restated / SC.total_matches).toFixed(1) + "% of the archive. Current team and result filters apply; goals-era records are excluded.") +
     tile("Results that CHANGE", num(flips),
          "the winner is different under " + eraLabel(S.target) + " values") +
     tile("Biggest swing in margin", biggest ? biggest.swing + " points" : "–",
@@ -280,6 +282,7 @@ function paint() {
   }
   body.style.transform = "translateY(" + (first * ROW_H) + "px)";
   body.innerHTML = out;
+  window.RUGBY_TABLE(document.getElementById('tablehead'), body, view.length, first, 'Scores under the selected scoring system');
 }
 
 function renderReference() {
@@ -349,16 +352,17 @@ function readHash() {
 }
 
 function init() {
+  var eligible = ALL.filter(function (i) { return +ROWS[i][F.date].slice(0,4) > SC.goals_era_ends; }).length;
   document.getElementById("buildinfo").innerHTML =
-    num(SC.coverage) + " of " + num(SC.total_matches) +
-    " matches carry a full try/kick breakdown<br>" +
-    "only these can be restated in another era's points";
+    num(eligible) + " of " + num(SC.total_matches) +
+    " matches have a points-era scoring breakdown<br>" +
+    "eligible for restatement under another era's points";
 
   document.getElementById("coverage").innerHTML =
     "<b>About these restated scores.</b> This view includes only the <b>" +
-    num(SC.coverage) + " of " + num(SC.total_matches) + "</b> archived matches (" +
-    (100 * SC.coverage / SC.total_matches).toFixed(1) +
-    "%) with complete scoring breakdowns for both teams. Matches without " +
+    num(eligible) + " of " + num(SC.total_matches) + "</b> archived matches (" +
+    (100 * eligible / SC.total_matches).toFixed(1) +
+    "%) with complete scoring breakdowns for both teams. Goals-era records and matches without " +
     "enough detail are excluded from this view but remain in the match archive. " +
     "As further research fills in scoring details, more matches will become available for comparison. " +
     "Restated scores apply a different era’s point values to the recorded scoring " +
@@ -452,12 +456,11 @@ window.__SC = {
   },
   summary: function () {
     var flips = 0, bad = 0;
-    ALL.forEach(function (i) {
-      var d = detail(i);
+    view.forEach(function (d) {
       if (d.flips) flips++;
       if (!d.reconciles) bad++;
     });
-    return { restatable: ALL.length, flips: flips, notReconciling: bad,
+    return { restatable: view.length, flips: flips, notReconciling: bad,
              target: S.target, shown: view.length };
   },
   rows: function (n) {

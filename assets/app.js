@@ -1119,6 +1119,9 @@ function paintOnce() {
   bodyEl.style.transform = "translateY(" + yTop + "px)";
   var refocus = grabFocus();
   bodyEl.innerHTML = html;
+  window.RUGBY_TABLE(head, bodyEl, view.length + openAt.length,
+    first + openAt.filter(function (k) { return k < first; }).length,
+    'Matches matching the current filters');
   restoreFocus(refocus);
   syncHeadScroll();
 }

@@ -5,23 +5,24 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://formspree.io https://cloudflareinsights.com https://*.cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action https://formspree.io">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Re-score historical rugby matches under any scoring system the game has used. 15 results change winner under modern values.">
+<meta name="description" content="Compare recorded rugby scores under historical scoring systems, with scoring breakdowns and clear limits for early goals-era records.">
 <meta name="theme-color" content="#1f3864">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nuck's Rugby Archive">
 <meta property="og:title" content="Nuck's Rugby Archive — Score Normalisation">
-<meta property="og:description" content="Re-score historical rugby matches under any scoring system the game has used. 15 results change winner under modern values.">
+<meta property="og:description" content="Compare recorded rugby scores under historical scoring systems, with scoring breakdowns and clear limits for early goals-era records.">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://rugbyarchive.github.io/assets/nucks-rugby-archive-display.webp">
 <meta property="og:image:alt" content="Nuck's Rugby Archive — blue pixel-style wordmark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3864'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='7' transform='rotate(-35 16 16)' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M11 21 L21 11' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M13.5 16.5 L15.5 18.5 M16.5 13.5 L18.5 15.5' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E">
 <title>Nuck's Rugby Archive — Score Normalisation</title>
 <link rel="preload" href="assets/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/styles.css?v=f6b8ddc93acf5a7d">
+<link rel="stylesheet" href="assets/styles.css?v=b4aac4b81da4deae">
 <!-- loaded here, not at the foot, so the theme is set before the first paint -->
 <script src="assets/theme.js?v=17ddb5f92c9146c0"></script>
 <link rel="canonical" href="https://rugbyarchive.github.io/scoring.html">
 <link rel="stylesheet" href="assets/mobile.css?v=14c8f6a885d74e39">
+<script src="assets/table-accessibility.js?v=060379403c6d8141" defer></script>
 <script src="assets/safe-html.js?v=8fe16e3a13ddc054" defer></script>
 </head>
 <body>
@@ -128,7 +129,7 @@
 <script src="data/archive-data.js?v=85707c48f9a54dfc" defer></script>
 <script src="assets/link-state.js?v=116ba30a4b46a8ed" defer></script>
 <script src="assets/csv-export.js?v=eab27fde6161de8a" defer></script>
-<script src="assets/scoring.js?v=736c2914b067b56b" defer></script>
+<script src="assets/scoring.js?v=d14ea665082122d8" defer></script>
 <script src="assets/analytics.js?v=a8221e265d10dc6f" defer></script>
 <script src="assets/mobile.js?v=e94d9be2a5682242" defer></script>
 <script src="assets/recovery.js?v=c9f55a84d2cc71f1" defer></script>

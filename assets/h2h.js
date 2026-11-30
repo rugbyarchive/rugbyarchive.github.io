@@ -207,7 +207,7 @@ function scores(i) {
   var r = ROWS[i];
   if ((S.mode === "compare" && S.a && S.b) || S.basis === "played" || !SC) return [r[F.home_score], r[F.away_score], false];
   var b = BREAK[i];
-  if (!b) return [r[F.home_score], r[F.away_score], false];
+  if (!b || yearOf(r) <= SC.goals_era_ends) return [r[F.home_score], r[F.away_score], false];
   var v = valuesFor(S.era);
   return [pointsFrom(b.slice(0, HALF), v), pointsFrom(b.slice(HALF), v), true];
 }
@@ -438,7 +438,7 @@ function drawChart(st, aName, bName) {
       var p=pts[i],r=ROWS[p.s.i];picker.value=String(i);
       inspector.dataset.match=r[F.match_id];
       svg.onmousemove({target:svg.querySelector('[data-i="'+i+'"]')});
-      var basis=p.s.restated?'Restated under '+S.era+' scoring':(S.basis==='restated'?'Original score · no complete scoring breakdown':'Score as played');
+      var basis=p.s.restated?'Restated under '+S.era+' scoring':(S.basis==='restated'?'Original score · not eligible for points restatement':'Score as played');
       readout.innerHTML=tip.innerHTML+'<p>'+esc(basis)+'</p><a class="ghostbtn" href="index.html#match='+encodeURIComponent(r[F.match_id])+'">Full match details</a>';
       tip.hidden=true;buttons[0].disabled=i===0;buttons[1].disabled=i===pts.length-1;
     }
@@ -662,7 +662,7 @@ function paintMeetings() {
     if (phone) {
       var detailLabel = 'Full match details: ' + homeName(r) + ' v ' + awayName(r) + ', ' + fmtDate(r[F.date]);
       var basis = sc[2] ? 'Restated score · details show the original record' :
-        (S.basis === 'restated' ? 'Original score · no complete scoring breakdown' : 'Score as played');
+        (S.basis === 'restated' ? 'Original score · not eligible for points restatement' : 'Score as played');
       out += '<article class="mobile-meeting" data-match-id="'+esc(r[F.match_id])+'">' +
         '<div class="date">'+fmtDate(r[F.date])+'</div>' +
         '<div class="mobile-meeting-side"><span><small>Home</small>'+esc(homeName(r))+'</span><b>'+sc[0]+'</b></div>' +
@@ -693,6 +693,7 @@ function paintMeetings() {
   }
   body.style.transform = "translateY(" + (first * meetRowHeight) + "px)";
   body.innerHTML = out;
+  window.RUGBY_TABLE(document.getElementById('meethead'), body, meetList.length, first, 'Head-to-head meetings', phone);
 }
 
 // ------------------------------------------------------- all-opponents view
@@ -774,6 +775,7 @@ function renderAllOpponents() {
   document.getElementById("oppspacer").style.height = "0px";
   document.getElementById("oppbody").style.transform = "none";
   document.getElementById("oppbody").innerHTML = out;
+  window.RUGBY_TABLE(head, document.getElementById('oppbody'), view.length, 0, 'Records against each opponent', opponentPhone);
   if (opponentPhone && !view.length) document.getElementById('oppbody').innerHTML = '<p class="mobile-opponent-empty" role="status">No opponents match your search. Try another name or clear the search.</p>';
   writeHash();
 }
@@ -785,15 +787,12 @@ function applyBasisNote() {
   if (S.basis !== "restated" || !SC) { note.hidden = true; return; }
   var v = valuesFor(S.era);
   note.hidden = false;
+  var eligible = Object.keys(BREAK).filter(function (i) { return yearOf(ROWS[i]) > SC.goals_era_ends; }).length;
   note.innerHTML = "Scores are restated under the <b>" + S.era +
-    "</b> scoring system (" + valueWords(v) +
-    "), taken from your own <b>Scoring Systems</b> sheet. Only the <b>" +
-    num(SC.coverage) + "</b> matches (" +
-    (100 * SC.coverage / SC.total_matches).toFixed(1) +
-    "% of the archive) that record a full try-and-kick breakdown can be " +
-    "restated — every other match keeps its score exactly as played, and is " +
-    "shown in grey. Restated figures are therefore only comparable within " +
-    "that subset.";
+    "</b> scoring system (" + valueWords(v) + "). Across the archive, <b>" +
+    num(eligible) + "</b> matches have a scoring breakdown eligible for points restatement. " +
+    "Goals-era records and matches without a complete breakdown retain their original scores. " +
+    "Compare restated figures only within the eligible subset.";
 }
 
 // -------------------------------------------------------------------- wire
