@@ -42,3 +42,21 @@
     if (spacer) spacer.setAttribute('aria-hidden', 'true');
   };
 })();
+
+/* Keep the accessible state of segmented buttons in step with their visible selection. */
+(function () {
+  'use strict';
+  function install() {
+    document.querySelectorAll('.segbtns, #f-era.chips, #f-dow.chips').forEach(function (group) {
+      function sync() {
+        group.querySelectorAll('button').forEach(function (button) {
+          button.setAttribute('aria-pressed', String(button.classList.contains('on')));
+        });
+      }
+      sync();
+      new MutationObserver(sync).observe(group, {attributes:true, attributeFilter:['class'], childList:true, subtree:true});
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, {once:true});
+  else install();
+})();

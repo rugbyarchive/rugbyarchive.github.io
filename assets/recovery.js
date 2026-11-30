@@ -4,8 +4,12 @@
   document.addEventListener('click', function (event) {
     var button = event.target.closest && event.target.closest('[data-retry]');
     if (button) { location.reload(); return; }
-    var skip = event.target.closest && event.target.closest('.skip-link');
+    var skip = event.target.closest && event.target.closest('.skip-link, [data-jump-results]');
     if (!skip) return;
+    if (skip.hasAttribute('data-jump-results')) {
+      var matches = document.querySelector('[data-result-view=matches]');
+      if (matches) matches.click();
+    }
     var target = document.querySelector(skip.getAttribute('href'));
     if (target && !target.getClientRects().length && skip.getAttribute('href') === '#meetwrap') {
       var opponents = document.getElementById('oppwrap');

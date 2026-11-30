@@ -1501,7 +1501,7 @@ function renderAnalysis(a) {
   renderChips();
 
   document.getElementById("an-sub").textContent =
-    bits.length ? bits.join(" · ") : "no filters — the whole archive";
+    bits.length ? activeFilters().filter(function(f){return f.key !== "team" && !(f.key === "opp" && !S.team);}).map(function(f){return f.label;}).join(" · ") || "all matches" : "no filters — the whole archive";
 
   /* THE HOME/AWAY CONTROL IS DEAD WITHOUT A TEAM. The side branch in passes()
      sits inside `if (t >= 0)`, so with no team chosen all three buttons

@@ -21,6 +21,7 @@ const path = require('node:path');
       'loading-bypass',
       'quarantine',
       'opponent-perspective',
+      'toggle-states',
       'share-links',
       'archive-loading',
       'rankings-links',
