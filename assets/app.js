@@ -1369,8 +1369,10 @@ function notFoundMatch(excelRow) {
   if (!bar || !set) return;
   bar.hidden = false;
   set.insertAdjacentHTML("beforeend",
-    '<span class="fchip warn">The linked match (' +
-    esc(excelRow) + ") is not available in this filtered list</span>");
+    '<span class="fchip warn" role="status">The linked match (' +
+    esc(excelRow) + (rowForExcel(excelRow) < 0
+      ? ") was not found in the archive. Check the match link.</span>"
+      : ") is hidden by your current filters. Clear the filters to view it.</span>"));
 }
 
 function setText(id, v) { document.getElementById(id).textContent = v; }
@@ -1815,6 +1817,12 @@ function init() {
   // --- events
   function onSel(id, key) {
     document.getElementById(id).addEventListener("change", function () {
+      if ((key === 'team' || key === 'opp') && this.value && this.value === S[key === 'team' ? 'opp' : 'team']) {
+        this.value = S[key];
+        window.RUGBY_LINK.notice('Choose different teams for Team and Opponent. Your current filters are unchanged.');
+        return;
+      }
+      window.RUGBY_LINK.notice('');
       S[key] = this.value; refresh();
     });
   }
@@ -1963,7 +1971,8 @@ function init() {
   }
 
   document.getElementById("reset").addEventListener("click", function () {
-    location.hash = "";
+    history.replaceState(null, '', location.pathname + location.search);
+    window.RUGBY_LINK.notice('');
     resetAll();
   });
 
@@ -1990,7 +1999,8 @@ function init() {
   });
   document.getElementById("chipclear").addEventListener("click", function () {
     var restoreFocus = document.activeElement === this;
-    location.hash = ""; resetAll();
+    history.replaceState(null, '', location.pathname + location.search);
+    window.RUGBY_LINK.notice(''); resetAll();
     if (restoreFocus) document.getElementById('tablewrap').focus({preventScroll:true});
   });
 
@@ -2227,6 +2237,10 @@ function readHash(raw) {
   ['oppRankMin','oppRankMax'].forEach(function(k){schema[k]=L.integer(1,TEAMS.length);});
   var patch=L.parse(raw===undefined?location.hash:raw,schema,[['dateFrom','dateTo'],['yearFrom','yearTo'],['marginMin','marginMax'],['oppRankMin','oppRankMax']]);
   if(patch===null)return false;
+  if (patch.team && patch.team === patch.opp) {
+    L.notice('This link selects the same Team and Opponent. Choose different teams. Your current filters are unchanged.');
+    return false;
+  }
   Object.assign(S,LINK_DEFAULTS,{dows:[]},patch);return true;
 }
 

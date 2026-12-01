@@ -44,5 +44,5 @@
       return ids.size === 1 ? teams[Array.from(ids)[0]] : undefined;
     };
   }
-  window.RUGBY_LINK = {parse:parse, choice:choice, integer:integer, date:date, team:team};
+  window.RUGBY_LINK = {parse:parse, choice:choice, integer:integer, date:date, team:team, notice:notice};
 })();
