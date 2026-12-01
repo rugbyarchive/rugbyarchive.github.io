@@ -45,6 +45,7 @@ const path = require('node:path');
       'visitor-terminology',
       'start-format',
       'rank-sharing',
+      'filter-coverage',
     ]) {
       const result = spawnSync(
         process.execPath,

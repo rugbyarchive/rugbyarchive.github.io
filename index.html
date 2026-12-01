@@ -334,17 +334,18 @@
 
         <section class="fgroup">
           <h3>Matches played in</h3>
+<p class="note" id="location-coverage-note">Location filters only return matches with that location recorded. Missing venue details do not mean a match was not played there.</p>
           <label class="f">
             <span>Country</span>
-            <select id="f-country"></select>
+            <select id="f-country" aria-describedby="location-coverage-note"></select>
           </label>
           <label class="f">
             <span>City</span>
-            <select id="f-city"></select>
+            <select id="f-city" aria-describedby="location-coverage-note"></select>
           </label>
           <label class="f">
             <span>Venue</span>
-            <select id="f-venue"></select>
+            <select id="f-venue" aria-describedby="location-coverage-note"></select>
           </label>
         </section>
 
@@ -356,8 +357,9 @@
           <h3>Competition and status</h3>
           <label class="f">
             <span>Competition / tour</span>
-            <select id="f-comp"></select>
+            <select id="f-comp" aria-describedby="competition-coverage-note"></select>
           </label>
+          <p class="note" id="competition-coverage-note">Selecting a competition excludes matches with no competition recorded. Coverage varies by era.</p>
           <!-- The ten tournaments are now IN the dropdown above, derived in the
            pipeline from the world_cup flag and the year because the workbook
            leaves their competition cell blank. These buttons stay because a
@@ -736,8 +738,9 @@
                 >
                 <label><input type="checkbox" data-col="venue" /> Venue</label>
                 <label
-                  ><input type="checkbox" data-col="crowd" /> Attendance</label
+                  ><input type="checkbox" data-col="crowd" aria-describedby="attendance-coverage-note" /> Attendance</label
                 >
+                <p class="colnote" id="attendance-coverage-note">A dash means attendance is not recorded; it is not a zero crowd.</p>
                 <p class="colnote">Remembered on this device.</p>
               </div>
             </div>
