@@ -183,7 +183,7 @@ var COLS = [
   { l: "Home " + BD_HEAD, c: "bd" }, { l: "Away " + BD_HEAD, c: "bd" },
   { l: "Era", c: "" }, { l: "Adds up?", c: "" }
 ];
-var GRID = "98px minmax(84px,1fr) 76px minmax(84px,1fr) 92px 58px 150px 150px " +
+var GRID = "140px minmax(84px,1fr) 76px minmax(84px,1fr) 92px 58px 150px 150px " +
            "minmax(92px,0.85fr) 82px";
 var ROW_H = 30;
 

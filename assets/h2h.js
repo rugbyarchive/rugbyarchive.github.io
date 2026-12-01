@@ -626,7 +626,7 @@ var MCOLS = [
   { l: "Away", c: "" }, { l: "Res", c: "" }, { l: "Marg", c: "num" },
   { l: "Competition", c: "" }, { l: "Venue", c: "" }, { l: "Rank H/A", c: "rk" }
 ];
-var MGRID = "104px minmax(100px,1fr) 92px minmax(100px,1fr) 46px 56px " +
+var MGRID = "140px minmax(100px,1fr) 92px minmax(100px,1fr) 46px 56px " +
             "minmax(120px,1.4fr) minmax(110px,1.2fr) 82px";
 var meetList = [], meetSt = null, meetAi = -1;
 var meetRowHeight = matchMedia('(max-width:700px)').matches ? 208 : 30;

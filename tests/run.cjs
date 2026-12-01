@@ -46,6 +46,7 @@ const path = require('node:path');
       'start-format',
       'rank-sharing',
       'filter-coverage',
+      'date-spacing',
     ]) {
       const result = spawnSync(
         process.execPath,
