@@ -1,0 +1,85 @@
+const { chromium } = require('playwright');
+const { fork } = require('node:child_process');
+const assert = require('node:assert/strict');
+(async () => {
+  let server, b;
+  try {
+    let url = process.env.SITE_URL;
+    if (!url) {
+      server = fork(require('node:path').join(__dirname, 'server.cjs'));
+      url = await new Promise((r) => server.once('message', r));
+    }
+    b = await chromium.launch({ channel: 'msedge', headless: true });
+    const p = await b.newPage();
+    await p.route(/cloudflareinsights|formspree/, (r) => r.abort());
+    await p.goto(url + 'rankings.html');
+    await p.waitForFunction(() => window.__TM);
+    for (const date of ['1918-06-01', '1943-06-01', '1946-06-01']) {
+      await p.evaluate((date) => __TM.set({ date }), date);
+      assert.match(
+        await p.locator('#rulenote').innerText(),
+        /Wartime interruption/,
+      );
+      assert.match(
+        await p.locator('#rulenote').innerText(),
+        /Match-detail ranks always include idle/,
+      );
+    }
+    await p.evaluate(() => __TM.set({ date: '2022-11-12' }));
+    assert(
+      !/Wartime interruption/.test(await p.locator('#rulenote').innerText()),
+    );
+    await p.goto(url + 'index.html');
+    await p.waitForFunction(() => window.__ARCHIVE);
+    assert.match(
+      await p.evaluate(() => __ARCHIVE.matchDetail(0).html),
+      /pre-match ranks include idle sides/,
+    );
+    assert.match(
+      await p.locator('button[data-key=margin]').getAttribute('aria-label'),
+      /score/i,
+    );
+    await p.goto(url + 'index.html#match=RSA-FRA-2026-11-29-001');
+    await p.waitForFunction(
+      () => window.__ARCHIVE && __ARCHIVE.linkedRow() >= 0,
+    );
+    const heights = await p
+      .locator('.drawer .match-evidence a')
+      .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    assert(heights.length && heights.every((h) => h >= 24));
+    await p.goto(url + 'head-to-head.html');
+    await p.waitForFunction(() => window.__H2H);
+    assert.equal(
+      await p.locator('#swap').getAttribute('aria-label'),
+      'Swap teams',
+    );
+    for (const width of [320, 390, 1440]) {
+      await p.setViewportSize({ width, height: 900 });
+      await p.goto(url + 'about.html');
+      if (await p.locator('.mobile-menu summary').count())
+        await p.locator('.mobile-menu summary').click();
+      for (const theme of ['terminal', 'light']) {
+        await p.locator('button[data-theme="' + theme + '"]').click();
+        assert(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          width + ' ' + theme,
+        );
+        assert.match(
+          await p.locator('main').innerText(),
+          /During wartime interruptions/,
+        );
+      }
+    }
+    console.log(
+      'PASS ranking context: pre-match/all-side versus selected-step/active ranks explained; wartime warning clears outside era; About fits 320/390/1440 in both themes',
+    );
+  } finally {
+    if (b) await b.close();
+    if (server) server.kill();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

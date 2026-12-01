@@ -1577,3 +1577,8 @@ html[data-theme="light"]{--win:#246d4e;--draw:#725917}
 /* A visible shortcut past the selected-side summary. */
 #analysis .analysis-head{flex-wrap:wrap}
 .jump-matches{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;margin-left:auto;text-decoration:none}
+
+/* About actions must fit narrow phones and enlarged text. */
+.about .ghostbtn{white-space:normal;max-width:100%;box-sizing:border-box}
+
+.match-evidence a,.drawer .dnotes a{display:inline-block;min-height:24px;min-width:24px;line-height:24px}

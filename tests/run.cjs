@@ -40,6 +40,7 @@ const path = require('node:path');
       'numeric-inputs',
       'focus-recovery',
       'status-sharing',
+      'ranking-context',
     ]) {
       const result = spawnSync(
         process.execPath,

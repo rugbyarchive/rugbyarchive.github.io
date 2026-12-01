@@ -432,14 +432,14 @@ function activeCols() {
     cols.push({ key: "", label: "Result", cls: "c-res", w: "58px",
                 nosort: true });
     cols.push({ key: "margin", label: "Score", cls: "c-sc", w: "86px",
-                tip: "Sort by winning margin" });
+                tip: "Sort by score (winning margin)" });
     cols.push({ key: "", label: "Location", cls: "c-loc", w: "minmax(90px,140px)",
                 nosort: true });
   } else {
     cols.push({ key: "home", label: "Home", cls: "c-home",
                 w: "minmax(130px,250px)", tip: "Sort by the home-listed team" });
     cols.push({ key: "margin", label: "Score", cls: "c-sc", w: "86px",
-                tip: "Sort by winning margin" });
+                tip: "Sort by score (winning margin)" });
     cols.push({ key: "away", label: "Away", cls: "c-away",
                 w: "minmax(130px,250px)", tip: "Sort by the away-listed team" });
   }
@@ -894,6 +894,9 @@ function drawerHTML(i) {
   rank += '<p class="dnote">Reconstructed by this archive by replaying every ' +
     "match from 1871 under World Rugby's points exchange. These are not " +
     "World Rugby's published tables, which begin in 2003.</p>";
+  rank += '<p class="dnote">These pre-match ranks include idle sides and use archive match order. ' +
+    'The Rankings Time Machine shows a selected date or step, hides idle sides by default and renumbers the remaining positions. ' +
+    'Those views can therefore show different ranks without a change in rating.</p>';
 
   /* ---- 2b. World Rugby's own published ranking ----
      A SECOND SOURCE, SHOWN ALONGSIDE. Not a check on the block above and not

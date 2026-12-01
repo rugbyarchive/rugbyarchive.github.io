@@ -345,6 +345,12 @@ function refresh() {
   document.getElementById("rulenote").textContent =
     'Archive reconstruction using World Rugby points-exchange rules' +
     '. '+(S.dormant==='hide'?'Idle sides hidden after four years (archive policy, not a specified World Rugby cutoff). Active positions are renumbered. ':'')+'Matchday Δ is the cumulative change on the latest matchday to affect ratings, up to this step. Matches follow archive order; kickoff order may be unknown.';
+  var note = document.getElementById('rulenote');
+  note.textContent += ' Match-detail ranks always include idle sides and precede each match in archive order; this table shows the selected date or step.';
+  var calendarYear = dayToDate(S.day).getUTCFullYear();
+  if ((calendarYear >= 1914 && calendarYear <= 1920) || (calendarYear >= 1939 && calendarYear <= 1946)) {
+    note.textContent += ' Wartime interruption: the four-year inactivity filter can remove highly rated sides, produce unusual leaders or leave no active teams. A displayed leader is not a claim of wartime sporting supremacy. Choose Show all to inspect retained ratings.';
+  }
   syncTimeline(now.cursor-1);
 
   drawHead();
