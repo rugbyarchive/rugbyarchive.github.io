@@ -253,6 +253,7 @@ function activeTable(table, day) {
   out.order.forEach(function(t,i){pos[t]=i+1;});out.pos=pos;return out;
 }
 function refresh() {
+  writeRankingLink();
   if (S.source === 'world') { refreshOfficial(); return; }
   var t0 = performance.now();
   var key = setKey(S.mode, S.lions);
@@ -456,15 +457,20 @@ var WR = [], WR_EVENTS = [], sourceRequest = 0;
 function officialAt(day) { return window.RUGBY_SNAPSHOTS.at(WR, day); }
 function chooseSource(source, link) {
   var request = ++sourceRequest, status = document.getElementById('official-status');
-  stop(); status.hidden = true;
+  stop(); status.hidden = true; rankingLinkBusy=source==='world'&&!WR.length;
   function apply() {
     if (request !== sourceRequest) return;
-    status.hidden = true;
+    status.hidden = true; rankingLinkBusy=false;
+    if(link&&link.day!==null&&source==='world'&&link.day>WR[WR.length-1][0]){rankingLinkNotice('This ranking date is newer than the latest available official snapshot. The current view is unchanged.');return;}
     var followLatest = link ? link.day === null : S.day >= bounds()[1];
     S.source=source;S.unit=source==='world'?'snapshot':'day';S.cursor=null;S.compare='';S.sort='rank';S.dir=1;
     var day=followLatest?bounds()[1]:(link && link.day!==null?link.day:S.day);
     S.day=Math.max(bounds()[0],Math.min(bounds()[1],day));
-    if(link){S.find=link.index>=0?nameAt(link.index,S.day):'';document.getElementById('f-find').value=S.find;}
+    if(link){S.find=link.find!==null&&link.find!==undefined?link.find:link.index>=0?nameAt(link.index,S.day):'';document.getElementById('f-find').value=S.find;
+      S.unit=link.unit||S.unit;S.dormant=link.dormant||'hide';S.sort=link.sort||'rank';S.dir=link.dir||1;S.cursor=link.cursor===undefined?null:link.cursor;
+      selectedMilestone=link.milestone?{date:link.milestone,target:S.day,source:S.source}:null;
+      document.querySelectorAll('#f-dormant button').forEach(function(b){b.classList.toggle('on',b.dataset.v===S.dormant);b.setAttribute('aria-pressed',String(b.dataset.v===S.dormant));});
+    }
     document.querySelectorAll('#f-source button').forEach(function(b){b.classList.toggle('on',b.dataset.v===S.source);b.setAttribute('aria-pressed',String(b.dataset.v===S.source));});
     sourceControls();refresh();
   }
@@ -476,6 +482,7 @@ function chooseSource(source, link) {
     D.official=window.RUGBY_OFFICIAL;WR=snapshots;WR_EVENTS=window.RUGBY_SNAPSHOTS.changes(WR);apply();
   }).catch(function(){
     if(request!==sourceRequest)return;
+    rankingLinkBusy=false;
     status.textContent='World Rugby snapshots could not load. Archive rankings are still available. ';
     var retry=document.createElement('button');retry.type='button';retry.className='ghostbtn';retry.textContent='Try again';
     retry.addEventListener('click',function(){chooseSource(source,link);});status.appendChild(retry);status.hidden=false;
@@ -666,7 +673,7 @@ function init() {
     var k = d.dataset.key;
     if (S.sort === k) S.dir = -S.dir;
     else { S.sort = k; S.dir = (k === "rank" || k === "team") ? 1 : -1; }
-    sortRows(); drawHead(); paint();
+    sortRows(); drawHead(); paint(); writeRankingLink();
   });
 
   wrap.addEventListener("scroll", paint, { passive: true });
@@ -688,7 +695,7 @@ function init() {
   window.addEventListener('hashchange', function () {
     if (readRankingLink()) { stop(); sourceControls(); refresh(); }
   });
-  sourceControls();refresh();
+  rankingLinksReady=true;sourceControls();refresh();
   document.getElementById("loading").hidden = true;
   document.getElementById("app").hidden = false;
   paint();
@@ -696,18 +703,38 @@ function init() {
 
 /* New links use fragments like the other tools; old query links remain valid.
    Parse the complete link before changing state, including real calendar dates. */
-function readRankingLink() {
-  var raw=location.hash.slice(1)||location.search.slice(1);
-  if(!raw)return false;
-  try { decodeURIComponent(raw.replace(/\+/g,' ')); } catch (_) { return false; }
-  var params=new URLSearchParams(raw),source=params.get('source')||'archive';
-  var date=params.get('date'),team=params.get('team'),day=date?isoToDay(date):null;
-  if(source!=='archive'&&source!=='world')return false;
-  if(date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(day)||dayToISO(day)!==date))return false;
-  var index=team?TEAMS.indexOf(team):-1;
-  if(team&&index<0)return false;
-  chooseSource(source,{day:day,index:index});
-  return true;
+// Rankings share state is validated before changing the view.
+var rankingLinksReady=false,rankingLinkBusy=false;
+function rankingLinkNotice(message){
+ var el=document.getElementById('ranking-link-notice');
+ if(!el){el=document.createElement('p');el.id='ranking-link-notice';el.className='rulenote';el.setAttribute('role','alert');document.querySelector('.tool-heading').after(el);}
+ el.textContent=message;el.hidden=!message;
+}
+function rankingMatchKey(m){return JSON.stringify([TEAMS[m[1]],TEAMS[m[2]],m[3],m[4]]);}
+function writeRankingLink(){
+ if(!rankingLinksReady||rankingLinkBusy)return;
+ var p=new URLSearchParams();p.set('source',S.source);p.set('date',dayToISO(S.day));
+ if(S.find)p.set('find',S.find);if(S.dormant!=='hide')p.set('dormant',S.dormant);
+ p.set('unit',S.unit);if(S.sort!=='rank')p.set('sort',S.sort);if(S.dir!==1)p.set('dir',String(S.dir));
+ if(S.source==='archive'&&S.unit==='match'&&S.cursor!==null){var m=M[SETS[setKey(S.mode,S.lions)].rows[S.cursor]];if(m)p.set('after',rankingMatchKey(m));}
+ if(selectedMilestone&&selectedMilestone.source===S.source&&selectedMilestone.target===S.day)p.set('milestone',selectedMilestone.date);
+ var h='#'+p.toString();if(location.hash!==h||location.search)history.replaceState(null,'',location.pathname+h);
+}
+function readRankingLink(){
+ var raw=location.hash.slice(1)||location.search.slice(1);if(!raw)return false;
+ function invalid(){rankingLinkNotice('This link contains an unrecognised or invalid ranking value. Its settings were not applied; the current view is unchanged.');return false;}
+ try{decodeURIComponent(raw.replace(/\+/g,' '));}catch(_){return invalid();}
+ var p=new URLSearchParams(raw),source=p.get('source')||'archive',date=p.get('date'),day=date?isoToDay(date):null,team=p.get('team'),index=team?TEAMS.indexOf(team):-1;
+ if(!['archive','world'].includes(source)||team&&index<0)return invalid();
+ function validDate(v){var n=isoToDay(v);return /^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(n)&&dayToISO(n)===v;}
+ if(date&&(!validDate(date)||day<(source==='world'?isoToDay('2003-10-06'):DAY_FIRST)||source==='archive'&&day>DAY_LAST))return invalid();
+ var unit=p.get('unit')||(source==='world'?'snapshot':'day'),dormant=p.get('dormant')||'hide',find=p.get('find'),sort=p.get('sort')||'rank',dir=p.get('dir')||'1',after=p.get('after'),milestone=p.get('milestone');
+ if(!['day','match','calendar-day','week','month','year'].concat(source==='world'?['snapshot']:[]).includes(unit)||!['hide','show'].includes(dormant)||find!==null&&(find.length>120||/[\u0000-\u001f]/.test(find))||!['rank','team','move','rating','chg','impact','rankImpact'].concat(source==='archive'?['played','last']:[]).includes(sort)||!['1','-1'].includes(dir))return invalid();
+ var cursor=null;
+ if(after){if(source!=='archive'||unit!=='match'||day===null)return invalid();var candidates=[];SETS[setKey(S.mode,S.lions)].rows.forEach(function(i,k){if(M[i][0]===day&&rankingMatchKey(M[i])===after)candidates.push(k)});if(candidates.length!==1)return invalid();cursor=candidates[0];}
+ if(milestone&&(!validDate(milestone)||day===null||isoToDay(milestone)>day))return invalid();
+ rankingLinkNotice('');
+ chooseSource(source,{day:day,index:index,unit:unit,dormant:dormant,find:find,sort:sort,dir:+dir,cursor:cursor,milestone:milestone});return true;
 }
 
 /* Step to the previous/next date on which the table actually changed, so the

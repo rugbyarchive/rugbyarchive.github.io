@@ -44,6 +44,7 @@ const path = require('node:path');
       'tool-readability',
       'visitor-terminology',
       'start-format',
+      'rank-sharing',
     ]) {
       const result = spawnSync(
         process.execPath,

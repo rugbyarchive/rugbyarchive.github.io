@@ -5016,3 +5016,5 @@ details > summary::after,
 }
 
 .h2h-start{padding:24px;max-width:850px}.h2h-start p{line-height:1.6;color:var(--muted)}.starter-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.starter-links a{white-space:normal;max-width:100%;text-decoration:none;font-family:var(--mono);min-height:44px;display:flex;align-items:center;box-sizing:border-box}
+
+.share-status{font-size:12px;line-height:1.4}.share-fallback{max-width:100%;display:flex;gap:8px;flex-wrap:wrap}.share-fallback[hidden]{display:none}.share-fallback input{min-width:0;max-width:100%;width:320px;box-sizing:border-box}
