@@ -19,6 +19,7 @@ const path = require('node:path');
       'date-provenance',
       'recorded-references',
       'record-order',
+      'meaning-labels',
       'table-accessibility',
       'scoring-scope',
       'scoring-transitions',

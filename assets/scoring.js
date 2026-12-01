@@ -268,7 +268,7 @@ function paint() {
       '<div class="score">' + d.hs + "–" + d.as + "</div>" +
       '<div title="' + esc(awayName(r)) + '">' + esc(awayName(r)) + "</div>" +
       '<div class="score restated">' + d.nh + "–" + d.na +
-        (d.flips ? '<span class="flipmark" title="the winner changes">⇄</span>'
+        (d.flips ? '<span class="flipmark" role="img" aria-label="Winner changes under selected scoring rules" title="the winner changes">⇄</span>'
                  : "") + "</div>" +
       '<div class="num">' + (d.swing || "–") + "</div>" +
       '<div class="bd">' + d.b.slice(0, HALF).join("/") + "</div>" +
@@ -279,7 +279,7 @@ function paint() {
         : '<span class="no" title="' + (d.goals
             ? "goals = conversions + drop goals + goals from a mark"
             : "under the " + d.eraYear + " scoring values") + '">' +
-          d.eh + "–" + d.ea + " ✕</span>") + "</div>" +
+          d.eh + "–" + d.ea + ' <span role="img" aria-label="Scoring calculation needs review">✕</span></span>') + "</div>" +
       "</div>";
   }
   body.style.transform = "translateY(" + (first * ROW_H) + "px)";
