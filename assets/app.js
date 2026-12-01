@@ -1977,16 +1977,24 @@ function init() {
   /* ---- filter chips ---- */
   document.getElementById("chipset").addEventListener("click", function (e) {
     var b = e.target.closest("[data-chip]"); if (!b) return;
-    var f = activeFilters()[+b.getAttribute("data-chip")];
+    var chipIndex = +b.getAttribute("data-chip"), restoreFocus = document.activeElement === b;
+    var f = activeFilters()[chipIndex];
     if (!f) return;
     f.clear.forEach(function (k) {
       S[k] = (k === "dows") ? [] : DEFAULTS[k];
     });
     if (S.team === "") VIEWMODE = "fixture";
     syncControls(); refresh();
+    if (restoreFocus) {
+      var remaining = document.querySelectorAll('#chipset [data-chip]');
+      var target = remaining.length ? remaining[Math.min(chipIndex,remaining.length-1)] : document.getElementById('tablewrap');
+      target.focus({preventScroll:true});
+    }
   });
   document.getElementById("chipclear").addEventListener("click", function () {
+    var restoreFocus = document.activeElement === this;
     location.hash = ""; resetAll();
+    if (restoreFocus) document.getElementById('tablewrap').focus({preventScroll:true});
   });
 
   /* ---- row density ---- */

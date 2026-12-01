@@ -21,7 +21,10 @@
     Array.from(head.children).forEach(function (cell, column) {
       if (cell.tagName === 'BUTTON') {
         var header = document.createElement('span'); header.className = 'accessible-column';
-        cell.replaceWith(header); header.appendChild(cell); cell = header;
+        var wasFocused = document.activeElement === cell;
+        cell.replaceWith(header); header.appendChild(cell);
+        if (wasFocused) cell.focus({preventScroll:true});
+        cell = header;
       }
       cell.setAttribute('role', 'columnheader'); cell.setAttribute('aria-colindex', column + 1);
     });

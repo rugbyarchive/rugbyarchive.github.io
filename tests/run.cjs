@@ -38,6 +38,7 @@ const path = require('node:path');
       'mobile-chart',
       'chart-axis',
       'numeric-inputs',
+      'focus-recovery',
     ]) {
       const result = spawnSync(
         process.execPath,

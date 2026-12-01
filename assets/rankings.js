@@ -155,6 +155,7 @@ function cols() {
 }
 
 function drawHead() {
+  var focusedKey = headEl.contains(document.activeElement) ? document.activeElement.getAttribute("data-key") : null;
   var c = cols();
   var width = c.reduce(function(n,x){return n+(x.key==='team'?150:x.key==='last'||x.key==='impact'?112:76);},0);
   headEl.style.minWidth = wrap.style.minWidth = width+'px';
@@ -166,6 +167,10 @@ function drawHead() {
       (on ? ' <span class="arrow">' + (S.dir > 0 ? "▲" : "▼") + "</span>" : "") +
       "</button>";
   }).join("");
+  if (focusedKey) {
+    var replacement = headEl.querySelector('[data-key="' + focusedKey + '"]');
+    if (replacement) replacement.focus({preventScroll:true});
+  }
 }
 
 function gridCols() {
