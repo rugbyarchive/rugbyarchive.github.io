@@ -243,7 +243,7 @@ main {
   margin: 5px 0 0;
   font-size: 11px;
   line-height: 1.35;
-  color: #98a3b5;
+  color: var(--muted);
 }
 .sparse {
   font-style: normal;
@@ -2141,7 +2141,7 @@ html[data-theme='terminal'] {
 .nr {
   color: var(--t-rank);
   font-style: italic;
-  opacity: 0.75;
+  opacity: 1;
 }
 .na {
   color: var(--t-rank);
@@ -5018,3 +5018,13 @@ details > summary::after,
 .h2h-start{padding:24px;max-width:850px}.h2h-start p{line-height:1.6;color:var(--muted)}.starter-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.starter-links a{white-space:normal;max-width:100%;text-decoration:none;font-family:var(--mono);min-height:44px;display:flex;align-items:center;box-sizing:border-box}
 
 .share-status{font-size:12px;line-height:1.4}.share-fallback{max-width:100%;display:flex;gap:8px;flex-wrap:wrap}.share-fallback[hidden]{display:none}.share-fallback input{min-width:0;max-width:100%;width:320px;box-sizing:border-box}
+
+/* A-5: text contrast and control boundaries, separate from decorative borders. */
+:root { --control-border: #707e90; }
+[data-theme='terminal'] { --control-border: #7d8794; }
+[data-theme] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']):not(:focus),
+[data-theme] select:not(:focus),
+[data-theme] textarea:not(:focus) { border-color: var(--control-border); }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+[data-theme='terminal'] .formstrip i { color: #0d1117; }
+[data-theme='light'] .formstrip i.D { background: #80651e; }
