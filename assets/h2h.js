@@ -296,6 +296,9 @@ function drawChart(st, aName, bName) {
   var maxAbs = Math.max(1, Math.max.apply(null, pts.map(function (p) {
     return Math.abs(p.v);
   })));
+  // Label the entire plotted range, including leads between round ticks.
+  var stepV = maxAbs > 24 ? 10 : (maxAbs > 10 ? 5 : (maxAbs > 4 ? 2 : 1));
+  maxAbs = Math.ceil(maxAbs / stepV) * stepV;
   var x = function (t) { return padL + (W - padL - padR) * (t - t0) / (t1 - t0); };
   var y = function (v) {
     return padT + (H - padT - padB) * (1 - (v + maxAbs) / (2 * maxAbs));
@@ -332,7 +335,6 @@ function drawChart(st, aName, bName) {
   }
 
   var gridY = [];
-  var stepV = maxAbs > 24 ? 10 : (maxAbs > 10 ? 5 : (maxAbs > 4 ? 2 : 1));
   for (var v = -Math.floor(maxAbs / stepV) * stepV; v <= maxAbs; v += stepV) {
     gridY.push(v);
   }

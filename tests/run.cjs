@@ -36,6 +36,7 @@ const path = require('node:path');
       'mobile-meetings',
       'mobile-opponents',
       'mobile-chart',
+      'chart-axis',
     ]) {
       const result = spawnSync(
         process.execPath,
