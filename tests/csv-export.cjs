@@ -33,7 +33,7 @@ const fs = require('node:fs');
     const data = fs.readFileSync(await d.path());
     assert.deepEqual([...data.subarray(0, 3)], [239, 187, 191]);
     assert(data.toString('utf8').split('\r\n').length > 2);
-    if (page === 'index' || page === 'scoring') {
+    if (page === 'index' || page === 'scoring' || page === 'head-to-head') {
       const text = data.toString('utf8');
       assert(text.includes('Match ID'));
       assert(!text.includes('Excel row'));

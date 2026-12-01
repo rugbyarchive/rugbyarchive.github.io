@@ -984,7 +984,7 @@ function exportCSV() {
     out.push(["Date", "Home", "Home score", "Away score", "Away",
               "Result (" + S.a + ")", "Margin", "Restated?", "Competition",
               "Venue", "Neutral", "World Cup", "Home rank before",
-              "Away rank before", "Excel row"].map(q).join(","));
+              "Away rank before", "Match ID"].map(q).join(","));
     meetList.forEach(function (i, k) {
       var r = ROWS[i], s = meetSt.seq[k], sc = scores(i);
       out.push([r[F.date], homeName(r), sc[0], sc[1], awayName(r),
@@ -994,7 +994,7 @@ function exportCSV() {
         r[F.neutral] ? "TRUE" : "FALSE", r[F.world_cup] ? "TRUE" : "FALSE",
         r[F.home_rank_before] === null ? "" : r[F.home_rank_before],
         r[F.away_rank_before] === null ? "" : r[F.away_rank_before],
-        r[F.excel_row]].map(q).join(","));
+        r[F.match_id]].map(q).join(","));
     });
   } else {
     out.push(["Team", S.a].map(q).join(","));

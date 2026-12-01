@@ -287,7 +287,7 @@ function paint() {
 }
 
 function renderReference() {
-  document.getElementById("src").textContent = "from " + SC.source;
+  document.getElementById("src").textContent = "Archive reference values";
   /* Headings and cells both come from SC.columns, so a scoring method added
      to the workbook (goal from a mark, say) appears here by itself and the
      values can never end up under the wrong heading. */
@@ -425,7 +425,7 @@ function exportCSV() {
   var out = [
     ["Restated under", eraLabel(S.target)].map(q).join(","),
     ["Values", valueWords(tv).replace(/ · /g, ", ")].map(q).join(","),
-    ["Source", SC.source].map(q).join(","),
+    ["Scoring reference", "Archive reference values; earlier historical boundaries remain under review"].map(q).join(","),
     "",
     // The breakdown headings are generated from the data, not typed out. They
     // were typed out once, five per side, and adding the mark column silently
