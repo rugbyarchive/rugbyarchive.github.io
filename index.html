@@ -44,7 +44,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="assets/styles.css?v=d32b2c0518dbb37f" />
+    <link rel="stylesheet" href="assets/styles.css?v=21cacab030e44e6b" />
     <!-- loaded here, not at the foot, so the theme is set before the first paint -->
     <script src="assets/theme.js?v=17ddb5f92c9146c0"></script>
     <link rel="canonical" href="https://rugbyarchive.github.io/" />
@@ -53,7 +53,7 @@
       src="assets/table-accessibility.js?v=3b6b712e8274842d"
       defer
     ></script>
-    <script src="assets/safe-html.js?v=8fe16e3a13ddc054" defer></script>
+    <script src="assets/safe-html.js?v=5800a5c4d2ee7597" defer></script>
 
     <script src="assets/recovery.js?v=20ca83e5cf29aa11"></script>
 
@@ -320,7 +320,8 @@
           </div>
           <div class="f">
             <span>Day of week</span>
-            <div class="chips days" id="f-dow">
+            <p class="note" id="weekday-coverage">Weekday filters exclude matches with an uncertain date.</p>
+            <div class="chips days" id="f-dow" aria-describedby="weekday-coverage">
               <button type="button" data-v="1">Mon</button>
               <button type="button" data-v="2">Tue</button>
               <button type="button" data-v="3">Wed</button>
@@ -767,6 +768,7 @@
               rankings, and whether the ground was neutral.</span
             >
             The <b class="wex">winning side</b> is shown in bolder type.
+            A <b>?</b> beside a date means the date is uncertain; open the match for the recorded explanation.
           </p>
         </details>
         <!-- role="table" gives the heading row and the body rows a common owner.
@@ -820,7 +822,7 @@
     <script src="assets/link-state.js?v=4e3186cda6f9cf3e" defer></script>
     <script src="assets/data-loader.js?v=e67c5c96fb995973" defer></script>
     <script src="assets/csv-export.js?v=eab27fde6161de8a" defer></script>
-    <script src="assets/app.js?v=03432097eba9b0a9" defer></script>
+    <script src="assets/app.js?v=61c7751d914ff5f6" defer></script>
     <script src="assets/analytics.js?v=a8221e265d10dc6f" defer></script>
     <script src="assets/mobile.js?v=e94d9be2a5682242" defer></script>
   <script src="assets/share-view.js?v=65ed83aab402b0a9" defer></script>

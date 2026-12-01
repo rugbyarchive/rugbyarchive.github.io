@@ -147,7 +147,7 @@ function passes(i) {
   if (S.dateTo && r[F.date] > S.dateTo) return false;
   if (S.yearFrom !== null && y < S.yearFrom) return false;
   if (S.yearTo !== null && y > S.yearTo) return false;
-  if (S.dows.length && S.dows.indexOf(DOW[i]) === -1) return false;
+  if (S.dows.length && (r[F.date_guessed] || S.dows.indexOf(DOW[i]) === -1)) return false;
 
   if (S.countryI >= 0 && r[F.country] !== S.countryI) return false;
   if (S.cityI >= 0 && r[F.city] !== S.cityI) return false;
@@ -648,7 +648,7 @@ function rowHTML(i, k) {
   var isOpen = !!open[i];
   var c = context(r);
   var cells = '<div role="cell" class="c-date"><time datetime="' + r[F.date] + '">' +
-              rowDate(r[F.date]) + "</time></div>";
+              rowDate(r[F.date]) + "</time>" + window.RUGBY_SAFE.dateMarker(r[F.date_guessed]) + "</div>";
 
   if (teamView()) {
     var mine = r[F.home] === S.teamI;
@@ -982,7 +982,7 @@ function drawerHTML(i) {
     var sourceLinks = (evidence.sources || []).filter(function (source) {
       return /^https?:\/\//i.test(source.url);
     }).map(function (source) {
-      return '<li><a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(source.label) + '</a></li>';
+      return '<li><a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(window.RUGBY_SAFE.sourceLabel(source)) + '</a></li>';
     }).join("");
     evidenceHTML = '<section class="dgroup wide match-evidence"><h4>Sources and uncertainty</h4><ul class="dnotes">' +
       (evidence.notes || []).map(function (note) { return '<li>' + esc(note) + '</li>'; }).join("") +

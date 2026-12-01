@@ -667,7 +667,7 @@ function paintMeetings() {
       var basis = sc[2] ? 'Restated score · details show the original record' :
         (S.basis === 'restated' ? 'Original score · not eligible for points restatement' : 'Score as played');
       out += '<article class="mobile-meeting" data-match-id="'+esc(r[F.match_id])+'">' +
-        '<div class="date">'+fmtDate(r[F.date])+'</div>' +
+        '<div class="date">'+fmtDate(r[F.date])+window.RUGBY_SAFE.dateMarker(r[F.date_guessed])+'</div>' +
         '<div class="mobile-meeting-side"><span><small>Home</small>'+esc(homeName(r))+'</span><b>'+sc[0]+'</b></div>' +
         '<div class="mobile-meeting-side"><span><small>Away</small>'+esc(awayName(r))+'</span><b>'+sc[1]+'</b></div>' +
         '<p class="mobile-meeting-basis">'+basis+'</p>' +
@@ -679,7 +679,7 @@ function paintMeetings() {
               : (r[F.country] !== null ? LK.country[r[F.country]] : "—"));
     var comp = r[F.competition] === null ? "—" : LK.competition[r[F.competition]];
     out += '<div class="trow" style="grid-template-columns:' + MGRID + '">' +
-      '<div class="date">' + fmtDate(r[F.date]) + "</div>" +
+      '<div class="date">' + fmtDate(r[F.date]) + window.RUGBY_SAFE.dateMarker(r[F.date_guessed]) + "</div>" +
       "<div>" + esc(homeName(r)) + "</div>" +
       '<div class="score' + (s.restated ? " restated" : "") + '">' +
         sc[0] + "–" + sc[1] + "</div>" +

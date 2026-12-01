@@ -263,7 +263,7 @@ function paint() {
     var d = view[k], r = d.r;
     out += '<div class="trow' + (d.flips ? " flip" : "") +
       '" style="grid-template-columns:' + GRID + '">' +
-      '<div class="date">' + fmtDate(r[F.date]) + "</div>" +
+      '<div class="date">' + fmtDate(r[F.date]) + window.RUGBY_SAFE.dateMarker(r[F.date_guessed]) + "</div>" +
       '<div title="' + esc(homeName(r)) + '">' + esc(homeName(r)) + "</div>" +
       '<div class="score">' + d.hs + "–" + d.as + "</div>" +
       '<div title="' + esc(awayName(r)) + '">' + esc(awayName(r)) + "</div>" +

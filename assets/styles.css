@@ -1982,6 +1982,11 @@ html[data-theme='terminal'] {
   letter-spacing: -0.2px;
   font-variant-numeric: tabular-nums;
 }
+.date-uncertain {
+  margin-left: 2px;
+  font-weight: 700;
+  color: inherit;
+}
 
 /* THE FIXTURE. Both names hug the score - home right-aligned, away
    left-aligned - so the eye lands on one object instead of crossing the row.
