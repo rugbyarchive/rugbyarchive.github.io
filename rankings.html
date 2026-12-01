@@ -1,187 +1,343 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://formspree.io https://cloudflareinsights.com https://*.cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action https://formspree.io">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="The World Rugby rankings replayed from 27 March 1871. Drag the slider to any date and see the full world table, using the archive reconstruction or official published rankings.">
-<meta name="theme-color" content="#1f3864">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Nuck's Rugby Archive">
-<meta property="og:title" content="Nuck's Rugby Archive — Rankings Time Machine">
-<meta property="og:description" content="The World Rugby rankings replayed from 27 March 1871. Drag the slider to any date and see the full world table, using the archive reconstruction or official published rankings.">
-<meta name="twitter:card" content="summary_large_image">
-<meta property="og:image" content="https://rugbyarchive.github.io/assets/nucks-rugby-archive-display.webp">
-<meta property="og:image:alt" content="Nuck's Rugby Archive — blue pixel-style wordmark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3864'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='7' transform='rotate(-35 16 16)' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M11 21 L21 11' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M13.5 16.5 L15.5 18.5 M16.5 13.5 L18.5 15.5' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Nuck's Rugby Archive — Rankings Time Machine</title>
-<link rel="preload" href="assets/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/styles.css?v=3a2fd1a3caf31631">
-<!-- loaded here, not at the foot, so the theme is set before the first paint -->
-<script src="assets/theme.js?v=17ddb5f92c9146c0"></script>
-<link rel="canonical" href="https://rugbyarchive.github.io/rankings.html">
-<link rel="stylesheet" href="assets/mobile.css?v=14c8f6a885d74e39">
-<script src="assets/table-accessibility.js?v=3b6b712e8274842d" defer></script>
-<script src="assets/safe-html.js?v=8fe16e3a13ddc054" defer></script>
-<script src="assets/recovery.js?v=20ca83e5cf29aa11"></script>
-</head>
-<body>
-<a class="skip-link" href="#tablewrap">Skip to results</a>
-<a class="skip-link skip-controls" href="#app">Skip to controls</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://formspree.io https://cloudflareinsights.com https://*.cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action https://formspree.io"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="The World Rugby rankings replayed from 27 March 1871. Drag the slider to any date and see the full world table, using the archive reconstruction or official published rankings."
+    />
+    <meta name="theme-color" content="#1f3864" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nuck's Rugby Archive" />
+    <meta
+      property="og:title"
+      content="Nuck's Rugby Archive — Rankings Time Machine"
+    />
+    <meta
+      property="og:description"
+      content="The World Rugby rankings replayed from 27 March 1871. Drag the slider to any date and see the full world table, using the archive reconstruction or official published rankings."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      property="og:image"
+      content="https://rugbyarchive.github.io/assets/nucks-rugby-archive-display.webp"
+    />
+    <meta
+      property="og:image:alt"
+      content="Nuck's Rugby Archive — blue pixel-style wordmark"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3864'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='7' transform='rotate(-35 16 16)' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M11 21 L21 11' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M13.5 16.5 L15.5 18.5 M16.5 13.5 L18.5 15.5' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E"
+    />
+    <title>Nuck's Rugby Archive — Rankings Time Machine</title>
+    <link
+      rel="preload"
+      href="assets/fonts/pixelify-sans.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="assets/styles.css?v=9506d13b52d7b155" />
+    <!-- loaded here, not at the foot, so the theme is set before the first paint -->
+    <script src="assets/theme.js?v=17ddb5f92c9146c0"></script>
+    <link rel="canonical" href="https://rugbyarchive.github.io/rankings.html" />
+    <link rel="stylesheet" href="assets/mobile.css?v=14c8f6a885d74e39" />
+    <script
+      src="assets/table-accessibility.js?v=3b6b712e8274842d"
+      defer
+    ></script>
+    <script src="assets/safe-html.js?v=8fe16e3a13ddc054" defer></script>
+    <script src="assets/recovery.js?v=20ca83e5cf29aa11"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#tablewrap">Skip to results</a>
+    <a class="skip-link skip-controls" href="#app">Skip to controls</a>
 
-<header class="topbar">
-  <div class="brand">
-    <h1 class="site-brand"><a href="index.html" aria-label="Nuck's Rugby Archive — home"><img class="brand-ball" src="assets/heritage-rugby-ball-rounded-display.webp" alt="" aria-hidden="true" width="1448" height="1086"><img class="brand-logo" src="assets/nucks-rugby-archive-display.webp" alt="Nuck's Rugby Archive" width="1994" height="789" fetchpriority="high"></a></h1>
-    <nav class="mainnav" aria-label="Main navigation">
-      <a href="index.html">Super Filter</a>
-      <a href="rankings.html" class="here" aria-current="page">Rankings Time Machine</a>
-      <a href="head-to-head.html">Head to Head</a>
-      <a href="scoring.html">Score Normalisation</a>
-      <a href="discover.html">Explore teams</a>
-      <a href="about.html">About</a>
-    </nav>
-      <div class="themeswitch" id="themeswitch" role="group" aria-label="Colour theme"><button type="button" data-theme="terminal" aria-pressed="true" class="on">Terminal</button><button type="button" data-theme="light" aria-pressed="false">Light</button></div>
-  </div>
-  <div class="buildinfo" id="buildinfo"></div>
-</header>
-
-<noscript><style>#loading,.skip-link{display:none!important}</style><div class="no-script-message"><h2>This interactive tool needs JavaScript</h2><p>Enable JavaScript to use filters, rankings and charts. You can still <a href="discover.html">browse team histories and rivalries</a> or <a href="about.html">read about the archive</a>.</p></div></noscript>
-<div id="loading" class="loading">
-  <div class="spinner"></div>
-  <p>Loading 155 years of rankings…</p>
-</div>
-
-<div id="dataerror" class="dataerror" role="alert" hidden>
-  <h2>The archive data could not load.</h2>
-  <p>Please refresh, or try again later. Your link will be kept.</p>
-  <button type="button" class="ghostbtn" data-retry>Try again</button>
-</div>
-
-<main tabindex="-1" id="app" class="tm" hidden>
-
-  <section class="timebar">
-    <div class="segbtns" id="f-source" aria-label="Ranking source">
-      <button type="button" data-v="archive" class="on">Archive reconstruction · since 1871</button>
-      <button type="button" data-v="world">World Rugby · since October 2003</button>
-    </div>
-    <p id="official-status" role="status" hidden></p>
-    <div class="timebar-top">
-      <div class="asat">
-        <span class="asat-label">World rankings as at the end of</span>
-        <div class="asat-date" id="asat-date">—</div>
-      </div>
-
-      <div class="timecontrols">
-        <input type="date" id="datebox" aria-label="Rankings date" min="1871-03-27">
-        <button type="button" id="play" aria-pressed="false" aria-describedby="motion-note" class="playbtn">▶ Play</button>
-        <div class="segbtns speed" id="speed">
-          <button type="button" data-v="1" class="on">1×</button>
-          <button type="button" data-v="2">2×</button>
-          <button type="button" data-v="4">4×</button><button type="button" data-v="10">10×</button><button type="button" data-v="20">20×</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="site-brand">
+          <a href="index.html" aria-label="Nuck's Rugby Archive — home"
+            ><img
+              class="brand-ball"
+              src="assets/heritage-rugby-ball-rounded-display.webp"
+              alt=""
+              aria-hidden="true"
+              width="1448"
+              height="1086" /><img
+              class="brand-logo"
+              src="assets/nucks-rugby-archive-display.webp"
+              alt="Nuck's Rugby Archive"
+              width="1994"
+              height="789"
+              fetchpriority="high"
+          /></a>
         </div>
-        <button type="button" id="today" class="ghostbtn">Latest available</button>
-      </div>
-    </div>
-
-    <input type="range" id="slider" aria-label="Rankings timeline" class="slider" min="0" max="100" value="100">
-    <p id="motion-note" class="note" hidden>Reduced motion is enabled. Use Previous, Next or a date to explore rankings without continuous playback.</p>
-    <div class="sliderticks" id="sliderticks"></div>
-
-    <details class="tmextras"><summary>Jump to a milestone</summary><div class="chips jumps" id="jumps"></div><p id="milestone-note" class="note" hidden></p></details>
-    <div class="tmsteps">
-      <button type="button" id="previous" class="ghostbtn">← Previous</button>
-      <label>Step by <select id="step-unit"><option value="day">Matchday</option><option value="match">One match</option></select></label>
-      <button type="button" id="next" class="ghostbtn">Next →</button>
-      <span id="step-status" role="status"></span>
-    </div>
-  </section>
-
-  <details class="tmoptions"><summary>Ranking options, team search and export</summary>
-  <section class="rulebar">
-    <div class="rule">
-      <span>Teams with no recent match</span>
-      <div class="segbtns" id="f-dormant">
-        <button type="button" data-v="show">Show all</button>
-        <button type="button" data-v="hide" class="on">Hide idle 4 years+</button>
-      </div>
-    </div>
-    <div class="rule grow">
-      <span>Find a team</span>
-      <input type="text" id="f-find" aria-label="Find a team" placeholder="type a name">
-    </div>
-    <div class="rule">
-      <span>&nbsp;</span>
-      <button type="button" id="export" class="ghostbtn">Download this table as CSV</button>
-    </div>
-  </section>
-  </details>
-
-  <p class="rulenote" id="rulenote"></p>
-
-  <section class="tmbody">
-    <details class="tmcontext" id="tmcontext" open><summary>Latest matches and ranking summary</summary>
-    <aside class="topline">
-      <div class="card">
-        <div class="card-label">World No.1 on this date</div>
-        <div class="no1" id="k-no1">—</div>
-        <div class="sub" id="k-no1-sub"></div>
-      </div>
-      <div class="card">
-        <div class="card-label">Teams ranked by this date</div>
-        <div class="big" id="k-teams">—</div>
-        <div class="sub" id="k-teams-sub"></div>
-      </div>
-      <div class="card">
-        <div class="card-label">Matches counted so far</div>
-        <div class="big" id="k-matches">—</div>
-        <div class="sub" id="k-matches-sub"></div>
-      </div>
-      <div class="card">
-        <div class="card-label">Biggest 12-month climb</div>
-        <div class="big small" id="k-climb">—</div>
-        <div class="sub" id="k-climb-sub"></div>
-      </div>
-      <div class="card">
-        <div class="card-label">Biggest 12-month fall</div>
-        <div class="big small" id="k-fall">—</div>
-        <div class="sub" id="k-fall-sub"></div>
-      </div>
-      <div class="card lastmatches">
-        <div class="card-label" id="recent-label">Latest matchday impact</div>
-        <ul id="k-recent"></ul>
-      </div>
-    </aside>
-    </details>
-
-    <div class="tmtable">
-      <div class="tablebar">
-        <div class="count" role="status" aria-live="polite" aria-atomic="true"><b id="rowcount">0</b> ranked teams</div>
-        <div class="tablebar-right">
-          <span class="perf" id="perf" hidden></span>
+        <nav class="mainnav" aria-label="Main navigation">
+          <a href="index.html">Super Filter</a>
+          <a href="rankings.html" class="here" aria-current="page"
+            >Rankings Time Machine</a
+          >
+          <a href="head-to-head.html">Head to Head</a>
+          <a href="scoring.html">Score Normalisation</a>
+          <a href="discover.html">Explore teams</a>
+          <a href="about.html">About</a>
+        </nav>
+        <div
+          class="themeswitch"
+          id="themeswitch"
+          role="group"
+          aria-label="Colour theme"
+        >
+          <button
+            type="button"
+            data-theme="terminal"
+            aria-pressed="true"
+            class="on"
+          >
+            Terminal</button
+          ><button type="button" data-theme="light" aria-pressed="false">
+            Light
+          </button>
         </div>
       </div>
-      <div class="tablehead" id="tablehead"></div>
-      <div class="tablewrap" id="tablewrap" tabindex="0" aria-label="Results; use arrow keys to scroll">
-        <div class="tablespacer" id="tablespacer"></div>
-        <div class="tablebody" id="tablebody"></div>
-        <div class="empty" id="empty" hidden>
-          <p>No team has played yet on this date.</p>
-          <p class="sub">The first international was 27 March 1871.</p>
-        </div>
-      </div>
+      <div class="buildinfo" id="buildinfo"></div>
+    </header>
+    <section class="tool-heading" aria-labelledby="tool-title">
+      <h1 id="tool-title">Rankings Time Machine</h1>
+      <p>
+        Explore reconstructed ratings or World Rugby’s published tables by date.
+      </p>
+    </section>
+
+    <noscript
+      ><style>
+        #loading,
+        .skip-link {
+          display: none !important;
+        }
+      </style>
+      <div class="no-script-message">
+        <h2>This interactive tool needs JavaScript</h2>
+        <p>
+          Enable JavaScript to use filters, rankings and charts. You can still
+          <a href="discover.html">browse team histories and rivalries</a> or
+          <a href="about.html">read about the archive</a>.
+        </p>
+      </div></noscript
+    >
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <p>Loading 155 years of rankings…</p>
     </div>
-  </section>
 
-</main>
+    <div id="dataerror" class="dataerror" role="alert" hidden>
+      <h2>The archive data could not load.</h2>
+      <p>Please refresh, or try again later. Your link will be kept.</p>
+      <button type="button" class="ghostbtn" data-retry>Try again</button>
+    </div>
 
-<script src="data/rankings-core.js?v=088d331bd19f5511" defer></script>
-<script src="assets/data-loader.js?v=e67c5c96fb995973" defer></script>
-<script id="official-rankings-data" type="application/json" data-src="data/rankings-official.js?v=559bb5f488287218"></script>
-<script src="assets/ranking-snapshots.js?v=48828e3b95e41b7b" defer></script>
-<script src="assets/csv-export.js?v=eab27fde6161de8a" defer></script>
-<script src="assets/rankings.js?v=ea2a69737731c9a7" defer></script>
-<script src="assets/analytics.js?v=a8221e265d10dc6f" defer></script>
-<script src="assets/mobile.js?v=e94d9be2a5682242" defer></script>
-</body>
+    <main tabindex="-1" id="app" class="tm" hidden>
+      <section class="timebar">
+        <div class="segbtns" id="f-source" aria-label="Ranking source">
+          <button type="button" data-v="archive" class="on">
+            Archive reconstruction · since 1871
+          </button>
+          <button type="button" data-v="world">
+            World Rugby · since October 2003
+          </button>
+        </div>
+        <p id="official-status" role="status" hidden></p>
+        <div class="timebar-top">
+          <div class="asat">
+            <span class="asat-label">World rankings as at the end of</span>
+            <div class="asat-date" id="asat-date">—</div>
+          </div>
+
+          <div class="timecontrols">
+            <input
+              type="date"
+              id="datebox"
+              aria-label="Rankings date"
+              min="1871-03-27"
+            />
+            <button
+              type="button"
+              id="play"
+              aria-pressed="false"
+              aria-describedby="motion-note"
+              class="playbtn"
+            >
+              ▶ Play
+            </button>
+            <div class="segbtns speed" id="speed">
+              <button type="button" data-v="1" class="on">1×</button>
+              <button type="button" data-v="2">2×</button>
+              <button type="button" data-v="4">4×</button
+              ><button type="button" data-v="10">10×</button
+              ><button type="button" data-v="20">20×</button>
+            </div>
+            <button type="button" id="today" class="ghostbtn">
+              Latest available
+            </button>
+          </div>
+        </div>
+
+        <input
+          type="range"
+          id="slider"
+          aria-label="Rankings timeline"
+          class="slider"
+          min="0"
+          max="100"
+          value="100"
+        />
+        <p id="motion-note" class="note" hidden>
+          Reduced motion is enabled. Use Previous, Next or a date to explore
+          rankings without continuous playback.
+        </p>
+        <div class="sliderticks" id="sliderticks"></div>
+
+        <details class="tmextras">
+          <summary>Jump to a milestone</summary>
+          <div class="chips jumps" id="jumps"></div>
+          <p id="milestone-note" class="note" hidden></p>
+        </details>
+        <div class="tmsteps">
+          <button type="button" id="previous" class="ghostbtn">
+            ← Previous
+          </button>
+          <label
+            >Step by
+            <select id="step-unit">
+              <option value="day">Matchday</option>
+              <option value="match">One match</option>
+            </select></label
+          >
+          <button type="button" id="next" class="ghostbtn">Next →</button>
+          <span id="step-status" role="status"></span>
+        </div>
+      </section>
+
+      <details class="tmoptions">
+        <summary>Ranking options, team search and export</summary>
+        <section class="rulebar">
+          <div class="rule">
+            <span>Teams with no recent match</span>
+            <div class="segbtns" id="f-dormant">
+              <button type="button" data-v="show">Show all</button>
+              <button type="button" data-v="hide" class="on">
+                Hide idle 4 years+
+              </button>
+            </div>
+          </div>
+          <div class="rule grow">
+            <span>Find a team</span>
+            <input
+              type="text"
+              id="f-find"
+              aria-label="Find a team"
+              placeholder="type a name"
+            />
+          </div>
+          <div class="rule">
+            <span>&nbsp;</span>
+            <button type="button" id="export" class="ghostbtn">
+              Download this table as CSV
+            </button>
+          </div>
+        </section>
+      </details>
+
+      <p class="rulenote" id="rulenote"></p>
+
+      <section class="tmbody">
+        <details class="tmcontext" id="tmcontext" open>
+          <summary>Latest matches and ranking summary</summary>
+          <aside class="topline">
+            <div class="card">
+              <div class="card-label">World No.1 on this date</div>
+              <div class="no1" id="k-no1">—</div>
+              <div class="sub" id="k-no1-sub"></div>
+            </div>
+            <div class="card">
+              <div class="card-label">Teams ranked by this date</div>
+              <div class="big" id="k-teams">—</div>
+              <div class="sub" id="k-teams-sub"></div>
+            </div>
+            <div class="card">
+              <div class="card-label">Matches counted so far</div>
+              <div class="big" id="k-matches">—</div>
+              <div class="sub" id="k-matches-sub"></div>
+            </div>
+            <div class="card">
+              <div class="card-label">Biggest 12-month climb</div>
+              <div class="big small" id="k-climb">—</div>
+              <div class="sub" id="k-climb-sub"></div>
+            </div>
+            <div class="card">
+              <div class="card-label">Biggest 12-month fall</div>
+              <div class="big small" id="k-fall">—</div>
+              <div class="sub" id="k-fall-sub"></div>
+            </div>
+            <div class="card lastmatches">
+              <div class="card-label" id="recent-label">
+                Latest matchday impact
+              </div>
+              <ul id="k-recent"></ul>
+            </div>
+          </aside>
+        </details>
+
+        <div class="tmtable">
+          <div class="tablebar">
+            <div
+              class="count"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <b id="rowcount">0</b> ranked teams
+            </div>
+            <div class="tablebar-right">
+              <span class="perf" id="perf" hidden></span>
+            </div>
+          </div>
+          <div class="tablehead" id="tablehead"></div>
+          <div
+            class="tablewrap"
+            id="tablewrap"
+            tabindex="0"
+            aria-label="Results; use arrow keys to scroll"
+          >
+            <div class="tablespacer" id="tablespacer"></div>
+            <div class="tablebody" id="tablebody"></div>
+            <div class="empty" id="empty" hidden>
+              <p>No team has played yet on this date.</p>
+              <p class="sub">The first international was 27 March 1871.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="data/rankings-core.js?v=088d331bd19f5511" defer></script>
+    <script src="assets/data-loader.js?v=e67c5c96fb995973" defer></script>
+    <script
+      id="official-rankings-data"
+      type="application/json"
+      data-src="data/rankings-official.js?v=7ba638bd91d52240"
+    ></script>
+    <script src="assets/ranking-snapshots.js?v=48828e3b95e41b7b" defer></script>
+    <script src="assets/csv-export.js?v=eab27fde6161de8a" defer></script>
+    <script src="assets/rankings.js?v=ea2a69737731c9a7" defer></script>
+    <script src="assets/analytics.js?v=a8221e265d10dc6f" defer></script>
+    <script src="assets/mobile.js?v=e94d9be2a5682242" defer></script>
+  </body>
 </html>

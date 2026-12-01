@@ -1,141 +1,258 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://formspree.io https://cloudflareinsights.com https://*.cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action https://formspree.io">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Compare recorded rugby scores under historical scoring systems, with scoring breakdowns and clear limits for early goals-era records.">
-<meta name="theme-color" content="#1f3864">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Nuck's Rugby Archive">
-<meta property="og:title" content="Nuck's Rugby Archive — Score Normalisation">
-<meta property="og:description" content="Compare recorded rugby scores under historical scoring systems, with scoring breakdowns and clear limits for early goals-era records.">
-<meta name="twitter:card" content="summary_large_image">
-<meta property="og:image" content="https://rugbyarchive.github.io/assets/nucks-rugby-archive-display.webp">
-<meta property="og:image:alt" content="Nuck's Rugby Archive — blue pixel-style wordmark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3864'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='7' transform='rotate(-35 16 16)' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M11 21 L21 11' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M13.5 16.5 L15.5 18.5 M16.5 13.5 L18.5 15.5' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E">
-<title>Nuck's Rugby Archive — Score Normalisation</title>
-<link rel="preload" href="assets/fonts/pixelify-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/styles.css?v=3a2fd1a3caf31631">
-<!-- loaded here, not at the foot, so the theme is set before the first paint -->
-<script src="assets/theme.js?v=17ddb5f92c9146c0"></script>
-<link rel="canonical" href="https://rugbyarchive.github.io/scoring.html">
-<link rel="stylesheet" href="assets/mobile.css?v=14c8f6a885d74e39">
-<script src="assets/table-accessibility.js?v=3b6b712e8274842d" defer></script>
-<script src="assets/safe-html.js?v=8fe16e3a13ddc054" defer></script>
-<script src="assets/recovery.js?v=20ca83e5cf29aa11"></script>
-</head>
-<body>
-<a class="skip-link" href="#tablewrap">Skip to results</a>
-<a class="skip-link skip-controls" href="#app">Skip to controls</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://formspree.io https://cloudflareinsights.com https://*.cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action https://formspree.io"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Compare recorded rugby scores under historical scoring systems, with scoring breakdowns and clear limits for early goals-era records."
+    />
+    <meta name="theme-color" content="#1f3864" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Nuck's Rugby Archive" />
+    <meta
+      property="og:title"
+      content="Nuck's Rugby Archive — Score Normalisation"
+    />
+    <meta
+      property="og:description"
+      content="Compare recorded rugby scores under historical scoring systems, with scoring breakdowns and clear limits for early goals-era records."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      property="og:image"
+      content="https://rugbyarchive.github.io/assets/nucks-rugby-archive-display.webp"
+    />
+    <meta
+      property="og:image:alt"
+      content="Nuck's Rugby Archive — blue pixel-style wordmark"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3864'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='7' transform='rotate(-35 16 16)' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M11 21 L21 11' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M13.5 16.5 L15.5 18.5 M16.5 13.5 L18.5 15.5' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E"
+    />
+    <title>Nuck's Rugby Archive — Score Normalisation</title>
+    <link
+      rel="preload"
+      href="assets/fonts/pixelify-sans.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="assets/styles.css?v=9506d13b52d7b155" />
+    <!-- loaded here, not at the foot, so the theme is set before the first paint -->
+    <script src="assets/theme.js?v=17ddb5f92c9146c0"></script>
+    <link rel="canonical" href="https://rugbyarchive.github.io/scoring.html" />
+    <link rel="stylesheet" href="assets/mobile.css?v=14c8f6a885d74e39" />
+    <script
+      src="assets/table-accessibility.js?v=3b6b712e8274842d"
+      defer
+    ></script>
+    <script src="assets/safe-html.js?v=8fe16e3a13ddc054" defer></script>
+    <script src="assets/recovery.js?v=20ca83e5cf29aa11"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#tablewrap">Skip to results</a>
+    <a class="skip-link skip-controls" href="#app">Skip to controls</a>
 
-<header class="topbar">
-  <div class="brand">
-    <h1 class="site-brand"><a href="index.html" aria-label="Nuck's Rugby Archive — home"><img class="brand-ball" src="assets/heritage-rugby-ball-rounded-display.webp" alt="" aria-hidden="true" width="1448" height="1086"><img class="brand-logo" src="assets/nucks-rugby-archive-display.webp" alt="Nuck's Rugby Archive" width="1994" height="789" fetchpriority="high"></a></h1>
-    <nav class="mainnav" aria-label="Main navigation">
-      <a href="index.html">Super Filter</a>
-      <a href="rankings.html">Rankings Time Machine</a>
-      <a href="head-to-head.html">Head to Head</a>
-      <a href="scoring.html" class="here" aria-current="page">Score Normalisation</a>
-      <a href="discover.html">Explore teams</a>
-      <a href="about.html">About</a>
-    </nav>
-      <div class="themeswitch" id="themeswitch" role="group" aria-label="Colour theme"><button type="button" data-theme="terminal" aria-pressed="true" class="on">Terminal</button><button type="button" data-theme="light" aria-pressed="false">Light</button></div>
-  </div>
-  <div class="buildinfo" id="buildinfo"></div>
-</header>
-
-<noscript><style>#loading,.skip-link{display:none!important}</style><div class="no-script-message"><h2>This interactive tool needs JavaScript</h2><p>Enable JavaScript to use filters, rankings and charts. You can still <a href="discover.html">browse team histories and rivalries</a> or <a href="about.html">read about the archive</a>.</p></div></noscript>
-<div id="loading" class="loading">
-  <div class="spinner"></div>
-  <p>Loading the archive…</p>
-</div>
-
-<div id="dataerror" class="dataerror" role="alert" hidden>
-  <h2>The archive data could not load.</h2>
-  <p>Please refresh, or try again later. Your link will be kept.</p>
-  <button type="button" class="ghostbtn" data-retry>Try again</button>
-</div>
-
-<div id="nodata" class="dataerror" role="alert" hidden>
-  <h2>No scoring breakdowns in this build.</h2>
-  <p>This page needs the tries / conversions / penalties / drop goals / mark / penalty
-     try columns filled in. None of the matches in the current build have a
-     complete set for both sides.</p>
-</div>
-
-<main tabindex="-1" id="app" class="sc" hidden>
-
-  <section class="intro">
-    <h2>What this page does</h2>
-    <p>A try was worth 1 point in 1890 and is worth 5 today. Comparing scores
-       across eras is therefore meaningless — until you re-score the match.
-       Where the archive records the actual <b>tries, conversions, penalties,
-       drop goals, goals from a mark and penalty tries</b>, every match can be
-       replayed under any
-       scoring system rugby has ever used.</p>
-    <p class="warn" id="coverage"></p>
-  </section>
-
-  <section class="rulebar">
-    <div class="rule">
-      <span>Re-score everything under</span>
-      <select id="f-target" aria-label="Target scoring era"></select>
-    </div>
-    <div class="rule">
-      <span>Show</span>
-      <div class="segbtns" id="f-show">
-        <button type="button" data-v="all" class="on">Every restatable match</button>
-        <button type="button" data-v="flip">Only results that change</button>
-        <button type="button" data-v="bad">Only scores that don't add up</button>
-      </div>
-    </div>
-    <div class="rule">
-      <span>Team</span>
-      <select id="f-team" aria-label="Team"></select>
-    </div>
-    <div class="rule grow"></div>
-    <div class="rule">
-      <span>&nbsp;</span>
-      <button type="button" id="export" class="ghostbtn">Download as CSV</button>
-    </div>
-  </section>
-
-  <section class="cards sccards" id="sccards"></section>
-
-  <section class="scbody">
-    <aside class="eraref" tabindex="0" aria-label="Scoring systems and coverage reference">
-      <div class="card-label">The scoring systems <em class="hint" id="src"></em></div>
-      <table class="mini" id="eratable"></table>
-      <p class="chartnote" id="goalsnote"></p>
-      <div class="card-label" style="margin-top:14px">Breakdowns recorded, by era</div>
-      <table class="mini" id="covtable"></table>
-    </aside>
-
-    <div class="sctable">
-      <div class="tablebar">
-        <div class="count" role="status" aria-live="polite" aria-atomic="true"><b id="rowcount">0</b> matches</div>
-        <div class="tablebar-right"><span class="perf" id="perf" hidden></span></div>
-      </div>
-      <div class="tablehead" id="tablehead"></div>
-      <div class="tablewrap" id="tablewrap" tabindex="0" aria-label="Results; use arrow keys to scroll">
-        <div class="tablespacer" id="tablespacer"></div>
-        <div class="tablebody" id="tablebody"></div>
-        <div class="empty" id="empty" hidden>
-          <p>Nothing matches that.</p>
+    <header class="topbar">
+      <div class="brand">
+        <div class="site-brand">
+          <a href="index.html" aria-label="Nuck's Rugby Archive — home"
+            ><img
+              class="brand-ball"
+              src="assets/heritage-rugby-ball-rounded-display.webp"
+              alt=""
+              aria-hidden="true"
+              width="1448"
+              height="1086" /><img
+              class="brand-logo"
+              src="assets/nucks-rugby-archive-display.webp"
+              alt="Nuck's Rugby Archive"
+              width="1994"
+              height="789"
+              fetchpriority="high"
+          /></a>
+        </div>
+        <nav class="mainnav" aria-label="Main navigation">
+          <a href="index.html">Super Filter</a>
+          <a href="rankings.html">Rankings Time Machine</a>
+          <a href="head-to-head.html">Head to Head</a>
+          <a href="scoring.html" class="here" aria-current="page"
+            >Score Normalisation</a
+          >
+          <a href="discover.html">Explore teams</a>
+          <a href="about.html">About</a>
+        </nav>
+        <div
+          class="themeswitch"
+          id="themeswitch"
+          role="group"
+          aria-label="Colour theme"
+        >
+          <button
+            type="button"
+            data-theme="terminal"
+            aria-pressed="true"
+            class="on"
+          >
+            Terminal</button
+          ><button type="button" data-theme="light" aria-pressed="false">
+            Light
+          </button>
         </div>
       </div>
+      <div class="buildinfo" id="buildinfo"></div>
+    </header>
+    <section class="tool-heading" aria-labelledby="tool-title">
+      <h1 id="tool-title">Score Normalisation</h1>
+      <p>Compare recorded scoring breakdowns under different scoring rules.</p>
+    </section>
+
+    <noscript
+      ><style>
+        #loading,
+        .skip-link {
+          display: none !important;
+        }
+      </style>
+      <div class="no-script-message">
+        <h2>This interactive tool needs JavaScript</h2>
+        <p>
+          Enable JavaScript to use filters, rankings and charts. You can still
+          <a href="discover.html">browse team histories and rivalries</a> or
+          <a href="about.html">read about the archive</a>.
+        </p>
+      </div></noscript
+    >
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <p>Loading the archive…</p>
     </div>
-  </section>
 
-</main>
+    <div id="dataerror" class="dataerror" role="alert" hidden>
+      <h2>The archive data could not load.</h2>
+      <p>Please refresh, or try again later. Your link will be kept.</p>
+      <button type="button" class="ghostbtn" data-retry>Try again</button>
+    </div>
 
-<script src="data/archive-data.js?v=dadff842835400e3" defer></script>
-<script src="assets/link-state.js?v=116ba30a4b46a8ed" defer></script>
-<script src="assets/csv-export.js?v=eab27fde6161de8a" defer></script>
-<script src="assets/scoring.js?v=1499f4d0a81c4102" defer></script>
-<script src="assets/analytics.js?v=a8221e265d10dc6f" defer></script>
-<script src="assets/mobile.js?v=e94d9be2a5682242" defer></script>
-</body>
+    <div id="nodata" class="dataerror" role="alert" hidden>
+      <h2>No scoring breakdowns in this build.</h2>
+      <p>
+        This page needs the tries / conversions / penalties / drop goals / mark
+        / penalty try columns filled in. None of the matches in the current
+        build have a complete set for both sides.
+      </p>
+    </div>
+
+    <main tabindex="-1" id="app" class="sc" hidden>
+      <section class="intro">
+        <h2>What this page does</h2>
+        <p>
+          A try was worth 1 point in 1890 and is worth 5 today. Comparing scores
+          across eras is therefore meaningless — until you re-score the match.
+          Where the archive records the actual
+          <b
+            >tries, conversions, penalties, drop goals, goals from a mark and
+            penalty tries</b
+          >, every match can be replayed under any scoring system rugby has ever
+          used.
+        </p>
+        <p class="warn" id="coverage"></p>
+      </section>
+
+      <section class="rulebar">
+        <div class="rule">
+          <span>Re-score everything under</span>
+          <select id="f-target" aria-label="Target scoring era"></select>
+        </div>
+        <div class="rule">
+          <span>Show</span>
+          <div class="segbtns" id="f-show">
+            <button type="button" data-v="all" class="on">
+              Every restatable match
+            </button>
+            <button type="button" data-v="flip">
+              Only results that change
+            </button>
+            <button type="button" data-v="bad">
+              Only scores that don't add up
+            </button>
+          </div>
+        </div>
+        <div class="rule">
+          <span>Team</span>
+          <select id="f-team" aria-label="Team"></select>
+        </div>
+        <div class="rule grow"></div>
+        <div class="rule">
+          <span>&nbsp;</span>
+          <button type="button" id="export" class="ghostbtn">
+            Download as CSV
+          </button>
+        </div>
+      </section>
+
+      <section class="cards sccards" id="sccards"></section>
+
+      <section class="scbody">
+        <aside
+          class="eraref"
+          tabindex="0"
+          aria-label="Scoring systems and coverage reference"
+        >
+          <div class="card-label">
+            The scoring systems <em class="hint" id="src"></em>
+          </div>
+          <table class="mini" id="eratable"></table>
+          <p class="chartnote" id="goalsnote"></p>
+          <div class="card-label" style="margin-top: 14px">
+            Breakdowns recorded, by era
+          </div>
+          <table class="mini" id="covtable"></table>
+        </aside>
+
+        <div class="sctable">
+          <div class="tablebar">
+            <div
+              class="count"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <b id="rowcount">0</b> matches
+            </div>
+            <div class="tablebar-right">
+              <span class="perf" id="perf" hidden></span>
+            </div>
+          </div>
+          <div class="tablehead" id="tablehead"></div>
+          <div
+            class="tablewrap"
+            id="tablewrap"
+            tabindex="0"
+            aria-label="Results; use arrow keys to scroll"
+          >
+            <div class="tablespacer" id="tablespacer"></div>
+            <div class="tablebody" id="tablebody"></div>
+            <div class="empty" id="empty" hidden>
+              <p>Nothing matches that.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="data/archive-data.js?v=dadff842835400e3" defer></script>
+    <script src="assets/link-state.js?v=116ba30a4b46a8ed" defer></script>
+    <script src="assets/csv-export.js?v=eab27fde6161de8a" defer></script>
+    <script src="assets/scoring.js?v=1499f4d0a81c4102" defer></script>
+    <script src="assets/analytics.js?v=a8221e265d10dc6f" defer></script>
+    <script src="assets/mobile.js?v=e94d9be2a5682242" defer></script>
+  </body>
 </html>

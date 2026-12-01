@@ -41,6 +41,7 @@ const path = require('node:path');
       'focus-recovery',
       'status-sharing',
       'ranking-context',
+      'tool-readability',
     ]) {
       const result = spawnSync(
         process.execPath,
