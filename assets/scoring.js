@@ -217,8 +217,8 @@ function build() {
          biggest ? homeName(biggest.r) + " " + biggest.hs + "–" +
            biggest.as + " " + awayName(biggest.r) + "  →  " + biggest.nh +
            "–" + biggest.na + " · " + fmtDate(biggest.r[F.date]) : "") +
-    tile("Scores that don't add up", num(bad),
-         "the recorded score disagrees with its own era's arithmetic") +
+    tile("Records needing scoring review", num(bad),
+         "differs from the current reference calculation; this is not proof that the recorded result is wrong") +
     tile("Target system", eraLabel(S.target), valueWords(tv));
 
   document.getElementById("rowcount").textContent = num(view.length);
