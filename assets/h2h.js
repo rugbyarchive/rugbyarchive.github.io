@@ -240,13 +240,13 @@ function analyse(list, ai) {
     var res = d > 0 ? "W" : (d < 0 ? "L" : "D");
     st.seq.push({ i: i, res: res, diff: d, date: r[F.date],
                   mine: mine, theirs: theirs, restated: sc[2] });
-    if (d > 0) { st.won++; if (!st.big || d > st.big.d) st.big = { d: d, i: i }; }
+    if (d > 0) { st.won++; if (RUGBY_RECORD_ORDER.prefer(d, r, st.big && st.big.d, st.big && ROWS[st.big.i], F)) st.big = { d: d, i: i }; }
     else if (d < 0) {
       st.lost++;
-      if (!st.bigAgainst || -d > st.bigAgainst.d) st.bigAgainst = { d: -d, i: i };
+      if (RUGBY_RECORD_ORDER.prefer(-d, r, st.bigAgainst && st.bigAgainst.d, st.bigAgainst && ROWS[st.bigAgainst.i], F)) st.bigAgainst = { d: -d, i: i };
     } else st.drawn++;
     var tot = sc[0] + sc[1];
-    if (!st.highest || tot > st.highest.d) st.highest = { d: tot, i: i };
+    if (RUGBY_RECORD_ORDER.prefer(tot, r, st.highest && st.highest.d, st.highest && ROWS[st.highest.i], F)) st.highest = { d: tot, i: i };
 
     w = res === "W" ? w + 1 : 0; if (res === "W" && w === 1) wS = r[F.date];
     l = res === "L" ? l + 1 : 0; if (res === "L" && l === 1) lS = r[F.date];

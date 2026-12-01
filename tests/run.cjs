@@ -18,6 +18,7 @@ const path = require('node:path');
       'match-link-notices',
       'date-provenance',
       'recorded-references',
+      'record-order',
       'table-accessibility',
       'scoring-scope',
       'scoring-transitions',

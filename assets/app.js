@@ -299,11 +299,11 @@ function analyse(view) {
     var sc = myScores(r), mine = sc[0], theirs = sc[1];
     pf += mine; pa += theirs;
     var diff = mine - theirs;
-    if (diff > 0) { won++; if (!bigWin || diff > bigWin.d) bigWin = { d: diff, r: r }; }
-    else if (diff < 0) { lost++; if (!bigLoss || -diff > bigLoss.d) bigLoss = { d: -diff, r: r }; }
+    if (diff > 0) { won++; if (RUGBY_RECORD_ORDER.prefer(diff, r, bigWin && bigWin.d, bigWin && bigWin.r, F)) bigWin = { d: diff, r: r }; }
+    else if (diff < 0) { lost++; if (RUGBY_RECORD_ORDER.prefer(-diff, r, bigLoss && bigLoss.d, bigLoss && bigLoss.r, F)) bigLoss = { d: -diff, r: r }; }
     else drawn++;
     var tot = r[F.home_score] + r[F.away_score];
-    if (!highest || tot > highest.d) highest = { d: tot, r: r };
+    if (RUGBY_RECORD_ORDER.prefer(tot, r, highest && highest.d, highest && highest.r, F)) highest = { d: tot, r: r };
   }
 
   // Streaks run in date order within whatever is currently filtered.
