@@ -1833,9 +1833,27 @@ function init() {
 
   function onNum(id, key) {
     document.getElementById(id).addEventListener("input", function () {
-      var v = this.value.trim();
-      S[key] = v === "" ? null : +v;
-      refresh();
+      var pair = key.indexOf('year') === 0 ? ['f-year-from','f-year-to','yearFrom','yearTo',1,9999,'Years'] :
+        key.indexOf('margin') === 0 ? ['f-margin-min','f-margin-max','marginMin','marginMax',0,100000,'Margins'] :
+        ['f-oppr-min','f-oppr-max','oppRankMin','oppRankMax',1,TEAMS.length,'Ranks'];
+      var inputs = [document.getElementById(pair[0]),document.getElementById(pair[1])];
+      var values = inputs.map(function (el) { return el.value.trim() === '' ? null : Number(el.value); });
+      var message = '';
+      if (inputs.some(function(el,i) { return el.validity.badInput || (values[i] !== null && (!Number.isSafeInteger(values[i]) || values[i] < pair[4] || values[i] > pair[5])); })) {
+        message = pair[6] + ' must be whole numbers from ' + pair[4] + ' to ' + pair[5] + ', or left blank.';
+      } else if (values[0] !== null && values[1] !== null && values[0] > values[1]) {
+        message = 'The first value must not exceed the last value.';
+      }
+      var errorId = pair[0] + '-error', error = document.getElementById(errorId);
+      if (!error) {
+        error = document.createElement('p'); error.id = errorId; error.className = 'rulenote numeric-error';
+        error.setAttribute('role','alert'); inputs[0].closest('.f').appendChild(error);
+        inputs.forEach(function(el) { var ids = (el.getAttribute('aria-describedby') || '').split(' ').filter(Boolean); ids.push(errorId); el.setAttribute('aria-describedby',ids.join(' ')); });
+      }
+      error.textContent = message ? message + ' Your last valid filters remain applied.' : ''; error.hidden = !message;
+      inputs.forEach(function(el) { el.setCustomValidity(message); if (message) el.setAttribute('aria-invalid','true'); else el.removeAttribute('aria-invalid'); });
+      if (message) return;
+      S[pair[2]] = values[0]; S[pair[3]] = values[1]; refresh();
     });
   }
   onNum("f-year-from", "yearFrom"); onNum("f-year-to", "yearTo");
@@ -2063,6 +2081,10 @@ function resetAll() {
 }
 
 function syncControls() {
+  ['f-year-from','f-year-to','f-margin-min','f-margin-max','f-oppr-min','f-oppr-max'].forEach(function(id) {
+    var el = document.getElementById(id); el.setCustomValidity(''); el.removeAttribute('aria-invalid');
+  });
+  document.querySelectorAll('.numeric-error').forEach(function(el) { el.hidden = true; el.textContent = ''; });
   document.getElementById('f-rank-source').value=S.rankSource;
   document.getElementById('f-neutral').value=S.neutralFilter;document.getElementById('f-breakdown').value=S.breakdownFilter;
   var rankPreset=S.oppRankMin===null&&S.oppRankMax===null?'':S.oppRankMin===S.oppRankMax&&[1,2,3,4,5].includes(S.oppRankMin)?String(S.oppRankMin):S.oppRankMin===1&&[5,10].includes(S.oppRankMax)?'top'+S.oppRankMax:'custom';

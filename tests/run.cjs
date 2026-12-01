@@ -37,6 +37,7 @@ const path = require('node:path');
       'mobile-opponents',
       'mobile-chart',
       'chart-axis',
+      'numeric-inputs',
     ]) {
       const result = spawnSync(
         process.execPath,
