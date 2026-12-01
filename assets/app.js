@@ -998,6 +998,7 @@ function drawerHTML(i) {
     '<section class="dgroup"><h4>World Rugby&rsquo;s published ranking</h4>' +
       wr + "</section>" +
     scoringBlock(r, i) + evidenceHTML +
+    window.RUGBY_REFERENCE_SECTION(r[F.match_id]) +
     '<section class="dgroup wide"><h4>Record notes</h4>' + noteHTML +
       '<p class="dnote"><button type="button" class="linkbtn copylink"' +
       ' data-link="' + esc(link) + '">Copy a link to this match</button></p>' +
@@ -1939,6 +1940,7 @@ function init() {
   });
 
   wrap.addEventListener("scroll", paint, { passive: true });
+  document.addEventListener('rugby-reference-change', paint);
   /* Re-read the row height before repainting: crossing the phone breakpoint
      changes it, and painting on stale numbers is how a virtual table tears. */
   window.addEventListener("resize", function () {

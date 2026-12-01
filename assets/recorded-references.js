@@ -1,0 +1,47 @@
+(function () {
+  'use strict';
+  var pending, states = Object.create(null);
+  var esc = window.RUGBY_SAFE.escape;
+  function load() {
+    if (window.RUGBY_RECORDED_REFERENCES) return Promise.resolve(window.RUGBY_RECORDED_REFERENCES);
+    if (!pending) {
+      pending = window.RUGBY_LOAD(document.getElementById('recorded-reference-data').dataset.src).then(function () {
+        if (!window.RUGBY_RECORDED_REFERENCES) throw new Error('Reference data missing');
+        return window.RUGBY_RECORDED_REFERENCES;
+      }).catch(function (error) { pending = null; throw error; });
+    }
+    return pending;
+  }
+  function contents(mid) {
+    var state = states[mid] || {}, message = '', list = '';
+    if (state.loading) message = 'Loading recorded book references…';
+    else if (state.error) message = 'Book references could not load. Select the button again to retry.';
+    else if (state.loaded) {
+      var data = window.RUGBY_RECORDED_REFERENCES, keys = data.matches[mid] || [];
+      message = keys.length ? 'Earlier research lists these books for this match. These attributions have not been rechecked for this release and do not verify every field. Page references are not included in this summary.' : 'No book reference is available in this summary for this match. This does not mean the match has no sources.';
+      if (keys.length) list = '<ul>' + keys.map(function (key) { return '<li>' + esc(data.books[key]) + '</li>'; }).join('') + '</ul>';
+    }
+    return '<button type="button" class="linkbtn" aria-expanded="' + !!state.open + '" data-recorded-references="' + esc(mid) + '">' + (state.error ? 'Retry book references' : state.open ? 'Hide recorded book references' : 'Show recorded book references') + '</button><div class="dnote" role="status"' + (state.open ? '' : ' hidden') + '>' + (message ? '<p>' + esc(message) + '</p>' : '') + list + '</div>';
+  }
+  window.RUGBY_REFERENCE_SECTION = function (mid) {
+    return '<section class="dgroup wide"><h4>Earlier book references</h4><div data-reference-panel="' + esc(mid) + '">' + contents(mid) + '</div></section>';
+  };
+  function update(mid) {
+    document.querySelectorAll('[data-reference-panel]').forEach(function (panel) {
+      if (panel.dataset.referencePanel !== mid) return;
+      var focused = panel.contains(document.activeElement);
+      panel.innerHTML = contents(mid);
+      if (focused) panel.querySelector('button').focus({preventScroll:true});
+    });
+    document.dispatchEvent(new Event('rugby-reference-change'));
+  }
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-recorded-references]');
+    if (!button) return;
+    var mid = button.dataset.recordedReferences, state = states[mid] || (states[mid] = {});
+    if (state.loading || state.loaded) { state.open = !state.open; update(mid); return; }
+    state.open = true; state.loading = true; state.error = false; update(mid);
+    load().then(function () { state.loaded = true; }, function () { state.error = true; })
+      .finally(function () { state.loading = false; update(mid); });
+  });
+})();
