@@ -52,7 +52,7 @@
   <p>Loading the archive…</p>
 </div>
 
-<div id="dataerror" class="dataerror" hidden>
+<div id="dataerror" class="dataerror" role="alert" hidden>
   <h2>The archive data could not load.</h2>
   <p>Please refresh, or try again later. Your link will be kept.</p>
   <button type="button" class="ghostbtn" data-retry>Try again</button>
@@ -149,7 +149,7 @@
     </div>
 
     <div class="tablebar">
-      <div class="count">Every meeting — <b id="meetcount">0</b></div>
+      <div class="count" role="status" aria-live="polite" aria-atomic="true">Every meeting — <b id="meetcount">0</b></div>
       <div class="tablebar-right"><span class="perf" id="perf" hidden></span></div>
     </div>
     <div class="tablehead" id="meethead"></div>
@@ -170,7 +170,7 @@
       <p id="opp-sub"></p>
     </div>
     <div class="tablebar">
-      <div class="count"><b id="oppcount">0</b> opponents</div>
+      <div class="count" role="status" aria-live="polite" aria-atomic="true"><b id="oppcount">0</b> opponents</div>
       <div class="tablebar-right">
         <input type="text" id="opp-find" aria-label="Find an opponent" placeholder="find an opponent">
       </div>

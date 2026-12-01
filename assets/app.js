@@ -985,7 +985,7 @@ function drawerHTML(i) {
       '</ul><ul class="dnotes">' + sourceLinks + '</ul></section>';
   }
 
-  var link = location.pathname + location.search + linkHashFor(i);
+  var link = location.pathname + linkHashFor(i);
   return '<div class="drawer" id="det-' + i + '" role="region"' +
     ' aria-label="Match details">' +
     '<section class="dgroup"><h4>Match context</h4>' + ctx + "</section>" +
@@ -1281,18 +1281,11 @@ function syncExpandAll() {
   b.disabled = !view.length;
 }
 
-/* ------------------------------------------------- link to a single match
-   Keyed on the SPREADSHEET ROW, not on a position in the filtered view: a
-   position means nothing once the filters differ, and the workbook row is the
-   one identifier that survives a re-sort. */
+/* Share a stable Match ID without carrying the sender's unrelated filters. */
 function linkHashFor(i) {
-  var h = location.hash.replace(/^#/, "");
-  var parts = h ? h.split("&").filter(function (p) {
-    return p.slice(0, 6) !== "match=";
-  }) : [];
-  parts.push("match=" + encodeURIComponent(ROWS[i][F.match_id]));
-  return "#" + parts.join("&");
+  return "#match=" + encodeURIComponent(ROWS[i][F.match_id]);
 }
+
 function rowForExcel(n) {
   if (typeof n === "number") n = (window.RUGBY_LEGACY_MATCH_IDS || {})[n] || null;
   n = (window.RUGBY_MATCH_ID_ALIASES || {})[n] || n;

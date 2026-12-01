@@ -52,7 +52,7 @@
   <p>Loading 155 years of rankings…</p>
 </div>
 
-<div id="dataerror" class="dataerror" hidden>
+<div id="dataerror" class="dataerror" role="alert" hidden>
   <h2>The archive data could not load.</h2>
   <p>Please refresh, or try again later. Your link will be kept.</p>
   <button type="button" class="ghostbtn" data-retry>Try again</button>
@@ -156,7 +156,7 @@
 
     <div class="tmtable">
       <div class="tablebar">
-        <div class="count"><b id="rowcount">0</b> ranked teams</div>
+        <div class="count" role="status" aria-live="polite" aria-atomic="true"><b id="rowcount">0</b> ranked teams</div>
         <div class="tablebar-right">
           <span class="perf" id="perf" hidden></span>
         </div>
@@ -177,10 +177,10 @@
 
 <script src="data/rankings-core.js?v=088d331bd19f5511" defer></script>
 <script src="assets/data-loader.js?v=e67c5c96fb995973" defer></script>
-<script id="official-rankings-data" type="application/json" data-src="data/rankings-official.js?v=0c438fcab8cedfe1"></script>
+<script id="official-rankings-data" type="application/json" data-src="data/rankings-official.js?v=81d5ea974d609b3a"></script>
 <script src="assets/ranking-snapshots.js?v=48828e3b95e41b7b" defer></script>
 <script src="assets/csv-export.js?v=eab27fde6161de8a" defer></script>
-<script src="assets/rankings.js?v=c47749b0134a0a5d" defer></script>
+<script src="assets/rankings.js?v=628a4d699c266d5d" defer></script>
 <script src="assets/analytics.js?v=a8221e265d10dc6f" defer></script>
 <script src="assets/mobile.js?v=e94d9be2a5682242" defer></script>
 </body>

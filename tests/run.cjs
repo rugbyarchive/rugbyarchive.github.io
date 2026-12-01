@@ -39,6 +39,7 @@ const path = require('node:path');
       'chart-axis',
       'numeric-inputs',
       'focus-recovery',
+      'status-sharing',
     ]) {
       const result = spawnSync(
         process.execPath,

@@ -229,7 +229,7 @@ function paint() {
   window.RUGBY_TABLE(headEl, bodyEl, rows.length, first, 'Rankings on the selected date');
 }
 
-function setText(id, v) { document.getElementById(id).textContent = v; }
+function setText(id, v) { var el = document.getElementById(id), text = String(v); if (el.textContent !== text) el.textContent = text; }
 
 // ------------------------------------------------------------------ update
 var lastNow = null;

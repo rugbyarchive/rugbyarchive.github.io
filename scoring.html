@@ -52,13 +52,13 @@
   <p>Loading the archive…</p>
 </div>
 
-<div id="dataerror" class="dataerror" hidden>
+<div id="dataerror" class="dataerror" role="alert" hidden>
   <h2>The archive data could not load.</h2>
   <p>Please refresh, or try again later. Your link will be kept.</p>
   <button type="button" class="ghostbtn" data-retry>Try again</button>
 </div>
 
-<div id="nodata" class="dataerror" hidden>
+<div id="nodata" class="dataerror" role="alert" hidden>
   <h2>No scoring breakdowns in this build.</h2>
   <p>This page needs the tries / conversions / penalties / drop goals / mark / penalty
      try columns filled in. None of the matches in the current build have a
@@ -115,7 +115,7 @@
 
     <div class="sctable">
       <div class="tablebar">
-        <div class="count"><b id="rowcount">0</b> matches</div>
+        <div class="count" role="status" aria-live="polite" aria-atomic="true"><b id="rowcount">0</b> matches</div>
         <div class="tablebar-right"><span class="perf" id="perf" hidden></span></div>
       </div>
       <div class="tablehead" id="tablehead"></div>
