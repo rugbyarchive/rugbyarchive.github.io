@@ -73,7 +73,9 @@ const { chromium } = require('playwright'),
     await check();
     await p.setViewportSize({ width: 1440, height: 1000 });
     await p.waitForFunction(
-      () => document.querySelectorAll('.mobile-meeting').length === 0,
+      () =>
+        document.querySelectorAll('.mobile-meeting').length === 0 &&
+        document.querySelector('#meetbody .trow')?.offsetHeight > 0,
     );
     assert.equal(await p.locator('.mobile-meeting').count(), 0);
     assert((await p.locator('#meetbody .trow').count()) > 0);

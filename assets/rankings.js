@@ -19,6 +19,7 @@ if (!D || window.__dataFailed) {
 }
 
 var TEAMS = D.teams;
+var numberFormatter = new Intl.NumberFormat("en-GB");
 
 /* Teams that rank in THIS archive but not with World Rugby. The owner's
    rankings deliberately include every side that fields a national team, so a
@@ -307,9 +308,9 @@ function refresh() {
     setText("k-no1-sub", "no matches played yet");
   }
   if(S.dormant==='hide'&&top1)setText('k-no1-sub',top1.rating.toFixed(2)+' points · highest-rated active side');
-  setText("k-teams", now.order.length.toLocaleString("en-GB"));
+  setText("k-teams", numberFormatter.format(now.order.length));
   setText("k-teams-sub", S.dormant === "hide" ? "active within four years; positions renumbered" : "all reconstructed ranking entries");
-  setText("k-matches", now.counted.toLocaleString("en-GB"));
+  setText("k-matches", numberFormatter.format(now.counted));
   setText("k-matches-sub", "counted under these rules since 1871");
 
   var climbs = rows.filter(function (x) { return x.move !== null; });
@@ -332,7 +333,7 @@ function refresh() {
       }).join("")
     : "<li><span>none yet</span></li>";
 
-  setText("rowcount", rows.length.toLocaleString("en-GB"));
+  setText("rowcount", numberFormatter.format(rows.length));
   setText("asat-date", pretty(S.day));
   [].forEach.call(document.getElementById("f-dormant").children, function (c) {
     c.classList.toggle("on", c.dataset.v === S.dormant);

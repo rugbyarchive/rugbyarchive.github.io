@@ -4,7 +4,8 @@
   let data, mode='matches', metric='count', grouping=10, rankSource='archive', selected=null, bins=[];
   const $=id=>document.getElementById(id);
   const escape=window.RUGBY_SAFE.escape;
-  const fmt=n=>n.toLocaleString('en-GB');
+  const numberFormatter=new Intl.NumberFormat('en-GB');
+  const fmt=n=>numberFormatter.format(n);
   const toggle=document.createElement('div');
   toggle.className='segbtns sm result-view';toggle.setAttribute('role','group');toggle.setAttribute('aria-label','Results view');
   toggle.innerHTML='<button type="button" data-result-view="matches" aria-pressed="true" class="on">Matches</button><button type="button" data-result-view="charts" aria-pressed="false">Charts</button>';

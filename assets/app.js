@@ -339,7 +339,8 @@ function analyse(view) {
 function fmtDate(s) {
   return s.slice(8, 10) + " " + MONTHS[+s.slice(5, 7) - 1] + " " + s.slice(0, 4);
 }
-function fmtNum(n) { return n.toLocaleString("en-GB"); }
+var numberFormatter = new Intl.NumberFormat("en-GB");
+function fmtNum(n) { return numberFormatter.format(n); }
 function pct(a, b) { return b ? (100 * a / b).toFixed(1) + "%" : "–"; }
 function scoreline(r, mineFirst) {
   var h = homeName(r), a = awayName(r);

@@ -5014,3 +5014,5 @@ details > summary::after,
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+.h2h-start{padding:24px;max-width:850px}.h2h-start p{line-height:1.6;color:var(--muted)}.starter-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.starter-links a{white-space:normal;max-width:100%;text-decoration:none;font-family:var(--mono);min-height:44px;display:flex;align-items:center;box-sizing:border-box}

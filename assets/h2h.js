@@ -159,7 +159,8 @@ function esc(s) { return window.RUGBY_SAFE.escape(s); }
 function fmtDate(s) {
   return +s.slice(8, 10) + " " + MON3[+s.slice(5, 7) - 1] + " " + s.slice(0, 4);
 }
-function num(n) { return n.toLocaleString("en-GB"); }
+var numberFormatter = new Intl.NumberFormat("en-GB");
+function num(n) { return numberFormatter.format(n); }
 function pct(a, b) { return b ? (100 * a / b).toFixed(1) + "%" : "–"; }
 function yearOf(r) { return +r[F.date].slice(0, 4); }
 
@@ -820,6 +821,7 @@ function teamOptions(placeholder) {
 }
 
 function refresh() {
+  document.getElementById("h2h-start").hidden=!!S.a;
   applyBasisNote();
   syncComparison();
   if (S.mode === "compare" && S.a && S.b) { renderComparison(); writeHash(); return; }
@@ -828,6 +830,7 @@ function refresh() {
   else {
     document.getElementById("rivalry").hidden = true;
     document.getElementById("allopp").hidden = false;
+    document.getElementById("allopp").hidden = true;
     document.getElementById("opp-title").textContent = "Pick a team";
     document.getElementById("opp-sub").textContent =
       "Choose a team above to see its record against every opponent, then a " +

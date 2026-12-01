@@ -53,7 +53,8 @@ function esc(s) { return window.RUGBY_SAFE.escape(s); }
 function fmtDate(s) {
   return +s.slice(8, 10) + " " + MON3[+s.slice(5, 7) - 1] + " " + s.slice(0, 4);
 }
-function num(n) { return n.toLocaleString("en-GB"); }
+var numberFormatter = new Intl.NumberFormat("en-GB");
+function num(n) { return numberFormatter.format(n); }
 
 function valuesFor(year) {
   var v = SC.rows[0].slice(1);
