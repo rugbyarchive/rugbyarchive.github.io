@@ -21,6 +21,7 @@ const path = require('node:path');
       'record-order',
       'meaning-labels',
       'image-dimensions',
+      'context-messages',
       'table-accessibility',
       'scoring-scope',
       'scoring-transitions',

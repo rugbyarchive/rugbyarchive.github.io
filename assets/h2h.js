@@ -790,6 +790,14 @@ function applyBasisNote() {
   if (S.basis !== "restated" || !SC) { note.hidden = true; return; }
   var v = valuesFor(S.era);
   note.hidden = false;
+  if (S.a && S.b && S.a !== S.b) {
+    var selected = meetings(teamIndexOf(S.a), teamIndexOf(S.b));
+    var restatable = selected.filter(function (i) { return BREAK[i] && yearOf(ROWS[i]) > SC.goals_era_ends; }).length;
+    note.innerHTML = 'Scores use the <b>' + S.era + '</b> scoring system (' + valueWords(v) + '). <b>' +
+      num(restatable) + ' of ' + num(selected.length) + ' meetings in this view</b> can be restated from recorded scoring breakdowns. ' +
+      'The remaining ' + num(selected.length - restatable) + ' retain their original scores. Totals therefore mix restated and original scores when coverage is incomplete.';
+    return;
+  }
   var eligible = Object.keys(BREAK).filter(function (i) { return yearOf(ROWS[i]) > SC.goals_era_ends; }).length;
   note.innerHTML = "Scores are restated under the <b>" + S.era +
     "</b> scoring system (" + valueWords(v) + "). Across the archive, <b>" +

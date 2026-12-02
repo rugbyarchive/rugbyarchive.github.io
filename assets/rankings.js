@@ -357,7 +357,7 @@ function refresh() {
 
   drawHead();
   spacer.style.height = (rows.length * ROW_H) + "px";
-  emptyEl.hidden = rows.length > 0;
+  updateEmptyState(now.order.length > 0);
   paint();
   setText("perf", (performance.now() - t0).toFixed(1) + " ms");
 }
@@ -531,6 +531,26 @@ function sourceControls(){
   document.getElementById('sliderticks').innerHTML='';
   document.querySelectorAll('#jumps button').forEach(function(el){el.hidden=isoToDay(el.dataset.d)<b[0];});
 }
+function updateEmptyState(hasTeams) {
+  emptyEl.hidden = rows.length > 0;
+  if (rows.length) return;
+  var title, detail;
+  if (S.find && hasTeams) {
+    title = 'No teams match your search.';
+    detail = 'Try another team name or clear the search. The selected date and other filters still apply.';
+  } else if (S.source === 'world') {
+    title = 'No published ranking table is available for this date.';
+    detail = 'Choose a later date or the latest available snapshot.';
+  } else if (hasTeams && S.dormant === 'hide') {
+    title = 'No active teams on this date.';
+    detail = 'No recorded matches fall within the four-year activity window. Choose Show all to include idle teams.';
+  } else {
+    title = 'No team has played yet on this date.';
+    detail = 'The first international was 27 March 1871.';
+  }
+  emptyEl.querySelector('p').textContent = title;
+  emptyEl.querySelector('.sub').textContent = detail;
+}
 function refreshOfficial(){
   var now=officialAt(S.day),year=officialAt(S.day-365),idx=officialIndex(),prev=officialAt(idx>0?WR_EVENTS[idx-1][0]:isoToDay('2003-10-06')-1);
   if(selectedMilestone&&selectedMilestone.source==='world'&&selectedMilestone.target===S.day)prev=officialAt(isoToDay(selectedMilestone.date));
@@ -550,7 +570,7 @@ function refreshOfficial(){
     '<li class="dnote">Archive context, not verified attribution of World Rugby’s exchange. Other matches or corrections may contribute.</li>';
   setText('rowcount',rows.length);setText('asat-date',pretty(S.day));document.getElementById('datebox').value=dayToISO(S.day);document.getElementById('slider').value=S.day;document.getElementById('slider').setAttribute('aria-valuetext',pretty(S.day));
   setText('rulenote','World Rugby’s actual positions and ratings. Latest available snapshot: '+(now.snapshot===null?'none':pretty(now.snapshot))+'. '+(selectedMilestone&&selectedMilestone.target===S.day?'Update Δ compares with the saved match-date table for the selected milestone.':'Update Δ compares the latest changed snapshot with its predecessor.')+' No intermediate match ratings are invented.'+((D.official.missing_dates||[]).length?' Weekly backfill is incomplete; the timeline uses saved snapshots.':'')+(now.snapshot!==null&&S.day-now.snapshot>7?' Warning: this snapshot is more than a week older than your selected date.':''));
-  syncTimeline(selectedIndex());drawHead();spacer.style.height=rows.length*ROW_H+'px';emptyEl.hidden=!!rows.length;paint();setText('perf','');
+  syncTimeline(selectedIndex());drawHead();spacer.style.height=rows.length*ROW_H+'px';updateEmptyState(now.order.length > 0);paint();setText('perf','');
 }
 
 // ------------------------------------------------------------------- wire
