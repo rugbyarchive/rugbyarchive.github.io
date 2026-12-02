@@ -50,6 +50,44 @@ const { chromium } = require('playwright'),
       await p.locator('tbody tr').count(),
       Math.min(12, rows.length),
     );
+    const dates = await p
+      .locator('tbody tr td:first-child time')
+      .evaluateAll((els) =>
+        els.map((el) => ({
+          iso: el.getAttribute('datetime'),
+          label: el.textContent,
+        })),
+      );
+    const sorted = rows
+      .slice()
+      .sort(
+        (a, b) =>
+          b[f.date].localeCompare(a[f.date]) ||
+          b[f.match_id].localeCompare(a[f.match_id]),
+      )
+      .slice(0, 12);
+    assert.equal(
+      dates.length,
+      sorted.length,
+      'Every date has machine-readable time markup',
+    );
+    for (let i = 0; i < dates.length; i++) {
+      assert.equal(dates[i].iso, sorted[i][f.date]);
+      const expected = new Intl.DateTimeFormat('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })
+        .format(new Date(dates[i].iso + 'T00:00:00Z'))
+        .replace('Sept', 'Sep');
+      assert.equal(dates[i].label, expected);
+    }
+    assert.equal(
+      await p.locator('main > p time').count(),
+      2,
+      'Coverage boundaries remain machine-readable',
+    );
     assert(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth + 1,

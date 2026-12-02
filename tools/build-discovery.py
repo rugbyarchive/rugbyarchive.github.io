@@ -4,6 +4,11 @@ import json,re,hashlib,html
 from datetime import date
 from urllib.parse import quote
 
+def date_markup(iso):
+ d=date.fromisoformat(iso)
+ months=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec')
+ return '<time datetime="'+iso+'">'+str(d.day)+' '+months[d.month-1]+' '+str(d.year)+'</time>'
+
 def build(site):
  data=json.loads((site/'data/archive-data.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
  f={n:i for i,n in enumerate(data['fields'])};teams=data['lookups']['teams'];esc=html.escape
@@ -31,8 +36,8 @@ def build(site):
   for r in rows[:12]:
    def name(s):
     era=r[f[s+'_as']];return data['lookups']['team_era'][era] if era is not None else teams[r[f[s]]]
-   table+='<tr><td>'+esc(r[f['date']])+'</td><td><a href="index.html#match='+quote(r[f['match_id']])+'">'+esc(name('home'))+' '+str(r[f['home_score']])+'–'+str(r[f['away_score']])+' '+esc(name('away'))+'</a></td></tr>'
-  body='<main id="main-content" tabindex="-1" class="about"><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p><p>Coverage: '+rows[-1][f['date']]+' to '+rows[0][f['date']]+'. Scores are as played. This is the archive’s recorded selection, not a claim that every fixture or field is complete.</p><p><a class="ghostbtn" href="'+esc(url)+'">Explore all these matches</a></p><h2>Latest recorded meetings</h2><div class="insight-scroll" tabindex="0" aria-label="Latest recorded matches"><table><thead><tr><th scope="col">Date</th><th scope="col">Match and full record</th></tr></thead><tbody>'+table+'</tbody></table></div><p>Statistics are from '+esc(a)+"’s point of view. Historical names follow the match record; team selection follows the archive’s team lineage.</p><p><a href=\"about.html#scope\">Scope and sources</a> · <a href=\"discover.html\">More teams and rivalries</a></p></main>"
+   table+='<tr><td>'+date_markup(r[f['date']])+'</td><td><a href="index.html#match='+quote(r[f['match_id']])+'">'+esc(name('home'))+' '+str(r[f['home_score']])+'–'+str(r[f['away_score']])+' '+esc(name('away'))+'</a></td></tr>'
+  body='<main id="main-content" tabindex="-1" class="about"><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p><p>Coverage: '+date_markup(rows[-1][f['date']])+' to '+date_markup(rows[0][f['date']])+'. Scores are as played. This is the archive’s recorded selection, not a claim that every fixture or field is complete.</p><p><a class="ghostbtn" href="'+esc(url)+'">Explore all these matches</a></p><h2>Latest recorded meetings</h2><div class="insight-scroll" tabindex="0" aria-label="Latest recorded matches"><table><thead><tr><th scope="col">Date</th><th scope="col">Match and full record</th></tr></thead><tbody>'+table+'</tbody></table></div><p>Statistics are from '+esc(a)+"’s point of view. Historical names follow the match record; team selection follows the archive’s team lineage.</p><p><a href=\"about.html#scope\">Scope and sources</a> · <a href=\"discover.html\">More teams and rivalries</a></p></main>"
   text=pagehead+'<body><a class="skip-link" href="'+filename+'#main-content">Skip to content</a>'+nav+body+'<script src="assets/mobile.js" defer></script></body></html>';target=site/filename;target.parent.mkdir(exist_ok=True);target.write_text(text,encoding='utf-8',newline='\n');pages.append((filename,title,len(rows)))
  links=''.join('<li><a href="'+p+'">'+esc(title)+'</a> · '+str(n)+' recorded matches</li>' for p,title,n in pages)
  dh=re.sub(r'<title>.*?</title>','<title>Explore teams and rivalries — Nuck’s Rugby Archive</title>',head)
