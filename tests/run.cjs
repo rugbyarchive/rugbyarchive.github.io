@@ -20,6 +20,7 @@ const path = require('node:path');
       'recorded-references',
       'record-order',
       'meaning-labels',
+      'image-dimensions',
       'table-accessibility',
       'scoring-scope',
       'scoring-transitions',
