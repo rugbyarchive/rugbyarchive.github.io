@@ -156,7 +156,7 @@
           <h3>Who</h3>
           <label class="f">
             <span>Team</span>
-            <select id="f-team"></select>
+            <select id="f-team" aria-describedby="team-count-note"></select>
           </label>
           <!-- Directly under Team, because it filters THAT team's matches and
            nothing else. It used to sit below Opponent, which read as though
@@ -176,8 +176,9 @@
           </div>
           <label class="f">
             <span>Opponent</span>
-            <select id="f-opp"></select>
+            <select id="f-opp" aria-describedby="team-count-note"></select>
           </label>
+          <p class="note" id="team-count-note">Numbers beside team names count all archive matches, before other filters.</p>
         </section>
 
         <section class="fgroup">
@@ -406,7 +407,7 @@
               <button type="button" data-v="0">Both are countries</button>
               <button type="button" data-v="1">One is not</button>
               <button type="button" data-v="2">Neither is</button>
-              <button type="button" data-v="4">Not classified yet</button>
+              <button type="button" data-v="4" hidden disabled>Not classified yet</button>
             </div>
             <p class="note">
               What kind of teams met. The Lions and the Barbarians are not
@@ -826,7 +827,7 @@
     <script src="assets/data-loader.js?v=e67c5c96fb995973" defer></script>
     <script src="assets/record-order.js?v=b75a08df9da8d87f" defer></script>
     <script src="assets/csv-export.js?v=eab27fde6161de8a" defer></script>
-    <script src="assets/app.js?v=45d7c773a77f9350" defer></script>
+    <script src="assets/app.js?v=ce6cd089e90beade" defer></script>
     <script src="assets/analytics.js?v=a8221e265d10dc6f" defer></script>
     <script src="assets/mobile.js?v=e94d9be2a5682242" defer></script>
   <script src="assets/share-view.js?v=65ed83aab402b0a9" defer></script>

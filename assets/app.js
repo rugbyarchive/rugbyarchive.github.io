@@ -1803,6 +1803,11 @@ function init() {
   }
   document.getElementById("f-team").innerHTML = teamOptions("Any team");
   document.getElementById("f-opp").innerHTML = teamOptions("Any opponent");
+  var unclassified = document.querySelector('#f-mclass [data-v="4"]');
+  var hasUnclassified = ROWS.some(function (row) { return row[F.match_class] === 4; });
+  unclassified.hidden = !hasUnclassified;
+  unclassified.disabled = !hasUnclassified;
+
 
   /* Country, city and venue are now three exact pickers rather than one
      substring box. NOTE THE COST, it is deliberate and accepted: 42 stadium
