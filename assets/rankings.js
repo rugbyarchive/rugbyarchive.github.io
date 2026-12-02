@@ -463,7 +463,7 @@ function chooseSource(source, link) {
     status.hidden = true; rankingLinkBusy=false;
     if(link&&link.day!==null&&source==='world'&&link.day>WR[WR.length-1][0]){rankingLinkNotice('This ranking date is newer than the latest available official snapshot. The current view is unchanged.');return;}
     var followLatest = link ? link.day === null : S.day >= bounds()[1];
-    S.source=source;S.unit=source==='world'?'snapshot':'day';S.cursor=null;S.compare='';S.sort='rank';S.dir=1;
+    S.source=source;S.unit=source==='world'?'snapshot':'day';calendarAnchor=null;S.cursor=null;S.compare='';S.sort='rank';S.dir=1;
     var day=followLatest?bounds()[1]:(link && link.day!==null?link.day:S.day);
     S.day=Math.max(bounds()[0],Math.min(bounds()[1],day));
     if(link){S.find=link.find!==null&&link.find!==undefined?link.find:link.index>=0?nameAt(link.index,S.day):'';document.getElementById('f-find').value=S.find;
@@ -640,16 +640,16 @@ function init() {
   }).join("");
 
   slider.addEventListener("input", function () {
-    stop(); S.cursor=null; S.day = +this.value; refresh();
+    stop(); calendarAnchor=null;S.cursor=null; S.day = +this.value; refresh();
   });
   document.getElementById("datebox").addEventListener("change", function () {
     if (!this.value) return;
     stop();
-    S.cursor=null; S.day = Math.min(bounds()[1], Math.max(bounds()[0], isoToDay(this.value)));
+    calendarAnchor=null;S.cursor=null; S.day = Math.min(bounds()[1], Math.max(bounds()[0], isoToDay(this.value)));
     refresh();
   });
   document.getElementById("today").addEventListener("click", function () {
-    stop(); S.cursor=null; S.day = bounds()[1]; refresh();
+    stop(); calendarAnchor=null;S.cursor=null; S.day = bounds()[1]; refresh();
   });
   document.getElementById("jumps").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
@@ -663,7 +663,7 @@ function init() {
       var after=WR.find(function(s){return s[0]>matchDay&&milestoneTableKey(s)!==beforeKey;});
       if(after)target=after[0];
     }
-    S.cursor=null;S.day=Math.min(bounds()[1],Math.max(bounds()[0],target));
+    calendarAnchor=null;S.cursor=null;S.day=Math.min(bounds()[1],Math.max(bounds()[0],target));
     selectedMilestone=S.source==='world'&&b.dataset.d!=='2003-10-06'?{date:b.dataset.d,target:S.day,source:S.source}:null;
     refresh();
   });
@@ -674,7 +674,7 @@ function init() {
       var b = e.target.closest("button"); if (!b) return;
       [].forEach.call(box.children, function (c) { c.classList.remove("on"); c.setAttribute('aria-pressed',String(c===b)); });
       b.classList.add("on");
-      stop(); if(key==='source'||key==='mode'||key==='lions')S.cursor=null;
+      stop(); if(key==='source'||key==='mode'||key==='lions'){calendarAnchor=null;S.cursor=null;}
       S[key] = b.dataset.v;
       if (after) after();
       refresh();
@@ -700,7 +700,7 @@ function init() {
   window.addEventListener("resize", paint);
   document.getElementById("play").addEventListener("click", toggle);
   document.getElementById("export").addEventListener("click", exportCSV);
-  document.getElementById('step-unit').addEventListener('change',function(){stop();S.unit=this.value;S.cursor=null;refresh();});
+  document.getElementById('step-unit').addEventListener('change',function(){stop();S.unit=this.value;calendarAnchor=null;S.cursor=null;refresh();});
   document.getElementById('previous').addEventListener('click',function(){stop();step(-1);});
   document.getElementById('next').addEventListener('click',function(){stop();step(1);});
 
@@ -760,16 +760,22 @@ function readRankingLink(){
 /* Step to the previous/next date on which the table actually changed, so the
    arrow keys never land on a day where nothing happened. */
 function calendarUnit(){return ['calendar-day','week','month','year'].indexOf(S.unit)>=0;}
+// Retain the chosen day of month through short months in one stepping sequence.
+// Direct date/source/unit selection and shared-link reload begin a new sequence.
+var calendarAnchor = null;
 function calendarAdvance(day,dir){
   if(S.unit==='calendar-day'||S.unit==='week')return day+dir*(S.unit==='week'?7:1);
   var date=new Date(Date.parse(dayToISO(day)+'T00:00:00Z')),original=date.getUTCDate();
+  if (!calendarAnchor || calendarAnchor.last !== day || calendarAnchor.unit !== S.unit) calendarAnchor = {last:day,unit:S.unit,preferred:original};
   date.setUTCDate(1);date.setUTCMonth(date.getUTCMonth()+dir*(S.unit==='year'?12:1));
   var end=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,0)).getUTCDate();
-  date.setUTCDate(Math.min(original,end));return isoToDay(date.toISOString().slice(0,10));
+  date.setUTCDate(Math.min(calendarAnchor.preferred,end));
+  calendarAnchor.last = isoToDay(date.toISOString().slice(0,10));return calendarAnchor.last;
 }
 function atEnd(){return calendarUnit()?S.day>=bounds()[1]:selectedIndex()>=eventDays().length-1;}
 function step(dir) {
   if(calendarUnit()){var b=bounds();S.day=Math.max(b[0],Math.min(b[1],calendarAdvance(S.day,dir)));S.cursor=null;refresh();return;}
+  calendarAnchor=null;
   var days=eventDays(),i=selectedIndex();if(!days.length)return;
   if((S.source==='world'&&S.unit==='snapshot')||S.unit==='match')i+=dir;
   else if(dir>0){i++;if(i<days.length){var next=days[i];while(i+1<days.length&&days[i+1]===next)i++;}}
@@ -786,7 +792,7 @@ S.speed = "1";
 function toggle() { if (timer) stop(); else start(); }
 function start() {
   if(reducedMotion.matches || !eventDays().length)return;
-  if (atEnd()) {S.cursor=null;S.day=bounds()[0];refresh();}
+  if (atEnd()) {calendarAnchor=null;S.cursor=null;S.day=bounds()[0];refresh();}
   document.getElementById("play").textContent = "❚❚ Pause";
   document.getElementById("play").classList.add("on");
   document.getElementById("play").setAttribute("aria-pressed", "true");
@@ -826,7 +832,7 @@ function exportCSV() {
 // test hook, same idea as the Super Filter's
 window.__TM = {
   set: function (patch) {
-    S.cursor=null;
+    calendarAnchor=null;S.cursor=null;
     Object.keys(patch).forEach(function (k) {
       if (k === "date") S.day = isoToDay(patch[k]);
       else S[k] = patch[k];
