@@ -26,9 +26,9 @@ def build(site):
    diff=r[f['home_score']]-r[f['away_score']];diff=diff if r[f['home']]==ai else -diff
    won+=diff>0;drawn+=diff==0;lost+=diff<0
   title=a+(' v '+b if b else '')+' rugby results';desc=f'{len(rows):,} recorded matches; {a} won {won:,}, drew {drawn:,} and lost {lost:,}. Explore recorded scores and source notes.'
-  pagehead=re.sub(r'<title>.*?</title>','<title>'+esc(title)+" — Nuck’s Rugby Archive</title>",head)
+  pagehead=re.sub(r'<title>.*?</title>',"<title>"+esc("Nuck's Rugby Archive — "+title)+"</title>",head)
   pagehead=re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*',lambda m:m[1]+esc(desc),pagehead)
-  pagehead=re.sub(r'(<meta property="og:title" content=")[^"]*',lambda m:m[1]+esc(title),pagehead)
+  pagehead=re.sub(r'(<meta property="og:title" content=")[^"]*',lambda m:m[1]+esc("Nuck's Rugby Archive — "+title),pagehead)
   pagehead=re.sub(r'(<link rel="canonical" href=")[^"]*',lambda m:m[1]+'https://rugbyarchive.github.io/'+filename,pagehead)
   pagehead=pagehead.replace('<head>','<head><base href="/">')
   url='head-to-head.html#a='+quote(a)+'&b='+quote(b) if b else 'index.html#team='+quote(a)
@@ -40,8 +40,8 @@ def build(site):
   body='<main id="main-content" tabindex="-1" class="about"><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p><p>Coverage: '+date_markup(rows[-1][f['date']])+' to '+date_markup(rows[0][f['date']])+'. Scores are as played. This is the archive’s recorded selection, not a claim that every fixture or field is complete.</p><p><a class="ghostbtn" href="'+esc(url)+'">Explore all these matches</a></p><h2>Latest recorded meetings</h2><div class="insight-scroll" tabindex="0" aria-label="Latest recorded matches"><table><thead><tr><th scope="col">Date</th><th scope="col">Match and full record</th></tr></thead><tbody>'+table+'</tbody></table></div><p>Statistics are from '+esc(a)+"’s point of view. Historical names follow the match record; team selection follows the archive’s team lineage.</p><p><a href=\"about.html#scope\">Scope and sources</a> · <a href=\"discover.html\">More teams and rivalries</a></p></main>"
   text=pagehead+'<body><a class="skip-link" href="'+filename+'#main-content">Skip to content</a>'+nav+body+'<script src="assets/mobile.js" defer></script></body></html>';target=site/filename;target.parent.mkdir(exist_ok=True);target.write_text(text,encoding='utf-8',newline='\n');pages.append((filename,title,len(rows)))
  links=''.join('<li><a href="'+p+'">'+esc(title)+'</a> · '+str(n)+' recorded matches</li>' for p,title,n in pages)
- dh=re.sub(r'<title>.*?</title>','<title>Explore teams and rivalries — Nuck’s Rugby Archive</title>',head)
- dh=re.sub(r'(<meta property="og:title" content=")[^"]*',lambda m:m[1]+'Explore teams and rivalries',dh)
+ dh=re.sub(r'<title>.*?</title>',"<title>Nuck's Rugby Archive — Explore teams and rivalries</title>",head)
+ dh=re.sub(r'(<meta property="og:title" content=")[^"]*',lambda m:m[1]+esc("Nuck's Rugby Archive — Explore teams and rivalries"),dh)
  dh=re.sub(r'(<link rel="canonical" href=")[^"]*',lambda m:m[1]+'https://rugbyarchive.github.io/discover.html',dh)
  dh=re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*',lambda m:m[1]+'Explore recorded rugby results by team and rivalry, with links to full match records.',dh)
  (site/'discover.html').write_text(dh+'<body><a class="skip-link" href="#main-content">Skip to content</a>'+nav+'<main id="main-content" tabindex="-1" class="about"><h1>Explore teams and rivalries</h1><p>A first selection of archive summaries. The interactive tools cover the full archive.</p><ul>'+links+'</ul><p><a href="index.html">Explore every recorded match</a></p></main><script src="assets/mobile.js" defer></script></body></html>',encoding='utf-8',newline='\n')

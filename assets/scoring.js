@@ -125,7 +125,7 @@ function eraLabel(fromYear) {
   var rows = SC.rows;
   for (var i = 0; i < rows.length; i++) {
     if (rows[i][0] === fromYear) {
-      return i + 1 < rows.length ? fromYear + "–" + (rows[i + 1][0] - 1)
+      return i + 1 < rows.length ? (rows[i + 1][0] - 1 === fromYear ? String(fromYear) : fromYear + "–" + (rows[i + 1][0] - 1))
                                  : fromYear + " onwards";
     }
   }

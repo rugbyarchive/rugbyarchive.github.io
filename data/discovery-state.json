@@ -1,7 +1,7 @@
 {
   "index.html": {
     "sha256": "d6b750fcc396f33e03e33bba336f540aaadf27b7b515252fac4d300e0fa23013",
-    "lastmod": "2026-12-02"
+    "lastmod": "2026-12-03"
   },
   "about.html": {
     "sha256": "c4173d3e76bbaf0c9459b548e41ed6c6c7c1f54fa703eb804a04502a3ab456e3",
@@ -20,31 +20,31 @@
     "lastmod": "2026-12-02"
   },
   "discover.html": {
-    "sha256": "23beea6e1e4a9a5d74e25a5e4b763b503a42db2c2e28187ea98fe88b70519b82",
-    "lastmod": "2026-12-02"
+    "sha256": "02d40fab509ae499364a60344a77a50cb82106f5c62aaeae7ce2a7f3824b8a5e",
+    "lastmod": "2026-12-03"
   },
   "team/fiji.html": {
-    "sha256": "31f7090a029775bf0093172223d243cd1bbc0259c85a110595105e3379bd899b",
-    "lastmod": "2026-12-02"
+    "sha256": "fcdc53fc494f523abe47a4028200766502a978e33a72a8e9d9eed455fd167f35",
+    "lastmod": "2026-12-03"
   },
   "team/japan.html": {
-    "sha256": "ef03b27f37bfc4d5ee2d9132de2f9820440a9400de8b4f042a3ba60a96f813f7",
+    "sha256": "6b9cc60379ee482432f48f838b8050a445696323ac4044f94da4df43f00c8966",
     "lastmod": "2026-12-03"
   },
   "team/south-africa.html": {
-    "sha256": "2a0b517fd0af0fc69d19ab3e89b295cadcd0af9cb4bd4148df6d1c7b2e5540be",
-    "lastmod": "2026-12-02"
+    "sha256": "52bb3dd000648dcee3f673d9d7ec0edb3788a16a0f69a2de53e18628fa98d5d5",
+    "lastmod": "2026-12-03"
   },
   "rivalry/japan-fiji.html": {
-    "sha256": "d17e354dfc732ee1c7a31d93385c369e116762d378366dde61cd7ea0228d0690",
-    "lastmod": "2026-12-02"
+    "sha256": "acdba5bd84965b3f06086221dcf7426ba47f929e5a5753e2e6b2a43131a3b0d2",
+    "lastmod": "2026-12-03"
   },
   "rivalry/france-new-zealand.html": {
-    "sha256": "04651345597bbfecae4ccd4cd9ccca555399b6534b7bfcc98f0616a01c3cf2b3",
-    "lastmod": "2026-12-02"
+    "sha256": "25c766fc9eaa42d576111955d1bed3a7627f28bbe3e39ac47348ca4ef8f0765c",
+    "lastmod": "2026-12-03"
   },
   "rivalry/australia-south-africa.html": {
-    "sha256": "00f6bc6d318883714fccdfde1a7d238f054a658085a1160a271d3293643e4e8a",
-    "lastmod": "2026-12-02"
+    "sha256": "902585049858783ac4878046fe4c0f8182ad2084b78b339248b99c45f5e18b2d",
+    "lastmod": "2026-12-03"
   }
 }

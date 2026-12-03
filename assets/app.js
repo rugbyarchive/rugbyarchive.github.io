@@ -1435,7 +1435,8 @@ function activeFilters() {
   if (S.side === "neutral") add("side", "at neutral venues", ["side"]);
   if(S.dateFrom||S.dateTo)add("dates",(S.dateFrom||"Start")+" to "+(S.dateTo||"latest"),["dateFrom","dateTo"]);
   if (S.yearFrom || S.yearTo) {
-    add("years", (S.yearFrom || 1871) + "–" + (S.yearTo || 2026),
+    var fromYear = S.yearFrom || 1871, toYear = S.yearTo || 2026;
+    add("years", fromYear === toYear ? String(fromYear) : fromYear + "–" + toYear,
         ["yearFrom", "yearTo"]);
   }
   if (S.dows.length) {

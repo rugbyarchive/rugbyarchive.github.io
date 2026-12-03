@@ -614,7 +614,7 @@ function eraLabel(y) {
   for (var i = rows.length - 1; i >= 0; i--) {
     if (y >= rows[i][0]) {
       var to = i + 1 < rows.length ? rows[i + 1][0] - 1 : null;
-      return rows[i][0] + (to ? "–" + to : " onwards");
+      return rows[i][0] + (to === rows[i][0] ? "" : (to ? "–" + to : " onwards"));
     }
   }
   return "before " + rows[0][0];
