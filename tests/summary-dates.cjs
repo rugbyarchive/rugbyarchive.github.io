@@ -51,11 +51,44 @@ const assert = require('node:assert/strict');
       csv.includes('2010-01-01 to 2015-12-31'),
       'Existing comparison CSV keeps ISO dates',
     );
+    for (const source of ['archive', 'world']) {
+      await p.goto(
+        process.env.SITE_URL +
+          'rankings.html?datecheck=' +
+          source +
+          '#source=' +
+          source +
+          '&date=2023-10-28',
+      );
+      await p.waitForFunction(() => window.__TM);
+      await p
+        .locator('summary')
+        .filter({ hasText: 'Jump to a milestone' })
+        .click();
+      await p.locator('#milestone-note').waitFor({ state: 'visible' });
+      const note = await p.locator('#milestone-note').innerText();
+      assert(note.includes('28 Oct 2023'));
+      assert(!/\b\d{4}-\d{2}-\d{2}\b/.test(note));
+      if (source === 'world')
+        assert(note.includes('Official snapshot: 28 Oct 2023'));
+      assert(
+        (
+          await p
+            .locator('#jumps button[data-d="2023-10-28"]')
+            .getAttribute('title')
+        ).includes('28 Oct 2023'),
+      );
+      assert.equal(await p.locator('#datebox').inputValue(), '2023-10-28');
+      assert(
+        new URLSearchParams(new URL(p.url()).hash.slice(1)).get('date') ===
+          '2023-10-28',
+      );
+    }
     await p.close();
   }
   await b.close();
   console.log(
-    'PASS summary dates: readable archive chips and comparison headings, records and streaks at phone/desktop widths; date inputs, shared links and CSV retain ISO.',
+    'PASS summary dates: readable archive chips and comparison headings, records and streaks at phone/desktop widths; ranking milestone notes/tooltips readable; date inputs, shared links and CSV retain ISO.',
   );
 })().catch((e) => {
   console.error(e);

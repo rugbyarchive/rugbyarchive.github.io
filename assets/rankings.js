@@ -503,9 +503,9 @@ function milestoneTableKey(snapshot){
 function syncTimeline(index){
   if(selectedMilestone&&(selectedMilestone.target!==S.day||selectedMilestone.source!==S.source))selectedMilestone=null;
   var milestone=JUMPS.find(function(j){return j[1]===(selectedMilestone?selectedMilestone.date:dayToISO(S.day));}),note=document.getElementById('milestone-note');
-  if(note){note.hidden=!milestone;note.innerHTML=milestone?esc(milestone[1]+' · '+(milestone[2]||milestone[0]))+(window.RUGBY_SAFE.sourceURL(milestone[3])?' <a href="'+esc(window.RUGBY_SAFE.sourceURL(milestone[3]))+'" target="_blank" rel="noopener noreferrer">Source ↗</a>':''):'';}
+  if(note){note.hidden=!milestone;note.innerHTML=milestone?esc(shortDate(isoToDay(milestone[1]))+' · '+(milestone[2]||milestone[0]))+(window.RUGBY_SAFE.sourceURL(milestone[3])?' <a href="'+esc(window.RUGBY_SAFE.sourceURL(milestone[3]))+'" target="_blank" rel="noopener noreferrer">Source ↗</a>':''):'';}
   if(note && milestone && S.source==='world'){
-    note.innerHTML+='<br><strong>Match: '+esc(milestone[1])+'. Official snapshot: '+esc(dayToISO(S.day))+'.</strong> '+(selectedMilestone&&selectedMilestone.target>isoToDay(milestone[1])?'Showing the next saved changed table after the match. Changes compare with the saved match-date table and can include other matches.':'No later changed snapshot is available; this table may not reflect the result.');
+    note.innerHTML+='<br><strong>Match: '+esc(shortDate(isoToDay(milestone[1])))+'. Official snapshot: '+esc(shortDate(S.day))+'.</strong> '+(selectedMilestone&&selectedMilestone.target>isoToDay(milestone[1])?'Showing the next saved changed table after the match. Changes compare with the saved match-date table and can include other matches.':'No later changed snapshot is available; this table may not reflect the result.');
   }
 
   var days=eventDays(), official=S.source==='world', first=index;
@@ -636,7 +636,7 @@ function init() {
   document.getElementById("sliderticks").innerHTML = ticks.join("");
 
   document.getElementById("jumps").innerHTML = JUMPS.slice().sort(function(a,b){return a[1].localeCompare(b[1]);}).map(function (j) {
-    return '<button type="button" data-d="' + j[1] + '" title="' + esc(j[1] + (j[2] ? ' · '+j[2] : '')) + '">' + esc(j[0]) + "</button>";
+    return '<button type="button" data-d="' + j[1] + '" title="' + esc(shortDate(isoToDay(j[1])) + (j[2] ? ' · '+j[2] : '')) + '">' + esc(j[0]) + "</button>";
   }).join("");
 
   slider.addEventListener("input", function () {
