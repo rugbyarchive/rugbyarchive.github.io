@@ -1433,7 +1433,7 @@ function activeFilters() {
   if (S.side === "home") add("side", team ? team + " at home" : "at home", ["side"]);
   if (S.side === "away") add("side", team ? team + " away" : "away", ["side"]);
   if (S.side === "neutral") add("side", "at neutral venues", ["side"]);
-  if(S.dateFrom||S.dateTo)add("dates",(S.dateFrom||"Start")+" to "+(S.dateTo||"latest"),["dateFrom","dateTo"]);
+  if(S.dateFrom||S.dateTo)add("dates",(S.dateFrom?fmtDate(S.dateFrom):"Start")+" to "+(S.dateTo?fmtDate(S.dateTo):"latest"),["dateFrom","dateTo"]);
   if (S.yearFrom || S.yearTo) {
     var fromYear = S.yearFrom || 1871, toYear = S.yearTo || 2026;
     add("years", fromYear === toYear ? String(fromYear) : fromYear + "–" + toYear,
