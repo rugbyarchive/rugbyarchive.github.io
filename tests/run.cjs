@@ -27,6 +27,7 @@ const path = require('node:path');
       'static-skip-links',
       'display-consistency',
       'summary-dates',
+      'report-framing',
       'table-accessibility',
       'scoring-scope',
       'scoring-transitions',

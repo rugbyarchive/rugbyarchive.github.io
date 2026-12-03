@@ -2,6 +2,18 @@
   "use strict";
   var form = document.getElementById('report-form'), loading = document.getElementById('report-loading');
   var status = document.getElementById('report-status'), send = document.getElementById('report-send');
+  // Keep the interactive form in its own browsing context. This is not an HTTP framing policy.
+  if (window.self !== window.top) {
+    form.remove();
+    loading.textContent = 'Open this page directly to send feedback to the archive.';
+    var direct = document.createElement('a');
+    direct.id = 'report-open-direct'; direct.href = location.href;
+    direct.target = '_blank'; direct.rel = 'noopener noreferrer';
+    direct.className = 'ghostbtn'; direct.textContent = 'Open feedback form in a new tab';
+    loading.appendChild(document.createElement('br')); loading.appendChild(direct);
+    return;
+  }
+
   var params=new URLSearchParams(location.search), general=params.get('general')==='1' && !params.has('match');
   var data=window.RUGBY_PAGE_META, id=params.get('match');
   function recover(message){
