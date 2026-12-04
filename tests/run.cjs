@@ -49,6 +49,7 @@ const path = require('node:path');
       'supporting-pages',
       'security-policy',
       'discovery',
+      'static-download',
       'mobile-meetings',
       'mobile-opponents',
       'mobile-chart',

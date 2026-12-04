@@ -24,7 +24,7 @@
 <link rel="canonical" href="https://rugbyarchive.github.io/about.html">
 <link rel="stylesheet" href="assets/mobile.css?v=14c8f6a885d74e39">
 
-<script id="archive-dataset" type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Nuck’s Rugby Archive", "description": "An evolving sourced archive of men’s rugby fixtures. Coverage and individual fields may be incomplete.", "url": "https://rugbyarchive.github.io/", "temporalCoverage": "1871-03-27/2026-11-29", "distribution": {"@type": "DataDownload", "contentUrl": "https://rugbyarchive.github.io/data/archive-data.js", "encodingFormat": "application/javascript"}}</script>
+<script id="archive-dataset" type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "Nuck’s Rugby Archive", "description": "Published men’s rugby match data. Coverage and individual fields may be incomplete; supporting source notes are available in the interactive archive.", "url": "https://rugbyarchive.github.io/", "temporalCoverage": "1871-03-27/2026-11-29", "keywords": ["rugby union", "international rugby", "match results", "historical sports data"], "dateModified": "2026-12-04", "distribution": {"@type": "DataDownload", "contentUrl": "https://rugbyarchive.github.io/data/archive.csv", "encodingFormat": "text/csv"}}</script>
 </head>
 <body data-palette="#2a78d6,#e34948"><a class="skip-link" href="#main-content">Skip to content</a>
 
@@ -104,6 +104,10 @@
   <footer class="about-footer">An independent hobby project. Not an official World Rugby publication.</footer>
 
 <section id="audit-record-corrections"><h2>Recent record corrections</h2><p>Two duplicate or misattributed entries have been excluded from public totals and reconstructed rankings: the extra Georgia–USA entry dated 22 June 2009 and Israel–Bosnia and Herzegovina dated 6 September 2008. The supported fixtures are <a href="index.html#match=USA-GEO-2009-06-21-001">USA–Georgia, 21 June 2009</a> and <a href="index.html#match=ISR-CYP-2008-09-06-001">Israel–Cyprus, 6 September 2008</a>. Their details link to the official sources. Old links redirect to those records. Original entries remain in the research master for traceability.</p></section>
+<section id="download"><h2>Download the published match data</h2>
+<p><a href="data/archive.csv" download>Download every published match as CSV</a>. This static download works without JavaScript and includes match IDs, recorded results, locations, flags, ratings and available scoring breakdowns. It follows the same publication exclusions as the site.</p>
+<p>Blank cells mean unknown; zero is a recorded value. Flags use 1 for yes and 0 for no. Team columns use the archive’s canonical names; home_as and away_as retain recorded historical names. Result codes H, A and D mean home win, away win and draw. Match-class codes 0, 1, 2 and 4 mean two national sides, one national side, neither side national, and unclassified. date_guessed marks an uncertain date. Ratings before a match are archive reconstructions; columns containing wr are saved World Rugby values.</p>
+<p>The download contains published core data, not every source note, citation or uncertainty explanation. Consult the match’s details before drawing historical conclusions. Download availability does not grant a reuse licence; no archive-wide reuse licence has been declared.</p></section>
 <section id="printing"><h2>Printing and complete exports</h2>
 <p>The interactive tables draw rows as you scroll. Printing the browser page can leave out rows, even when the match count is much larger. For a complete selection, use the tool’s Export or Download as CSV button. You do not need to scroll through the table or expand every match first.</p>
 <ul><li><strong>Super Filter:</strong> exports every match in the current filtered selection, with the export’s full set of columns regardless of which columns or match details are open.</li>

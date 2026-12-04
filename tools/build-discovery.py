@@ -1,6 +1,6 @@
 """Small static discovery pilot; uses only published fixture records."""
 from pathlib import Path
-import json,re,hashlib,html
+import json,re,hashlib,html,runpy
 from datetime import date
 from urllib.parse import quote
 
@@ -12,7 +12,12 @@ def date_markup(iso):
 def build(site):
  data=json.loads((site/'data/archive-data.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
  f={n:i for i,n in enumerate(data['fields'])};teams=data['lookups']['teams'];esc=html.escape
+ download=runpy.run_path(str(site/'tools/build-download.py'))['build'](site)
+ dataset={'@context':'https://schema.org','@type':'Dataset','name':"Nuck’s Rugby Archive",'description':"Published men’s rugby match data. Coverage and individual fields may be incomplete; supporting source notes are available in the interactive archive.",'url':'https://rugbyarchive.github.io/','temporalCoverage':min(r[f['date']] for r in data['rows'])+'/'+data['meta']['last_match'],'keywords':['rugby union','international rugby','match results','historical sports data'],'dateModified':download['dateModified'],'distribution':{'@type':'DataDownload','contentUrl':'https://rugbyarchive.github.io/data/archive.csv','encodingFormat':'text/csv'}}
+ schema='<script id="archive-dataset" type="application/ld+json">'+json.dumps(dataset,ensure_ascii=False).replace('<','\\u003c')+'</script>'
+
  template=(site/'about.html').read_text(encoding='utf-8');head=template.split('</head>')[0]+'</head>';header=template.split('<header class="topbar">')[1].split('</header>')[0] if '<header class="topbar">' in template else None
+ head=re.sub(r'<script id="archive-dataset".*?</script>','',head,flags=re.S).replace('</head>',schema+'\n</head>')
  # Reuse the established header, avoiding a misleading current-page marker.
  start=template.index('<header');end=template.index('</header>',start)+len('</header>');nav=template[start:end];nav=re.sub(r' class="here"| aria-current="page"','',nav)
  specs=[('team/fiji.html','Fiji',None),('team/japan.html','Japan',None),('team/south-africa.html','South Africa',None),('rivalry/japan-fiji.html','Japan','Fiji'),('rivalry/france-new-zealand.html','France','New Zealand'),('rivalry/australia-south-africa.html','Australia','South Africa')]
@@ -49,7 +54,6 @@ def build(site):
   p=site/(name+'.html');s=p.read_text(encoding='utf-8');s=re.sub(r'<noscript><p id="discovery-links">.*?</p></noscript>','',s,flags=re.S);s=re.sub(r'<p id="discovery-links">.*?</p>','',s,flags=re.S)
   discovery='<p id="discovery-links"><a class="ghostbtn" href="discover.html">Explore team histories and rivalries</a></p>'
   s=s.replace('</main>',('</main><noscript>'+discovery+'</noscript>') if name=='index' else (discovery+'</main>'))
-  dataset={'@context':'https://schema.org','@type':'Dataset','name':"Nuck’s Rugby Archive",'description':"An evolving sourced archive of men’s rugby fixtures. Coverage and individual fields may be incomplete.",'url':'https://rugbyarchive.github.io/','temporalCoverage':min(r[f['date']] for r in data['rows'])+'/'+data['meta']['last_match'],'distribution':{'@type':'DataDownload','contentUrl':'https://rugbyarchive.github.io/data/archive-data.js','encodingFormat':'application/javascript'}}
   s=re.sub(r'<script id="archive-dataset".*?</script>','',s,flags=re.S)
   s=s.replace('</head>','<script id="archive-dataset" type="application/ld+json">'+json.dumps(dataset,ensure_ascii=False).replace('<','\\u003c')+'</script>\n</head>');s=re.sub(r'\n{3,}','\n\n',s);p.write_text(s,encoding='utf-8',newline='\n')
  # lastmod changes only when non-cache-key page content changes.
