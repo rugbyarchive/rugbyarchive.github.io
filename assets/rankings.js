@@ -705,7 +705,7 @@ function init() {
   document.getElementById('next').addEventListener('click',function(){stop();step(1);});
 
   document.addEventListener("keydown", function (e) {
-    if (/^(INPUT|SELECT|TEXTAREA|BUTTON|A)$/.test(e.target.tagName)) return;
+    if (/^(INPUT|SELECT|TEXTAREA|BUTTON|A|SUMMARY)$/.test(e.target.tagName)) return;
     if (e.key === "ArrowLeft") { e.preventDefault(); stop(); step(-1); }
     else if (e.key === "ArrowRight") { e.preventDefault(); stop(); step(1); }
     else if (e.key === " ") { e.preventDefault(); toggle(); }

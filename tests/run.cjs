@@ -23,6 +23,7 @@ const path = require('node:path');
       'image-dimensions',
       'context-messages',
       'calendar-stepping',
+      'disclosure-keyboard',
       'filter-availability',
       'static-skip-links',
       'display-consistency',

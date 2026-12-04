@@ -4538,10 +4538,10 @@ details:is(
   .insight-detail,
   .quiet-detail
 ) {
-  border: 2px solid var(--menu-edge);
-  border-radius: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
   background: var(--panel);
-  box-shadow: 2px 2px 0 var(--menu-shade);
+  box-shadow: none;
   min-width: 0;
 }
 details:is(
@@ -4563,10 +4563,8 @@ details:is(
   min-height: 36px;
   border: 0;
   border-radius: 0;
-  box-shadow:
-    inset 1px 1px 0 var(--menu-glint),
-    inset -1px -1px 0 var(--menu-shade);
-  background: var(--menu-fill);
+  box-shadow: none;
+  background: transparent;
   color: var(--t-team) !important;
   font-family: var(--display);
   font-size: 13px !important;
@@ -4650,7 +4648,7 @@ details:is(
     .quiet-detail
   )[open]
   > summary {
-  border-bottom: 2px solid var(--menu-edge);
+  border-bottom: 1px solid var(--line);
 }
 details:is(
     .tableguide,
