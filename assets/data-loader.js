@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var pending = Object.create(null);
+  var pending = Object.create(null), retries = Object.create(null);
   // Share in-flight requests, but let callers retry failures and reload shard globals.
   window.RUGBY_LOAD = function (url) {
     var manifest = document.getElementById('release-integrity');
@@ -26,15 +26,21 @@
         if (done) return;
         done = true; clearTimeout(timer); script.onload = script.onerror = null;
         delete pending[url]; script.remove();
+        if (!ok) retries[url] = (retries[url] || 0) + 1;
         if (ok) {
-          if (window.RUGBY_RELEASE_RECOVERED) window.RUGBY_RELEASE_RECOVERED(script.src);
+          if (window.RUGBY_RELEASE_RECOVERED) window.RUGBY_RELEASE_RECOVERED(target.href);
           resolve();
         } else reject(new Error('Data could not load'));
       }
       script.onload = function () { finish(true); };
       script.onerror = function () { finish(false); };
       script.integrity = expected; script.crossOrigin = 'anonymous'; script.dataset.optional = 'true';
-      script.src = url; document.head.appendChild(script);
+      script.dataset.releaseUrl = target.href;
+      var request = new URL(target.href);
+      // A rejected script can remain in the document's resource cache. A
+      // fresh URL retries the same pinned bytes instead of replaying failure.
+      if (retries[url]) request.searchParams.set('retry', Date.now() + '-' + retries[url]);
+      script.src = request.href; document.head.appendChild(script);
     });
     return pending[url];
   };

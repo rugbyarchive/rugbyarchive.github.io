@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
         const page = await browser.newPage({ viewport: { width, height: 900 } });
         await page.route('**/' + asset + '*', async (route) => {
           const response = await route.fetch();
-          await route.fulfill({ response, body: 'window.MIXED_RELEASE_EXECUTED=true;\n' + await response.text() });
+          await route.fulfill({ response, headers: { ...response.headers(), 'cache-control': 'max-age=600' }, body: 'window.MIXED_RELEASE_EXECUTED=true;\n' + await response.text() });
         });
         await page.goto(process.env.SITE_URL + 'index.html#team=France');
         await page.locator('#release-error').waitFor();
@@ -25,7 +25,7 @@ const assert = require('node:assert/strict');
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       await page.route('**/data/rankings-official.js*', async (route) => {
         const response = await route.fetch();
-        await route.fulfill({ response, body: 'window.MIXED_RELEASE_EXECUTED=true;\n' + await response.text() });
+        await route.fulfill({ response, headers: { ...response.headers(), 'cache-control': 'max-age=600' }, body: 'window.MIXED_RELEASE_EXECUTED=true;\n' + await response.text() });
       });
       await page.goto(process.env.SITE_URL + 'rankings.html');
       await page.waitForFunction(() => window.__TM);

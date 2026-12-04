@@ -1,6 +1,6 @@
 {
   "index.html": {
-    "sha256": "a058ef3f2670aa9cf26d3436a8db83cb89b2f367000f6aadbaad06854717f594",
+    "sha256": "338bb0bc3bcd31f2ab74459756e313a95089c8c3dcdd9303d204c6fd72c4952b",
     "lastmod": "2026-12-04"
   },
   "about.html": {
@@ -12,7 +12,7 @@
     "lastmod": "2026-12-04"
   },
   "rankings.html": {
-    "sha256": "89632e0b205a431ddc7f1d3755e5f734f8fb296c608e8ffd99fcbef2b4d43fa6",
+    "sha256": "a07e3748cdac6a08a554efc6f7db6a4e5ee287429699dc25b67bb4e5f7d4cbb9",
     "lastmod": "2026-12-04"
   },
   "scoring.html": {

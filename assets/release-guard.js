@@ -1,9 +1,9 @@
 (function () {
   'use strict';
-  // This small recovery bootstrap reads no archive data. Keep it compatible
+  // This small recovery bootstrap does not interpret archive data. Keep it compatible
   // across releases so an old page can explain a rejected script and reload.
   var framedReport = self !== top && /\/report\.html$/.test(location.pathname);
-  var failed = false, optionalFailures = Object.create(null);
+  var failed = false, optionalFailures = Object.create(null), failedResources = Object.create(null);
   function showDirectReport() {
     if (!framedReport) return false;
     var form = document.getElementById('report-form'); if (form) form.remove();
@@ -26,8 +26,18 @@
     box.appendChild(document.createTextNode('Some page files could not load together. Refresh to get a matching version. Your saved links and filters will be kept. '));
     var button = document.createElement('button'); button.type = 'button';
     button.textContent = 'Refresh page';
-    button.style.cssText = 'font:inherit;min-height:44px;padding:8px 12px;margin:4px';
-    button.addEventListener('click', function () {
+    button.style.cssText = 'font:inherit;min-height:44px;padding:8px 12px;margin:4px;--t-accent:#173b60;color:#111;background:#f2f2f2;border:1px solid #333';
+    button.addEventListener('click', async function () {
+      button.disabled = true; button.textContent = 'Refreshing…';
+      // Replace failed HTTP-cache entries before a new document tries the
+      // same asset URLs. These responses are never executed or interpreted.
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 8000);
+      await Promise.allSettled(Object.keys(failedResources).map(function (src) {
+        return fetch(src, {cache:'reload', credentials:'same-origin', signal:controller.signal})
+          .then(function (response) { return response.arrayBuffer(); });
+      }));
+      clearTimeout(timer);
       var url = new URL(location.href); url.searchParams.set('reload', String(Date.now()));
       location.replace(url.href);
     });
@@ -53,7 +63,9 @@
   document.addEventListener('error', function (event) {
     var script = event.target;
     if (script && script.tagName === 'SCRIPT' && script.integrity) {
-      window.RUGBY_RELEASE_ERROR(script.dataset.optional === 'true', script.src);
+      var source = new URL(script.dataset.releaseUrl || script.src, document.baseURI);
+      if (source.origin === location.origin) failedResources[source.href] = true;
+      window.RUGBY_RELEASE_ERROR(script.dataset.optional === 'true', script.dataset.releaseUrl || script.src);
     }
   }, true);
   document.addEventListener('DOMContentLoaded', function () { if (showDirectReport()) return; if (failed) { show(); block(); } });
