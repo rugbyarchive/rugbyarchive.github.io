@@ -595,11 +595,11 @@ function statusChips(r) {
     out += '<span class="st st-unk" title="The archive has not established Test status for ' +
            'this match">Test status not established</span>';
   } else if (fi) {
-    out += '<span class="st st-test" title="A full international - the ' +
-           'archive classifies this match as a Test">Test</span>';
+    out += '<span class="st st-test" title="Archive Test classification: recorded ' +
+           'status takes precedence; otherwise two national sides are provisionally treated as a Test">Test</span>';
   } else {
-    out += '<span class="st st-nontest" title="Not a full international - a ' +
-           'tour or representative fixture">Not a Test</span>';
+    out += '<span class="st st-nontest" title="Archive classification: not a Test. ' +
+           'This does not determine whether a union awarded caps">Not a Test</span>';
   }
   out += r[F.eligible]
     ? '<span class="st st-rank" title="This result moved both sides\' world ' +
