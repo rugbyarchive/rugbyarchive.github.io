@@ -57,6 +57,7 @@ const path = require('node:path');
       'focus-recovery',
       'status-sharing',
       'ranking-context',
+      'ranking-record-limits',
       'tool-readability',
       'visitor-terminology',
       'start-format',
