@@ -55,6 +55,9 @@ const assert = require('node:assert/strict');
         await step(1, '2021-03-28');
         await p.evaluate(() => __TM.set({ date: '2021-01-31', unit: 'month' }));
         await step(1, '2021-02-28');
+
+        if (await p.locator('#time-travel-toggle').isVisible())
+          await p.locator('#time-travel-toggle').click();
         await p.selectOption('#step-unit', 'year');
         await step(1, '2022-02-28');
         await p.selectOption('#step-unit', 'month');

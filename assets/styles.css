@@ -5056,3 +5056,16 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
     font: 11pt/1.4 sans-serif;
   }
 }
+
+/* Keep the selected source/date visible; reveal timeline controls on phones. */
+#time-travel-toggle { display: none; }
+@media (max-width: 700px) {
+  #time-travel-toggle { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; min-height: 44px; text-align: left; }
+  #time-travel-toggle span { color: var(--collapse-color); }
+  .timebar-top { gap: 12px; }
+  .timebar:not(.time-travel-open) #timecontrols,
+  .timebar:not(.time-travel-open) #slider,
+  .timebar:not(.time-travel-open) #sliderticks,
+  .timebar:not(.time-travel-open) #timeline-milestones,
+  .timebar:not(.time-travel-open) #timeline-steps { display: none; }
+}

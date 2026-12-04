@@ -61,6 +61,8 @@ const assert = require('node:assert/strict');
           '&date=2023-10-28',
       );
       await p.waitForFunction(() => window.__TM);
+      if (await p.locator('#time-travel-toggle').isVisible())
+        await p.locator('#time-travel-toggle').click();
       await p
         .locator('summary')
         .filter({ hasText: 'Jump to a milestone' })

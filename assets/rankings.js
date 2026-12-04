@@ -698,6 +698,21 @@ function init() {
 
   wrap.addEventListener("scroll", paint, { passive: true });
   window.addEventListener("resize", paint);
+  var travel = document.getElementById('time-travel-toggle');
+  var lastFocused = document.activeElement;
+  document.addEventListener('focusin', function (event) { lastFocused = event.target; });
+  travel.addEventListener('click', function () {
+    var open = travel.getAttribute('aria-expanded') !== 'true';
+    setTimeTravelOpen(open);
+    if (!open) stop();
+  });
+  phoneTimeline.addEventListener('change', function () {
+    if (phoneTimeline.matches && travel.getAttribute('aria-expanded') !== 'true') {
+      stop();
+      // Browsers may move focus to body before the media-query event fires.
+      if (lastFocused && lastFocused.closest('#timecontrols, #slider, #timeline-milestones, #timeline-steps')) travel.focus();
+    }
+  });
   document.getElementById("play").addEventListener("click", toggle);
   document.getElementById("export").addEventListener("click", exportCSV);
   document.getElementById('step-unit').addEventListener('change',function(){stop();S.unit=this.value;calendarAnchor=null;S.cursor=null;refresh();});
@@ -785,6 +800,13 @@ function step(dir) {
 }
 
 // -------------------------------------------------------------------- play
+var phoneTimeline = matchMedia('(max-width: 700px)');
+function setTimeTravelOpen(open) {
+  var button = document.getElementById('time-travel-toggle');
+  document.querySelector('.timebar').classList.toggle('time-travel-open', open);
+  button.setAttribute('aria-expanded', String(open));
+  button.querySelector('span').textContent = open ? 'Collapse' : 'Expand';
+}
 var timer = null;
 var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 reducedMotion.addEventListener("change", function () { if (reducedMotion.matches) stop(); refresh(); });
@@ -792,6 +814,7 @@ S.speed = "1";
 function toggle() { if (timer) stop(); else start(); }
 function start() {
   if(reducedMotion.matches || !eventDays().length)return;
+  if (phoneTimeline.matches) setTimeTravelOpen(true);
   if (atEnd()) {calendarAnchor=null;S.cursor=null;S.day=bounds()[0];refresh();}
   document.getElementById("play").textContent = "❚❚ Pause";
   document.getElementById("play").classList.add("on");

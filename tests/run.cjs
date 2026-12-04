@@ -24,6 +24,7 @@ const path = require('node:path');
       'image-dimensions',
       'context-messages',
       'calendar-stepping',
+      'mobile-timeline',
       'disclosure-keyboard',
       'filter-availability',
       'static-skip-links',

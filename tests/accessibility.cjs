@@ -109,6 +109,8 @@ const { pathToFileURL } = require('node:url');
         );
       }
       if (file === 'rankings') {
+        if (await p.locator('#time-travel-toggle').isVisible())
+          await p.locator('#time-travel-toggle').click();
         assert(await p.locator('#slider').getAttribute('aria-valuetext'));
         await p.locator('#play').click();
         assert.equal(
