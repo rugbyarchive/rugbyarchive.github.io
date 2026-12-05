@@ -28,6 +28,7 @@ const path = require('node:path');
       'disclosure-keyboard',
       'filter-availability',
       'static-skip-links',
+      'static-navigation',
       'display-consistency',
       'summary-dates',
       'report-framing',

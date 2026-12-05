@@ -56,7 +56,7 @@ const assert = require('node:assert/strict');
     for (const width of [320, 390, 1440]) {
       await p.setViewportSize({ width, height: 900 });
       await p.goto(url + 'about.html');
-      if (await p.locator('.mobile-menu summary').count())
+      if (await p.locator('.mobile-menu summary').isVisible())
         await p.locator('.mobile-menu summary').click();
       for (const theme of ['terminal', 'light']) {
         await p.locator('button[data-theme="' + theme + '"]').click();

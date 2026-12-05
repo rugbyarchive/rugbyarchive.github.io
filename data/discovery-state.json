@@ -1,50 +1,50 @@
 {
   "index.html": {
-    "sha256": "7fbee5f66c09cd2e5324a7714947fe01b703ca04ff04ceb3b1acb9c76a5567c5",
+    "sha256": "95ad2a0401f0934a0f816cedb4690f4c0742deeca2e5476e5753ccbfe1e0ba57",
     "lastmod": "2026-12-05"
   },
   "about.html": {
-    "sha256": "5961759dd41d746fa2e918a8d4380469fd16525f896a04dbc8ca32de735b5a04",
+    "sha256": "361a50b9f3af91f1a9857ac1458448db7c30e1df5a744db0400203c85d72dea6",
     "lastmod": "2026-12-05"
   },
   "head-to-head.html": {
-    "sha256": "427c8f633ebcdca92bdc04e25795eae6fafd8b69def6d210c2f5945deb911a8f",
+    "sha256": "16db0f032b18fe9baa9258ce30816901836b43707981ee65fa7dd587755bce39",
     "lastmod": "2026-12-05"
   },
   "rankings.html": {
-    "sha256": "7402602139d14a2c0c8a50b29d1259f33f7422aeb3d8094bde369cfd9197eace",
+    "sha256": "3247b6b0b71aaf5a4d1a9e02d6a630f8c8466c943305259bc0195ca13d33879e",
     "lastmod": "2026-12-05"
   },
   "scoring.html": {
-    "sha256": "781176eb0e02b19fb3be1ce9cc871fbfc270ec0a3017e8a53f62f6796b0b3091",
+    "sha256": "dadeb7cb05c22c9fb92cd494822466480b9043e24a3f80ca56d93c878adb270e",
     "lastmod": "2026-12-05"
   },
   "discover.html": {
-    "sha256": "5c419fbcf3f8d6b0026751e5e9d65349a2a9cd42c74aede0526782949deb9039",
+    "sha256": "bda42b320ebf84ae6319975a3588829fc95f317a19c5513a004d0aed733c5388",
     "lastmod": "2026-12-05"
   },
   "team/fiji.html": {
-    "sha256": "9a498369524698423d71ac7714892c6ce4eb6baefa352e3955be81212cf56535",
+    "sha256": "c8b9efa4fc5627add0634c2868119e882febbd6cee4d7695512e1955fb50a2b9",
     "lastmod": "2026-12-05"
   },
   "team/japan.html": {
-    "sha256": "c6bd05730f700424551bd14db08f7854aa71fac9e11f1ab6fdce06436e445e51",
+    "sha256": "0b310169bcd6cdeed039d2ec264df16a6767a69843ecca16b387684461010f1f",
     "lastmod": "2026-12-05"
   },
   "team/south-africa.html": {
-    "sha256": "3a3006db8a7b3c2a0fef52e62a610e6665106f9956266c9416d4275ae3ce555f",
+    "sha256": "5d32e3574573b1844e113a006ed0cda94027eeba4580e2048f3e4a12213b2fe4",
     "lastmod": "2026-12-05"
   },
   "rivalry/japan-fiji.html": {
-    "sha256": "623f8bb205164536a440da138bc0efe71c8884647a5ffb38f786a73aedbaa45b",
+    "sha256": "21d8c565608d04a73d90a7ad77dfe1ae57d518ddb646ccbfcbe749a3cd169f42",
     "lastmod": "2026-12-05"
   },
   "rivalry/france-new-zealand.html": {
-    "sha256": "31819497258b9ca8c3a99ca61fc9c95ac049f01a3649733327563ae1442ed8b3",
+    "sha256": "4635b03515269b36b6fa597046b02ab61dc32ebc9db044160d562e46a04a3e97",
     "lastmod": "2026-12-05"
   },
   "rivalry/australia-south-africa.html": {
-    "sha256": "59d58049215f456460afc05c199af90c0923d58ceb35955f64f1d7f8fd94a578",
+    "sha256": "74d7dbb1831bd2d8bd63b2630a3c12ffdcb872f6894dee85246952d9c544f8fe",
     "lastmod": "2026-12-05"
   }
 }

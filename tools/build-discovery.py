@@ -56,6 +56,7 @@ def build(site):
   s=s.replace('</main>',('</main><noscript>'+discovery+'</noscript>') if name=='index' else (discovery+'</main>'))
   s=re.sub(r'<script id="archive-dataset".*?</script>','',s,flags=re.S)
   s=s.replace('</head>','<script id="archive-dataset" type="application/ld+json">'+json.dumps(dataset,ensure_ascii=False).replace('<','\\u003c')+'</script>\n</head>');s=re.sub(r'\n{3,}','\n\n',s);p.write_text(s,encoding='utf-8',newline='\n')
+ runpy.run_path(str(site/'tools/build-navigation.py'))['build'](site)
  runpy.run_path(str(site/'tools/build-social.py'))['build'](site)
  # lastmod changes only when non-cache-key page content changes.
  statefile=site/'data/discovery-state.json';old=json.loads(statefile.read_text()) if statefile.exists() else {};state={};urls=[]

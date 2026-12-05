@@ -56,8 +56,8 @@
  .topbar .buildinfo{font-size:12px}
  .mobile-menu{grid-column:1;grid-row:2}
  .mobile-menu>summary{padding:10px;min-height:44px}
- .mobile-menu .mainnav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
- .mobile-menu .mainnav a{white-space:normal;min-height:44px;display:flex;align-items:center}
+ .mobile-menu :is(.mainnav,.mobile-nav){display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+ .mobile-menu :is(.mainnav,.mobile-nav) a{white-space:normal;min-height:44px;display:flex;align-items:center}
  .mobile-menu .themeswitch{margin:8px 0}
  button,input:not([type=range]):not([type=checkbox]):not([type=radio]),select{min-height:44px}
  .chips button{min-width:44px;margin-bottom:4px}
