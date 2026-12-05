@@ -105,7 +105,7 @@ h3 {
   color: var(--muted);
 }
 .buildinfo {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   text-align: right;
   white-space: nowrap;
@@ -222,7 +222,7 @@ main {
   border-bottom: 1px solid var(--line-soft);
 }
 .fgroup h3 {
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.09em;
   color: var(--navy);
@@ -234,14 +234,14 @@ main {
 }
 .f > span {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   margin-bottom: 4px;
   font-weight: 550;
 }
 .note {
   margin: 5px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.35;
   color: var(--muted);
 }
@@ -331,7 +331,7 @@ input:focus {
   border-radius: 20px;
   background: #fff;
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   cursor: pointer;
 }
@@ -437,7 +437,7 @@ input:focus {
 .hero-stats span {
   display: block;
   margin-top: 3px;
-  font-size: 9px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--muted);
@@ -479,7 +479,7 @@ input:focus {
   grid-column: span 2;
 }
 .card-label {
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--muted);
@@ -500,7 +500,7 @@ input:focus {
   line-height: 1.1;
 }
 .sub {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 2px;
 }
@@ -520,7 +520,7 @@ input:focus {
   line-height: 1.15;
 }
 .wdl span {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -592,7 +592,7 @@ input:focus {
   border-radius: 3px;
   display: grid;
   place-items: center;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   font-style: normal;
   color: #fff;
@@ -660,7 +660,7 @@ input:focus {
 .tablehead {
   background: #eef1f6;
   border-bottom: 1px solid var(--line);
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
@@ -735,7 +735,7 @@ input:focus {
 }
 .trow .date {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: #4a5768;
   letter-spacing: -0.2px;
 }
@@ -749,7 +749,7 @@ input:focus {
   font-weight: 640;
 }
 .trow .rk {
-  font-size: 10.5px;
+  font-size: 12px;
   color: #8b97a9;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -759,7 +759,7 @@ input:focus {
   min-width: 19px;
   text-align: center;
   border-radius: 3px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1px 0;
 }
@@ -776,7 +776,7 @@ input:focus {
   color: var(--loss);
 }
 .tag {
-  font-size: 9.5px;
+  font-size: 12px;
   border: 1px solid var(--line);
   border-radius: 3px;
   padding: 0 3px;
@@ -929,7 +929,7 @@ main#app.tm {
   padding: 5px;
 }
 #step-status {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .tm button:disabled {
@@ -938,7 +938,7 @@ main#app.tm {
 }
 .tm .tablehead button {
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
   color: inherit;
   background: transparent;
   border: 0;
@@ -987,7 +987,7 @@ main#app.tm {
   overflow: auto;
 }
 .tmcontext > summary {
-  font-size: 11px;
+  font-size: 12px;
   padding: 10px 12px;
   cursor: pointer;
   color: var(--muted);
@@ -1021,7 +1021,7 @@ main#app.tm {
   flex-wrap: wrap;
 }
 .asat-label {
-  font-size: 11px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -1109,7 +1109,7 @@ main#app.tm {
   position: absolute;
   transform: translateX(-50%);
   font-style: normal;
-  font-size: 10px;
+  font-size: 12px;
   color: #9aa5b6;
   font-variant-numeric: tabular-nums;
 }
@@ -1128,7 +1128,7 @@ main#app.tm {
 }
 .rule > span {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-bottom: 4px;
   font-weight: 600;
@@ -1192,7 +1192,7 @@ main#app.tm {
   padding: 0;
 }
 .lastmatches li {
-  font-size: 11.5px;
+  font-size: 12px;
   padding: 2.5px 0;
   border-bottom: 1px dotted var(--line-soft);
   line-height: 1.35;
@@ -1203,7 +1203,7 @@ main#app.tm {
 .lastmatches li span {
   color: #9aa5b6;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 12px;
   display: block;
 }
 .lastmatches li b {
@@ -1248,7 +1248,7 @@ main#app.tm {
   font-size: 12px;
 }
 .tm .lastp {
-  font-size: 11px;
+  font-size: 12px;
   color: #8b97a9;
   font-family: var(--mono);
 }
@@ -1259,7 +1259,7 @@ main#app.tm {
   border-color: #e0cdb0;
   background: #fdf6ea;
   color: #96702f;
-  font-size: 9px;
+  font-size: 12px;
 }
 .tm .teamcell a {
   color: var(--ink);
@@ -1276,7 +1276,7 @@ main#app.tm {
   color: var(--loss);
 }
 .mv {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .mv.up {
@@ -1290,7 +1290,7 @@ main#app.tm {
 }
 .mv.new {
   color: var(--navy-2);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.03em;
 }
 
@@ -1372,7 +1372,7 @@ main.h2h {
   color: #e34948;
 }
 .h2hhead .slabel {
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -1394,7 +1394,7 @@ main.h2h {
   color: var(--muted);
 }
 .mspan {
-  font-size: 11.5px;
+  font-size: 12px;
   color: #9aa5b6;
   font-family: var(--mono);
   margin-top: 2px;
@@ -1488,12 +1488,12 @@ main.h2h {
   stroke-linejoin: round;
 }
 .chartbox .axis {
-  font-size: 10px;
+  font-size: 12px;
   fill: #9aa5b6;
   font-family: var(--mono);
 }
 .chartbox .endlabel {
-  font-size: 11.5px;
+  font-size: 12px;
   fill: #4a5768;
   font-weight: 600;
   font-family: var(--mono);
@@ -1512,7 +1512,7 @@ main.h2h {
   color: #fff;
   padding: 7px 9px;
   border-radius: 5px;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
   pointer-events: none;
   max-width: 200px;
@@ -1524,7 +1524,7 @@ main.h2h {
 }
 .chartnote {
   margin: 6px 0 0;
-  font-size: 11.5px;
+  font-size: 12px;
   color: #9aa5b6;
   max-width: 760px;
 }
@@ -1560,7 +1560,7 @@ table.mini th {
   text-align: right;
   font-weight: 600;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: 2px 4px;
@@ -1639,7 +1639,7 @@ table.mini tr:last-child td {
 }
 .h2h .date {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: #4a5768;
   letter-spacing: -0.2px;
 }
@@ -1654,7 +1654,7 @@ table.mini tr:last-child td {
 }
 .h2h .rk {
   text-align: right;
-  font-size: 10.5px;
+  font-size: 12px;
   color: #8b97a9;
   font-variant-numeric: tabular-nums;
 }
@@ -1794,7 +1794,7 @@ main.sc {
 }
 .sc .date {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: #4a5768;
   letter-spacing: -0.2px;
 }
@@ -1809,24 +1809,24 @@ main.sc {
 }
 .sc .bd {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: #7c8798;
   text-align: center;
 }
 .sc .ok {
   color: var(--win);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 .sc .no {
   color: var(--loss);
-  font-size: 11px;
+  font-size: 12px;
   font-family: var(--mono);
   cursor: help;
 }
 .sc .flipmark {
   display: inline-block;
   margin-left: 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: #1d6fbf;
   font-weight: 700;
   cursor: help;
@@ -1932,7 +1932,7 @@ html[data-theme='terminal'] {
   border: 0;
   color: var(--muted);
   font: inherit;
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   padding: 3px 9px;
@@ -1978,7 +1978,7 @@ html[data-theme='terminal'] {
 .fx .c-date {
   font-family: var(--mono);
   color: var(--t-date);
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: -0.2px;
   font-variant-numeric: tabular-nums;
 }
@@ -2028,7 +2028,7 @@ html[data-theme='terminal'] {
 }
 .fx .c-home .rk,
 .fx .c-away .rk {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--t-rank);
   font-variant-numeric: tabular-nums;
   flex: 0 0 auto;
@@ -2062,7 +2062,7 @@ html[data-theme='terminal'] {
   font-weight: 400;
 }
 .fx .c-res {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -2077,7 +2077,7 @@ html[data-theme='terminal'] {
   color: var(--draw);
 }
 .fx .c-loc {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--t-meta);
 }
 
@@ -2091,7 +2091,7 @@ html[data-theme='terminal'] {
 }
 .st {
   flex: 0 0 auto;
-  font-size: 9.5px;
+  font-size: 12px;
   line-height: 1.5;
   padding: 1px 5px;
   border-radius: 3px;
@@ -2126,18 +2126,18 @@ html[data-theme='terminal'] {
 }
 
 .fx .c-rank {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--t-meta);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 .fx .c-comp,
 .fx .c-venue {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--t-meta);
 }
 .fx .c-crowd {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--t-meta);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -2266,7 +2266,7 @@ html[data-theme='terminal'] {
   border-bottom: 1px solid var(--line);
 }
 .chipbar-label {
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -2281,7 +2281,7 @@ html[data-theme='terminal'] {
 }
 .fchip {
   font: inherit;
-  font-size: 11.5px;
+  font-size: 12px;
   padding: 2px 6px 2px 8px;
   border-radius: 11px;
   border: 1px solid var(--line);
@@ -2321,13 +2321,13 @@ html[data-theme='terminal'] {
   gap: 6px;
 }
 .vs-label {
-  font-size: 10.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--muted);
 }
 .segbtns.sm button {
-  font-size: 11px;
+  font-size: 12px;
   padding: 3px 7px;
 }
 .colmenu {
@@ -2355,13 +2355,13 @@ html[data-theme='terminal'] {
 }
 .colnote {
   margin: 6px 0 0;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--muted);
 }
 .tablenote {
   margin: 0;
   padding: 5px 18px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   background: var(--panel);
   border-bottom: 1px solid var(--line-soft);
@@ -2373,7 +2373,7 @@ html[data-theme='terminal'] {
 }
 .tableguide > summary {
   padding: 5px 18px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   cursor: pointer;
 }
@@ -2406,13 +2406,13 @@ html.dense {
   --row-h: 27px;
 }
 html.dense .trow.fx {
-  font-size: 11.5px;
+  font-size: 12px;
 }
 html.dense .fx .c-sc {
   font-size: 13px;
 }
 html.dense .st {
-  font-size: 9px;
+  font-size: 12px;
   padding: 0 4px;
 }
 html.dense .expbtn {
@@ -2444,7 +2444,7 @@ html.dense .expbtn {
   background: var(--panel);
   border-bottom: 1px solid var(--line);
   border-left: 3px solid var(--t-accent);
-  font-size: 11.5px;
+  font-size: 12px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 14px 26px;
@@ -2458,7 +2458,7 @@ html.dense .expbtn {
 }
 .drawer h4 {
   margin: 0 0 5px;
-  font-size: 9.5px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--t-accent);
@@ -2475,7 +2475,7 @@ html.dense .expbtn {
   font-variant-numeric: tabular-nums;
 }
 .drawer th {
-  font-size: 9px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
@@ -2519,7 +2519,7 @@ html.dense .expbtn {
 }
 .drawer dt {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.35;
 }
 .drawer dd {
@@ -2529,7 +2529,7 @@ html.dense .expbtn {
 }
 .drawer .rt {
   color: var(--t-rank);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 .drawer .none {
   color: var(--muted);
@@ -2538,7 +2538,7 @@ html.dense .expbtn {
 }
 .dnote {
   margin: 6px 0 0;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.45;
 }
@@ -2551,7 +2551,7 @@ html.dense .expbtn {
   margin: 1px 0;
 }
 .copylink {
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 /* ==========================================================================
@@ -2783,7 +2783,7 @@ html.dense .expbtn {
 .tablehead.fx .c-venue,
 .tablehead.fx .c-comp,
 .tablehead.fx .c-crowd {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   opacity: 0.8;
 }
@@ -2818,7 +2818,7 @@ html.dense .expbtn {
   .buildinfo {
     text-align: left;
     white-space: normal;
-    font-size: 10.5px;
+    font-size: 12px;
     line-height: 1.35;
   }
   /* On a phone the whole point is to reach the table. The hero keeps its
@@ -2832,7 +2832,7 @@ html.dense .expbtn {
     font-size: 16px;
   }
   .hero-sub {
-    font-size: 11px;
+    font-size: 12px;
   }
   .hero-stats {
     display: grid;
@@ -2957,7 +2957,7 @@ html.dense .expbtn {
   }
   .tablenote {
     padding: 5px 14px;
-    font-size: 10.5px;
+    font-size: 12px;
   }
   /* The chips are hidden at this width (they live in the expander instead),
      so the sentence that points at them would be pointing at nothing. */
@@ -2977,7 +2977,7 @@ html.dense .expbtn {
   }
   .fx .c-date {
     grid-area: 1/1/2/4;
-    font-size: 11px;
+    font-size: 12px;
   }
   /* the +/- spans both lines, which makes it a 52px tap target */
   .fx .c-exp {
@@ -3003,7 +3003,7 @@ html.dense .expbtn {
   .fx .c-res {
     grid-area: 2/3/3/4;
     justify-content: flex-start;
-    font-size: 10px;
+    font-size: 12px;
   }
   .fx .c-home .rk,
   .fx .c-away .rk {
@@ -3024,7 +3024,7 @@ html.dense .expbtn {
   .tablehead.fx .c-away,
   .tablehead.fx .c-sc,
   .tablehead.fx .c-opp {
-    font-size: 8.5px;
+    font-size: 12px;
   }
 
   /* ---- the drawer stacks, and its table scrolls inside itself ---- */
@@ -3097,11 +3097,11 @@ html.dense .expbtn {
   .rule .segbtns button {
     flex: 1 1 auto;
     white-space: normal;
-    font-size: 11.5px;
+    font-size: 12px;
   }
   .rulenote {
     padding: 8px 14px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
   .pickbar {
     flex-direction: column;
@@ -3166,7 +3166,7 @@ html.dense .expbtn {
     padding: 10px 14px;
   }
   .sliderticks i {
-    font-size: 9px;
+    font-size: 12px;
   }
   .asat-date {
     font-size: 21px;
@@ -3238,7 +3238,7 @@ main.about {
 }
 .about .about-kicker {
   color: var(--t-accent);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin: 0 0 12px;
@@ -3450,7 +3450,7 @@ details[open].insight-detail > summary::before {
 .insight-detail > summary::after {
   content: 'Expand';
   margin-left: auto;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 400;
 }
@@ -3489,7 +3489,7 @@ summary:hover {
 .insight-scroll table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .insight-scroll td,
@@ -3524,14 +3524,14 @@ summary:hover {
   margin: 10px 0;
 }
 .insight-content p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .streak-explanation {
   grid-column: 1/-1;
 }
 .streak-explanation p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 @media (max-width: 800px) {
@@ -3543,7 +3543,7 @@ summary:hover {
 .f > label,
 .ranking-filter > label {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin: 10px 0 4px;
 }
@@ -3558,12 +3558,12 @@ summary:hover {
 #rank-custom label {
   min-width: 0;
   flex: 1;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 .quiet-detail {
   margin: 10px 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .quiet-detail > summary {
   display: list-item;
@@ -3613,7 +3613,7 @@ summary:hover {
 }
 .insight-switch button {
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   border: 1px solid var(--line);
   border-radius: 4px;
   background: transparent;
@@ -3767,7 +3767,7 @@ summary:hover {
 .rank-record-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 12px;
   margin: 8px 0;
 }
 .rank-record-table th,
@@ -3785,12 +3785,12 @@ summary:hover {
 }
 .rank-record-table a span {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 3px;
   color: var(--muted);
 }
 #ranking-records .note {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 @media (min-width: 1600px) {
@@ -3802,7 +3802,7 @@ summary:hover {
   width: 100%;
   border-collapse: collapse;
   margin: 12px 0 6px;
-  font-size: 11px;
+  font-size: 12px;
   table-layout: fixed;
 }
 .opponent-record th,
@@ -3813,7 +3813,7 @@ summary:hover {
   font-variant-numeric: tabular-nums;
 }
 .opponent-record th {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   font-weight: 500;
 }
@@ -3834,7 +3834,7 @@ summary:hover {
 details[open] > summary::after {
   color: var(--collapse-color);
   padding-inline-start: 12px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
 }
 .quiet-detail[open] > summary::after {
@@ -3949,7 +3949,7 @@ details > summary::after,
   flex-direction: column;
   gap: 5px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .chart-controls select,
 #chart-period {
@@ -3963,7 +3963,7 @@ details > summary::after,
 }
 .chart-note,
 .chart-help p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.6;
 }
@@ -3973,7 +3973,7 @@ details > summary::after,
 .chart-legend {
   display: flex;
   gap: 18px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   min-height: 16px;
 }
@@ -4003,7 +4003,7 @@ details > summary::after,
   stroke-width: 1;
 }
 .chart-axis {
-  font: 10px var(--mono);
+  font: 12px var(--mono);
   fill: var(--muted);
 }
 .chart-bar {
@@ -4237,7 +4237,7 @@ html[data-theme='light'] .era-date-grid input {
   .era-table th,
   .era-table td {
     padding: 8px 5px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .era-table .era-priority td {
     font-size: 16px;
@@ -4309,7 +4309,7 @@ html[data-theme='light'] .era-date-grid input {
   color-scheme: dark;
 }
 .meeting-dates span {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 html[data-theme='light'] .meeting-dates input {
@@ -4319,7 +4319,7 @@ html[data-theme='light'] .meeting-dates input {
   .era-table th,
   .era-table td,
   .era-table .era-priority td {
-    font-size: 11px;
+    font-size: 12px;
     padding: 6px 5px;
   }
 }
@@ -4508,7 +4508,7 @@ select,
   font-size: 12px;
 }
 .hero-stats span {
-  font-size: 11px;
+  font-size: 12px;
 }
 details > summary::after,
 .card-label .hint,
@@ -4622,7 +4622,7 @@ details:is(
   margin-left: 4px;
   padding-inline-start: 0;
   font-family: var(--display);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 20px;
   font-weight: 500;
 }
@@ -5075,4 +5075,12 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .fchip, .chipbar-label {
   font-size: 12px;
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Narrow SVG view boxes scale their text too; keep the rendered labels readable. */
+@media (max-width: 360px) {
+  .chartbox .axis, .chartbox .endlabel, .chart-axis {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+  }
 }

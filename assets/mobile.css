@@ -16,7 +16,7 @@
  .mobile-opponent{padding:14px;border-bottom:1px solid var(--line);background:var(--panel)}
  .mobile-opponent h3{font-family:var(--mono);font-size:16px;overflow-wrap:anywhere}
  .mobile-opponent dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;margin:14px 0}
- .mobile-opponent dt{font-size:11px;color:var(--muted)}
+ .mobile-opponent dt{font-size:12px;color:var(--muted)}
  .mobile-opponent dd{font-size:16px;margin:2px 0 0;font-family:var(--mono);font-weight:600}
  .mobile-opponent p{font-size:12px;color:var(--muted);line-height:1.6}
  .mobile-opponent>a{display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
@@ -28,9 +28,9 @@
  .mobile-meeting .date{font-size:12px;color:var(--t-date)}
  .mobile-meeting-side{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:12px;align-items:center}
  .mobile-meeting-side>span{overflow-wrap:anywhere;line-height:1.25;font-weight:600}
- .mobile-meeting-side small{display:inline-block;width:38px;font-size:10px;color:var(--muted);font-weight:400}
+ .mobile-meeting-side small{display:inline-block;width:38px;font-size:12px;color:var(--muted);font-weight:400}
  .mobile-meeting-side b{font-family:var(--mono);font-size:20px;text-align:right;color:var(--t-score)}
- .mobile-meeting-basis{font-size:10px;color:var(--muted);line-height:1.15;margin:0;align-self:center}
+ .mobile-meeting-basis{font-size:12px;color:var(--muted);line-height:1.15;margin:0;align-self:center}
  .mobile-meeting>a{display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none}
  dialog.mobile-match{position:fixed;inset:0;margin:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;padding:0;border:0;background:var(--panel);color:var(--ink)}
  dialog.mobile-match[open]{display:flex;flex-direction:column}
@@ -46,14 +46,14 @@
  .mobile-match-content .drawer dl{grid-template-columns:100px minmax(0,1fr);gap:7px 10px}
  .mobile-match-content .drawer dt{font-size:12px}
  .mobile-match-content dd,.mobile-match-content a{overflow-wrap:anywhere}
- .mobile-match-content .drawer table{font-size:11px}
+ .mobile-match-content .drawer table{font-size:12px}
  .mobile-match-content .drawer td,.mobile-match-content .drawer th{padding:3px 2px;white-space:normal}
  .topbar{padding:8px 14px;gap:5px}
  .topbar .brand{grid-template-columns:minmax(0,1fr);gap:5px;width:100%}
  .topbar .site-brand{grid-column:1;grid-row:1}
  .site-brand .brand-logo{width:160px;flex-basis:160px}
  .brand-ball{width:52px;height:54px;flex-basis:52px;margin-right:-18px}
- .topbar .buildinfo{font-size:10px}
+ .topbar .buildinfo{font-size:12px}
  .mobile-menu{grid-column:1;grid-row:2}
  .mobile-menu>summary{padding:10px;min-height:44px}
  .mobile-menu .mainnav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
@@ -64,10 +64,10 @@
  summary{min-height:44px}
  .filterbar{gap:8px;padding:6px 14px}
  .filterbar .ghostbtn{min-height:44px;padding:8px 12px}
- .filterbar .fcount{font-size:11px}
+ .filterbar .fcount{font-size:12px}
  .expbtn{min-width:44px}
  .tablehead.fx,.trow.fx{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 44px!important}
- .hero h2{font-size:15px}.hero-sub{font-size:11px}.hero{padding:8px 14px}
+ .hero h2{font-size:15px}.hero-sub{font-size:12px}.hero{padding:8px 14px}
  .hero-stats{margin-top:6px;padding-top:6px}
  .mobile-modal-open{overflow:hidden}
  dialog.mobile-filters{position:fixed;inset:0;width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;background:var(--panel);color:var(--ink)}
@@ -111,8 +111,8 @@
  .sc:not(.mobile-full-table) .trow>div:nth-child(4){grid-row:2;grid-column:2}
  .sc:not(.mobile-full-table) .trow>div:nth-child(3){grid-row:3;grid-column:1}
  .sc:not(.mobile-full-table) .trow>div:nth-child(5){grid-row:3;grid-column:2}
- .sc:not(.mobile-full-table) .trow>div:nth-child(3)::before{content:'As played: ';font-size:10px;color:var(--muted)}
- .sc:not(.mobile-full-table) .trow>div:nth-child(5)::before{content:'Restated: ';font-size:10px;color:var(--muted)}
+ .sc:not(.mobile-full-table) .trow>div:nth-child(3)::before{content:'As played: ';font-size:12px;color:var(--muted)}
+ .sc:not(.mobile-full-table) .trow>div:nth-child(5)::before{content:'Restated: ';font-size:12px;color:var(--muted)}
  .sc:not(.mobile-full-table) .trow>div:nth-child(n+6){display:none}
  /* Reading copy uses the clear mono face; display headings keep their pixel face. */
  .topbar .buildinfo,.hero-sub,.filterbar .fcount,.note,.rulenote,.chartnote,
