@@ -50,6 +50,7 @@ const path = require('node:path');
       'security-policy',
       'discovery',
       'static-download',
+      'social-metadata',
       'mobile-meetings',
       'mobile-opponents',
       'mobile-chart',
