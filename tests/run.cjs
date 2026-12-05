@@ -51,6 +51,7 @@ const path = require('node:path');
       'discovery',
       'static-download',
       'social-metadata',
+      'badge-readability',
       'mobile-meetings',
       'mobile-opponents',
       'mobile-chart',

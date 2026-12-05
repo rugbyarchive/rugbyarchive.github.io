@@ -5069,3 +5069,10 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   .timebar:not(.time-travel-open) #timeline-milestones,
   .timebar:not(.time-travel-open) #timeline-steps { display: none; }
 }
+
+/* Small semantic labels remain legible without changing virtual row heights. */
+.st, html.dense .st, .tag, .tm .lastp .tag, .res, .formstrip i,
+.fchip, .chipbar-label {
+  font-size: 12px;
+  font-family: Arial, Helvetica, sans-serif;
+}
