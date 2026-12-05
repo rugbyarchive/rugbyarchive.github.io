@@ -25,8 +25,10 @@ const { chromium } = require('playwright'),
     const total = await p.evaluate(() => __H2H.stats().played);
     await p.locator('.mobile-jumps button').click();
     async function check() {
-      const cards = await p.locator('.mobile-meeting').evaluateAll((els) =>
-        els.map((e) => ({
+      // Resolve and measure in one browser task: virtual scrolling replaces nodes.
+      // Locator.evaluateAll can hand this callback an already-detached array.
+      const cards = await p.evaluate(() =>
+        [...document.querySelectorAll('.mobile-meeting')].map((e) => ({
           id: e.dataset.matchId,
           text: [...e.querySelectorAll('.mobile-meeting-side>span')].map(
             (x) => x.textContent,
@@ -36,11 +38,13 @@ const { chromium } = require('playwright'),
           ),
           link: e.querySelector('a').getAttribute('href'),
           h: e.offsetHeight,
+          connected: e.isConnected,
           overflow: e.scrollWidth > e.clientWidth,
         })),
       );
       assert(cards.length > 0 && cards.length < 30);
       for (const c of cards) {
+        assert(c.connected);
         assert.equal(c.h, 208);
         assert(!c.overflow);
         assert.equal(c.link, 'index.html#match=' + encodeURIComponent(c.id));
@@ -59,6 +63,28 @@ const { chromium } = require('playwright'),
       );
     }
     await check();
+    // Exercise the replacement boundary while scroll events are still arriving.
+    // Keep the geometry assertion strict; no retries or ignored zero heights.
+    await p.evaluate(() => {
+      let step = 0;
+      function scroll() {
+        document.querySelector('#meetwrap').scrollTop = (step++ % 60) * 208;
+        window.meetingTestFrame = requestAnimationFrame(scroll);
+      }
+      scroll();
+    });
+    for (let sample = 0; sample < 40; sample++) {
+      const heights = await p.evaluate(() =>
+        [...document.querySelectorAll('.mobile-meeting')].map(e => e.offsetHeight),
+      );
+      assert(heights.length > 0);
+      assert(heights.every(h => h === 208));
+    }
+    await p.evaluate(() => {
+      cancelAnimationFrame(window.meetingTestFrame);
+      document.querySelector('#meetwrap').scrollTop = 0;
+    });
+    await p.waitForFunction(() => document.querySelector('#meetbody').style.transform === 'translateY(0px)');
     const firstMatchHref = await p
       .locator('.mobile-meeting a')
       .first()

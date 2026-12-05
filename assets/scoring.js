@@ -386,6 +386,8 @@ function init() {
       return '<option value="' + esc(t) + '">' + esc(t) + "</option>";
     }).join("");
 
+
+  RUGBY_TEAM_SEARCH(document.getElementById("f-team"));
   window.addEventListener('hashchange',function(){
     readHash();document.getElementById('f-target').value=S.target;document.getElementById('f-team').value=S.team;
     document.querySelectorAll('#f-show [data-v]').forEach(function(b){b.classList.toggle('on',b.dataset.v===S.show);});renderReference();build();

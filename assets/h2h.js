@@ -906,6 +906,8 @@ function init() {
 
   document.getElementById("f-a").innerHTML = teamOptions("Pick a team");
   document.getElementById("f-b").innerHTML = teamOptions("Every opponent");
+  RUGBY_TEAM_SEARCH(document.getElementById("f-a")); RUGBY_TEAM_SEARCH(document.getElementById("f-b"));
+
 
   if (SC) {
     S.era = SC.rows[SC.rows.length - 1][0];

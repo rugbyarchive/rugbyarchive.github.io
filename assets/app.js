@@ -1804,6 +1804,8 @@ function init() {
   }
   document.getElementById("f-team").innerHTML = teamOptions("Any team");
   document.getElementById("f-opp").innerHTML = teamOptions("Any opponent");
+  RUGBY_TEAM_SEARCH(document.getElementById("f-team")); RUGBY_TEAM_SEARCH(document.getElementById("f-opp"));
+
   var unclassified = document.querySelector('#f-mclass [data-v="4"]');
   var hasUnclassified = ROWS.some(function (row) { return row[F.match_class] === 4; });
   unclassified.hidden = !hasUnclassified;
