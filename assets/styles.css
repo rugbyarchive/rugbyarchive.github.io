@@ -287,6 +287,7 @@ input:focus {
 
 .segbtns {
   display: flex;
+  flex-wrap: wrap;
   gap: 0;
   border: 1px solid var(--line);
   border-radius: 5px;
@@ -306,7 +307,8 @@ input:focus {
   color: var(--muted);
   cursor: pointer;
   border-right: 1px solid var(--line);
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 /* Labels must remain readable when visitors enlarge text or its spacing. */
 #f-wc button,
@@ -316,6 +318,16 @@ input:focus {
   overflow-wrap: anywhere;
   height: auto;
 }
+.ghostbtn.mobile-primary,
+.sctable > .ghostbtn,
+#time-travel-toggle {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+#time-travel-toggle { flex-wrap: wrap; }
 .segbtns button:last-child {
   border-right: 0;
 }
@@ -953,6 +965,8 @@ main#app.tm {
   padding: 7px 8px;
   cursor: pointer;
   text-align: right;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .tm .tablehead button:focus-visible {
   outline: 2px solid var(--t-accent);
@@ -2190,6 +2204,8 @@ html[data-theme='terminal'] {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .sortbtn:hover {
   color: var(--ink);
