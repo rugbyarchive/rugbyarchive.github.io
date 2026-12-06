@@ -14,6 +14,7 @@ const path = require('node:path');
   try {
     for (const name of [
       'safe-html',
+      'control-spacing',
       'ranking-comparison',
       'filter-definitions',
       'team-search',

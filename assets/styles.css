@@ -308,6 +308,14 @@ input:focus {
   border-right: 1px solid var(--line);
   white-space: nowrap;
 }
+/* Labels must remain readable when visitors enlarge text or its spacing. */
+#f-wc button,
+#f-source button,
+#export {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+}
 .segbtns button:last-child {
   border-right: 0;
 }
@@ -1632,6 +1640,9 @@ table.mini tr:last-child td {
 .h2h .tablehead > div {
   padding: 7px 8px;
   cursor: default;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
 }
 .h2h .num {
   text-align: right;
@@ -1787,6 +1798,9 @@ main.sc {
 }
 .sc .tablehead > div {
   padding: 7px 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
 }
 .sc .num {
   text-align: right;
