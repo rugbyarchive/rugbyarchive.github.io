@@ -2281,6 +2281,7 @@ function exportCSV() {
   ["Home", "Away"].forEach(function (side) {
     BD_HEAD.slice(0, HALF).forEach(function (h) { bdHead.push(side + " " + h); });
   });
+  if (BO.length) bdHead = BO.map(window.RUGBY_CSV.breakdownHeading);
   var head = ["Date", "Day", "Home", "Home Score", "Away Score", "Away",
               "Result (" + (perspectiveName() || "home") + ")", "Margin", "Competition",
               "Trophy", "Match Type", "Stadium", "City", "Country", "Attendance",
@@ -2289,8 +2290,8 @@ function exportCSV() {
               "Home rank before",
               "Home rating before", "Away rank before", "Away rating before"]
              .concat(bdHead, ["Match ID"]);
-  var out = [head.join(",")];
   var q = window.RUGBY_CSV.quote;
+  var out = [head.map(q).join(",")];
   for (var k = 0; k < view.length; k++) {
     var i = view[k], r = ROWS[i];
     /* 167 dates are typed as text in the workbook and could mean two different
@@ -2316,12 +2317,17 @@ function exportCSV() {
       r[F.full_intl] === null ? "" : (r[F.full_intl] ? "TRUE" : "FALSE"),
       MCLASS_LONG[r[F.match_class]],
       r[F.home_rank_before] === null ? "" : r[F.home_rank_before],
-      r[F.home_rating_before] === null ? "" : r[F.home_rating_before],
+      window.RUGBY_CSV.rating(r[F.home_rating_before]),
       r[F.away_rank_before] === null ? "" : r[F.away_rank_before],
-      r[F.away_rating_before] === null ? "" : r[F.away_rating_before]]
+      window.RUGBY_CSV.rating(r[F.away_rating_before])]
       .concat(bd, [r[F.match_id]]).map(q).join(","));
   }
-  window.RUGBY_CSV.download(out, "nucks-rugby-archive-filtered.csv");
+  window.RUGBY_CSV.download(out, "nucks-rugby-archive-filtered.csv", [
+    ['Tool', 'Super Filter'],
+    ['Filters', activeFilters().map(function (f) { return f.label; }).join('; ') || 'All recorded matches'],
+    ['Result perspective', perspectiveName() || 'Home team'],
+    ['Rating precision', 'Two decimal places for exported ratings; calculations retain stored precision']
+  ]);
 }
 
 // expose a tiny hook so the build can be tested from outside the page

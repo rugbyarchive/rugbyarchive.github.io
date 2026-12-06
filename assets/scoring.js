@@ -435,10 +435,7 @@ function exportCSV() {
     // shifted every value right of "Home pen tries" by one.
     ["Date", "Home", "Away", "Home as played", "Away as played",
      "Home restated", "Away restated", "Swing", "Result changes?"]
-      .concat(BO.map(function (n) {
-        return n.replace(/^home_/, "Home ").replace(/^away_/, "Away ")
-                .replace(/_/g, " ");
-      }))
+      .concat(BO.map(window.RUGBY_CSV.breakdownHeading))
       .concat(["Own-era home", "Own-era away", "Adds up?", "Match ID"])
       .map(q).join(",")
   ];
@@ -449,7 +446,10 @@ function exportCSV() {
       .concat([d.eh, d.ea, d.reconciles ? "yes" : "no", d.r[F.match_id]])
       .map(q).join(","));
   });
-  window.RUGBY_CSV.download(out, "scores-restated-" + S.target + ".csv");
+  window.RUGBY_CSV.download(out, "scores-restated-" + S.target + ".csv", [
+    ['Tool', 'Score Normalisation'], ['Team', S.team || 'All teams'],
+    ['Selection', {all:'All comparable matches',flip:'Results that change winner',bad:'Own-era scores requiring review'}[S.show]]
+  ]);
 }
 
 window.__SC = {

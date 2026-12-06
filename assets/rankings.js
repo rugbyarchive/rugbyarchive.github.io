@@ -846,10 +846,15 @@ function exportCSV() {
                ? "hidden (no match in four years)" : "shown"),
              "", head.map(q).join(",")];
   rows.forEach(function (x) {
-    var line = columns.map(function(c){return c.key==='team'?x.name:c.key==='last'?dayToISO(x.last):x[c.key];});
+    var line = columns.map(function(c){return c.key==='team'?x.name:c.key==='last'?dayToISO(x.last):['rating','impact','chg'].indexOf(c.key)!==-1?window.RUGBY_CSV.rating(x[c.key]):x[c.key];});
     out.push(line.map(q).join(","));
   });
-  window.RUGBY_CSV.download(out, "rankings-" + S.source + '-' + dayToISO(S.day) + "-" + key + ".csv");
+  window.RUGBY_CSV.download(out, "rankings-" + S.source + '-' + dayToISO(S.day) + "-" + key + ".csv", [
+    ['Tool', 'Rankings Time Machine'],
+    ['Team search', S.find || 'All teams'],
+    ['Sort', (columns.filter(function(c){return c.key === S.sort;})[0] || {label:'Rank'}).label + (S.dir === 1 ? ' ascending' : ' descending')],
+    ['Rating precision', 'Two decimal places for exported ratings and point changes; calculations retain stored precision']
+  ]);
 }
 
 // test hook, same idea as the Super Filter's

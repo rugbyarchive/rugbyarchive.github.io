@@ -51,6 +51,7 @@ const path = require('node:path');
       'rankings-links',
       'rankings-loading',
       'csv-export',
+      'csv-context',
       'contrast',
       'accessibility',
       'supporting-pages',

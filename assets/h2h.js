@@ -995,9 +995,9 @@ function exportCSV() {
     out.push(["Scores", S.basis === "restated"
       ? "restated under the " + S.era + " system" : "as played"].map(q).join(","));
     out.push("");
-    out.push(["Date", "Home", "Home score", "Away score", "Away",
+    out.push(["Date", "Home", "Home Score", "Away Score", "Away",
               "Result (" + S.a + ")", "Margin", "Restated?", "Competition",
-              "Venue", "Neutral", "World Cup", "Home rank before",
+              "Stadium", "Neutral", "World Cup", "Home rank before",
               "Away rank before", "Match ID"].map(q).join(","));
     meetList.forEach(function (i, k) {
       var r = ROWS[i], s = meetSt.seq[k], sc = scores(i);
@@ -1023,7 +1023,12 @@ function exportCSV() {
     });
   }
   window.RUGBY_CSV.download(out, "head-to-head" + (S.a ? "-" + S.a : "") +
-               (S.b ? "-v-" + S.b : "") + ".csv");
+               (S.b ? "-v-" + S.b : "") + ".csv", [
+    ['Tool', 'Head to Head'],
+    ['Mode', S.mode === 'compare' && S.b ? 'Compare overall records' : S.b ? 'Meetings' : 'All opponents'],
+    ['Meeting dates', S.mode === 'compare' || !S.b ? 'Not applicable; see the record date ranges below' : (S.meetFrom || 'First recorded') + ' to ' + (S.meetTo || 'Latest recorded')],
+    ['Opponent search', S.b ? 'Not applicable' : 'Export includes all opponents, regardless of the on-screen search']
+  ]);
 }
 
 window.__H2H = {
