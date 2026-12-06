@@ -20,6 +20,17 @@
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'nearest'});
   });
+  // Leave the long virtual match list without tabbing through every fixture.
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    var list = document.getElementById('tablewrap');
+    var controls = document.getElementById('match-controls');
+    if (!list || !controls || !list.contains(event.target)) return;
+    if (event.target.closest('input, textarea, select, [contenteditable="true"], dialog')) return;
+    event.preventDefault();
+    controls.focus();
+    controls.scrollIntoView({block:'nearest'});
+  });
   setTimeout(function () {
     var loading = document.getElementById('loading');
     var error = document.getElementById('dataerror');
