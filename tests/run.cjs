@@ -18,6 +18,7 @@ const path = require('node:path');
       'enlarged-controls',
       'control-spacing',
       'ranking-comparison',
+      'expanded-discovery',
       'data-check-notes',
       'filter-groups',
       'filter-definitions',

@@ -80,11 +80,11 @@ const assert = require('node:assert/strict');
   );
   assert.equal(
     await p.locator('main a[href^="team/"], main a[href^="rivalry/"]').count(),
-    6,
+    23,
   );
   await b.close();
   console.log(
-    'PASS discovery/feedback: Explore navigation and six summaries; general feedback needs no fixture payload, validates required fields, retains text on failure and acknowledges mocked success at desktop/phone widths; no real submission.',
+    'PASS discovery/feedback: Explore navigation and23summaries; general feedback needs no fixture payload, validates required fields, retains text on failure and acknowledges mocked success at desktop/phone widths; no real submission.',
   );
 })().catch((e) => {
   console.error(e);

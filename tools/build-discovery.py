@@ -20,7 +20,11 @@ def build(site):
  head=re.sub(r'<script id="archive-dataset".*?</script>','',head,flags=re.S).replace('</head>',schema+'\n</head>')
  # Reuse the established header, avoiding a misleading current-page marker.
  start=template.index('<header');end=template.index('</header>',start)+len('</header>');nav=template[start:end];nav=re.sub(r' class="here"| aria-current="page"','',nav)
- specs=[('team/fiji.html','Fiji',None),('team/japan.html','Japan',None),('team/south-africa.html','South Africa',None),('rivalry/japan-fiji.html','Japan','Fiji'),('rivalry/france-new-zealand.html','France','New Zealand'),('rivalry/australia-south-africa.html','Australia','South Africa')]
+ nav=re.sub(r'<h1 class="site-brand">(.*?)</h1>',r'<div class="site-brand">\1</div>',nav,flags=re.S)
+ # Stable editorial selection: retain URLs if rankings later change.
+ selected_teams=['Argentina','Australia','Chile','England','Fiji','France','Georgia','Ireland','Italy','Japan','New Zealand','Portugal','Samoa','Scotland','South Africa','Spain','Tonga','USA','Uruguay','Wales']
+ specs=[('team/'+name.lower().replace(' ','-')+'.html',name,None) for name in selected_teams]
+ specs += [('rivalry/japan-fiji.html','Japan','Fiji'),('rivalry/france-new-zealand.html','France','New Zealand'),('rivalry/australia-south-africa.html','Australia','South Africa')]
  pages=[]
  for filename,a,b in specs:
   ai=teams.index(a);bi=teams.index(b) if b else None
@@ -44,12 +48,12 @@ def build(site):
    table+='<tr><td>'+date_markup(r[f['date']])+'</td><td><a href="index.html#match='+quote(r[f['match_id']])+'">'+esc(name('home'))+' '+str(r[f['home_score']])+'–'+str(r[f['away_score']])+' '+esc(name('away'))+'</a></td></tr>'
   body='<main id="main-content" tabindex="-1" class="about"><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p><p>Coverage: '+date_markup(rows[-1][f['date']])+' to '+date_markup(rows[0][f['date']])+'. Scores are as played. This is the archive’s recorded selection, not a claim that every fixture or field is complete.</p><p><a class="ghostbtn" href="'+esc(url)+'">Explore all these matches</a></p><h2>Latest recorded meetings</h2><div class="insight-scroll" tabindex="0" aria-label="Latest recorded matches"><table><thead><tr><th scope="col">Date</th><th scope="col">Match and full record</th></tr></thead><tbody>'+table+'</tbody></table></div><p>Statistics are from '+esc(a)+"’s point of view. Historical names follow the match record; team selection follows the archive’s team lineage.</p><p><a href=\"about.html#scope\">Scope and sources</a> · <a href=\"discover.html\">More teams and rivalries</a></p></main>"
   text=pagehead+'<body><a class="skip-link" href="'+filename+'#main-content">Skip to content</a>'+nav+body+'<script src="assets/mobile.js" defer></script></body></html>';target=site/filename;target.parent.mkdir(exist_ok=True);target.write_text(text,encoding='utf-8',newline='\n');pages.append((filename,title,len(rows)))
- links=''.join('<li><a href="'+p+'">'+esc(title)+'</a> · '+str(n)+' recorded matches</li>' for p,title,n in pages)
+ links=''.join('<h2>'+heading+'</h2><ul>'+''.join('<li><a href="'+p+'">'+esc(title)+'</a> · '+str(n)+' recorded matches</li>' for p,title,n in pages if p.startswith(prefix))+'</ul>' for heading,prefix in [('Teams','team/'),('Rivalries','rivalry/')])
  dh=re.sub(r'<title>.*?</title>',"<title>Nuck's Rugby Archive — Explore teams and rivalries</title>",head)
  dh=re.sub(r'(<meta property="og:title" content=")[^"]*',lambda m:m[1]+esc("Nuck's Rugby Archive — Explore teams and rivalries"),dh)
  dh=re.sub(r'(<link rel="canonical" href=")[^"]*',lambda m:m[1]+'https://rugbyarchive.github.io/discover.html',dh)
  dh=re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*',lambda m:m[1]+'Explore recorded rugby results by team and rivalry, with links to full match records.',dh)
- (site/'discover.html').write_text(dh+'<body><a class="skip-link" href="#main-content">Skip to content</a>'+nav+'<main id="main-content" tabindex="-1" class="about"><h1>Explore teams and rivalries</h1><p>A first selection of archive summaries. The interactive tools cover the full archive.</p><ul>'+links+'</ul><p><a href="index.html">Explore every recorded match</a></p></main><script src="assets/mobile.js" defer></script></body></html>',encoding='utf-8',newline='\n')
+ (site/'discover.html').write_text(dh+'<body><a class="skip-link" href="#main-content">Skip to content</a>'+nav+'<main id="main-content" tabindex="-1" class="about"><h1>Explore teams and rivalries</h1><p>Selected team histories and rivalries, with recorded results available without JavaScript. The interactive tools cover the full archive.</p>'+links+'<p><a href="index.html">Explore every recorded match</a></p></main><script src="assets/mobile.js" defer></script></body></html>',encoding='utf-8',newline='\n')
  for name in ['index','about']:
   p=site/(name+'.html');s=p.read_text(encoding='utf-8');s=re.sub(r'<noscript><p id="discovery-links">.*?</p></noscript>','',s,flags=re.S);s=re.sub(r'<p id="discovery-links">.*?</p>','',s,flags=re.S)
   discovery='<p id="discovery-links"><a class="ghostbtn" href="discover.html">Explore team histories and rivalries</a></p>'
