@@ -5138,3 +5138,9 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .filter-group > summary { cursor:pointer; min-height:32px; padding:4px 0; font-family:var(--mono); font-weight:700; color:var(--t-accent); }
 .filter-group[open] > summary { margin-bottom:12px; }
 .filter-group-count { font-weight:400; font-size:12px; }
+
+/* Text enlargement must increase the virtual row geometry as well as glyphs. */
+.trow.fx { height: max(var(--row-h), 2.1em); }
+@media (max-width:700px) {
+  .trow.fx { height: max(var(--row-h), 4em); grid-template-rows: minmax(16px, auto) minmax(0,1fr); }
+}

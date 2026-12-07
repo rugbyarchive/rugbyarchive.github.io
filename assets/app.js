@@ -489,7 +489,9 @@ var emptyEl = document.getElementById("empty");
 var ROW_H = 34;
 function readMetrics() {
   var cs = getComputedStyle(document.documentElement);
-  var r = parseFloat(cs.getPropertyValue("--row-h"));
+  var sample = bodyEl.querySelector('.trow.fx');
+  // Resolve the rendered CSS height, including text-relative minimums.
+  var r = sample ? sample.getBoundingClientRect().height : parseFloat(cs.getPropertyValue("--row-h"));
   var changed = false;
   if (r > 0 && r !== ROW_H) { ROW_H = r; changed = true; }
   return changed;
@@ -1963,6 +1965,17 @@ function init() {
     writeHash();
   });
 
+  if (window.ResizeObserver) {
+    var rowGeometryObserver = new ResizeObserver(function () {
+      var anchor = view.length ? firstAt(wrap.scrollTop) : 0;
+      if (readMetrics()) {
+        spacer.style.height = totalH() + 'px';
+        wrap.scrollTop = yOf(Math.min(anchor, Math.max(0, view.length - 1)));
+        paint();
+      }
+    });
+    rowGeometryObserver.observe(bodyEl);
+  }
   wrap.addEventListener("scroll", paint, { passive: true });
   document.addEventListener('rugby-reference-change', paint);
   /* Re-read the row height before repainting: crossing the phone breakpoint
