@@ -66,6 +66,17 @@
         content.innerHTML=detail.html;content.querySelector('.drawer').removeAttribute('id');content.scrollTop=0;
         document.body.classList.add('mobile-modal-open');if(!panel.open)panel.showModal();back.focus({preventScroll:true});
       };
+      on(document,'rugby-evidence-change',function(){
+        if(!panel.open||activeRow===null)return;
+        var scroll=content.scrollTop,focused=document.activeElement;
+        var buttons=Array.from(content.querySelectorAll('button,a'));
+        var focusIndex=buttons.indexOf(focused), retry=focused&&focused.hasAttribute('data-evidence-retry');
+        var focusText=focused&&focused.textContent,focusHref=focused&&focused.getAttribute('href');
+        var detail=window.__ARCHIVE.matchDetail(activeRow);
+        content.innerHTML=detail.html;content.querySelector('.drawer').removeAttribute('id');
+        content.scrollTop=scroll;
+        if(focusIndex>=0){var target=retry?content:Array.from(content.querySelectorAll('button,a')).find(function(e){return e.textContent===focusText&&e.getAttribute('href')===focusHref;});if(!target)target=content;if(target)target.focus({preventScroll:true});}
+      });
       on(window,'hashchange',function(){if(window.__ARCHIVE.linkedRow()<0)closeMatch(false);});
       undo.push(function(){closeMatch(false);delete window.__MOBILE_MATCH_OPEN;});
       var linkedRow=window.__ARCHIVE.linkedRow();

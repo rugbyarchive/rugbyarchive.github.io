@@ -860,7 +860,28 @@ function scoringBlock(r, i) {
     '<p class="dnote">' + note + "</p></section>";
 }
 
+var evidenceLoading = false, evidenceError = false;
+function loadMatchEvidence(retry) {
+  if (window.RUGBY_MATCH_EVIDENCE || evidenceLoading || (evidenceError && !retry)) return;
+  evidenceLoading = true; evidenceError = false;
+  window.RUGBY_LOAD(document.getElementById('match-evidence-data').dataset.src).then(function () {
+    evidenceLoading = false;
+    paint();
+    document.dispatchEvent(new Event('rugby-evidence-change'));
+  }).catch(function () {
+    evidenceLoading = false; evidenceError = true;
+    paint();
+    document.dispatchEvent(new Event('rugby-evidence-change'));
+  });
+}
+document.addEventListener('click', function (event) {
+  if (event.target.closest && event.target.closest('[data-evidence-retry]')) {
+    loadMatchEvidence(true); paint();
+    document.dispatchEvent(new Event('rugby-evidence-change'));
+  }
+});
 function drawerHTML(i) {
+  loadMatchEvidence(false);
   var r = ROWS[i], c = context(r);
   var evidence = (window.RUGBY_MATCH_EVIDENCE || {})[r[F.match_id]];
   var hn = homeName(r), an = awayName(r);
@@ -994,7 +1015,7 @@ function drawerHTML(i) {
     return "<li>" + t + "</li>";
   }).join("") + "</ul>";
 
-  var evidenceHTML = "";
+  var evidenceHTML = window.RUGBY_MATCH_EVIDENCE ? "" : '<section class="dgroup wide match-evidence"><h4>Sources and additional details</h4><p role="status">' + (evidenceError ? 'Additional details could not load. ' : 'Loading sources and additional details…') + '</p>' + (evidenceError ? '<button type="button" class="linkbtn" data-evidence-retry>Retry additional details</button>' : '') + '</section>';
   if (evidence) {
     var sourceLinks = (evidence.sources || []).filter(function (source) {
       return /^https?:\/\//i.test(source.url);

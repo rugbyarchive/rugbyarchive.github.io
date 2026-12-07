@@ -68,7 +68,8 @@ const assert = require('node:assert/strict');
         RUGBY_RECORDED_REFERENCES.books.bronderson2009 =
           '<img src=x onerror="window.referenceInjection=1">';
       });
-      await p.goto(base + 'index.html#match=ENG-FRA-2009-03-15-001');
+      // Keep the deliberately mutated in-memory book label while changing matches.
+      await p.evaluate(() => { location.hash = 'match=ENG-FRA-2009-03-15-001'; });
       const next = p
         .locator('[data-recorded-references="ENG-FRA-2009-03-15-001"]:visible')
         .first();
