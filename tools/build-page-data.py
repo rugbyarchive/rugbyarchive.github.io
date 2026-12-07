@@ -27,7 +27,7 @@ def build(site):
     meta={'meta':data['meta'],'report_shards':urls,'legacy_url':'data/legacy-match-links.js?v='+hashlib.sha256(legacy.read_bytes()).hexdigest()[:16]}
     (site/'data/page-meta.js').write_text('window.RUGBY_PAGE_META='+json.dumps(meta,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8',newline='\n')
     p=site/'about.html';html=p.read_text(encoding='utf-8')
-    for key in ['matches','teams','breakdown_coverage']:
+    for key in ['matches','teams','breakdown_coverage','to_check','rows_left_out','must_fix']:
         html=re.sub(r'(data-stat="'+key+r'">)[^<]*',lambda m:m[1]+format(data['meta'][key],','),html)
     last=date.fromisoformat(data['meta']['last_match']);display=f'{last.day} {last.strftime("%B %Y")}'
     html=re.sub(r'(<span id="about-latest">)[^<]*',lambda m:m[1]+display,html);p.write_text(html,encoding='utf-8',newline='\n')
