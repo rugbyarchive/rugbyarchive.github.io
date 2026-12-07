@@ -1482,6 +1482,15 @@ var DEFAULTS = {dateFrom:"",dateTo:"", rankSource: "archive", neutralFilter: "an
 
 function renderChips() {
   var list = activeFilters();
+  var groupKeys = {
+    who: ['team', 'opp', 'side'], when: ['dates', 'years', 'dows'],
+    where: ['country', 'city', 'venue'], status: ['comp', 'wc', 'full', 'mclass', 'elig'],
+    result: ['result', 'margin', 'opprank', 'neutralFilter', 'breakdownFilter']
+  };
+  document.querySelectorAll('[data-filter-group]').forEach(function (group) {
+    var selected = list.filter(function (f) { return groupKeys[group.dataset.filterGroup].indexOf(f.key) >= 0; });
+    group.querySelector('.filter-group-count').textContent = selected.length ? '(' + selected.length + ' active)' : '';
+  });
   var bar = document.getElementById("chipbar");
   var set = document.getElementById("chipset");
   if (!bar || !set) return;
@@ -1760,6 +1769,13 @@ function countPresent(field) {
 }
 
 function init() {
+  ['collapse', 'expand'].forEach(function (action) {
+    document.getElementById(action + '-filter-groups').addEventListener('click', function () {
+      document.querySelectorAll('[data-filter-group]').forEach(function (group) {
+        group.open = action === 'expand';
+      });
+    });
+  });
   /* A build timestamp to the second and a source filename are things only I
      need. How far the record reaches is what a reader wants.
      IT MUST NOT SAY "COMPLETE TO". This string is generated from the last row,
