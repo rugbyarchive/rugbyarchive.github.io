@@ -425,21 +425,21 @@ function teamView() { return VIEWMODE === "team" && S.teamI >= 0; }
    out between date, fixture and expander. */
 function activeCols() {
   var cols = [];
-  cols.push({ key: "date", label: "Date", cls: "c-date", w: "104px",
+  cols.push({ key: "date", label: "Date", cls: "c-date", w: "var(--archive-date-width,104px)",
               tip: "Sort by date" });
   if (teamView()) {
     cols.push({ key: "away", label: "Opponent", cls: "c-opp",
                 w: "minmax(130px,250px)", tip: "Sort by opponent" });
     cols.push({ key: "", label: "Result", cls: "c-res", w: "58px",
                 nosort: true });
-    cols.push({ key: "margin", label: "Score", cls: "c-sc", w: "86px",
+    cols.push({ key: "margin", label: "Score", cls: "c-sc", w: "var(--archive-score-width,86px)",
                 tip: "Sort by score (winning margin)" });
     cols.push({ key: "", label: "Location", cls: "c-loc", w: "minmax(90px,140px)",
                 nosort: true });
   } else {
     cols.push({ key: "home", label: "Home", cls: "c-home",
                 w: "minmax(130px,250px)", tip: "Sort by the home-listed team" });
-    cols.push({ key: "margin", label: "Score", cls: "c-sc", w: "86px",
+    cols.push({ key: "margin", label: "Score", cls: "c-sc", w: "var(--archive-score-width,86px)",
                 tip: "Sort by score (winning margin)" });
     cols.push({ key: "away", label: "Away", cls: "c-away",
                 w: "minmax(130px,250px)", tip: "Sort by the away-listed team" });
@@ -473,7 +473,7 @@ function activeCols() {
     cols.push({ key: "", label: "Attendance", cls: "c-crowd", w: "96px",
                 nosort: true });
   }
-  cols.push({ key: "", label: "", cls: "c-filler", w: "1fr", nosort: true });
+  cols.push({ key: "", label: "", cls: "c-filler", w: "minmax(0,1fr)", nosort: true });
   return cols;
 }
 var COLS = activeCols();
@@ -493,6 +493,21 @@ function readMetrics() {
   // Resolve the rendered CSS height, including text-relative minimums.
   var r = sample ? sample.getBoundingClientRect().height : parseFloat(cs.getPropertyValue("--row-h"));
   var changed = false;
+  // Share text-scaled date/score widths between the header and every row.
+  // Keep the existing layout at ordinary sizes; enlarged text needs room too.
+  if (sample) {
+    [['.c-date', '--archive-date-width', 104, 12],
+     ['.c-sc', '--archive-score-width', 86, 14]].forEach(function (spec) {
+      var cell = sample.querySelector(spec[0]);
+      if (!cell) return;
+      var size = parseFloat(getComputedStyle(cell).fontSize);
+      var width = Math.ceil(spec[2] * Math.max(1, size / spec[3])) + 'px';
+      if (document.documentElement.style.getPropertyValue(spec[1]) !== width) {
+        document.documentElement.style.setProperty(spec[1], width);
+        changed = true;
+      }
+    });
+  }
   if (r > 0 && r !== ROW_H) { ROW_H = r; changed = true; }
   return changed;
 }
