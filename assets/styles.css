@@ -5192,3 +5192,9 @@ html[data-theme='light'] .brand-ball {
 html[data-theme='light'] .brand-logo {
   filter: drop-shadow(0 1px 0 #183c60) drop-shadow(0 -1px 0 #183c60);
 }
+
+/* Enlarged full scoring tables scroll horizontally without truncating values.
+   Header and virtual body share measured column widths; normal layout stays intact. */
+.sc.scoring-enlarged-table .sctable { overflow-x:auto; }
+.sc.scoring-enlarged-table .tablehead,
+.sc.scoring-enlarged-table .tablewrap { min-width:var(--scoring-table-width); }

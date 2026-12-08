@@ -187,6 +187,7 @@ var GRID = "140px minmax(84px,1fr) 76px minmax(84px,1fr) 92px 58px 150px 150px "
            "minmax(92px,0.85fr) 82px";
 var ROW_H = 30, scoringGeometryObserver, scoringWatchKey = "";
 var cardOffsets = null, cardKey = "", viewRevision = 0;
+var fullGrid = GRID, fullGridKey = "";
 
 function build() {
   viewRevision++;
@@ -247,7 +248,7 @@ function tile(label, big, sub) {
 function scoringRowHTML(d) {
   var r = d.r;
   return '<div class="trow' + (d.flips ? " flip" : "") +
-      '" style="grid-template-columns:' + GRID + '">' +
+      '" style="grid-template-columns:' + fullGrid + '">' +
       '<div class="date">' + fmtDate(r[F.date]) + window.RUGBY_SAFE.dateMarker(r[F.date_guessed]) + "</div>" +
       '<div title="' + esc(homeName(r)) + '">' + esc(homeName(r)) + "</div>" +
       '<div class="score">' + d.hs + "–" + d.as + "</div>" +
@@ -303,11 +304,52 @@ function measureCards(body, wrap) {
   cardOffsets = offsets; cardKey = key;
 }
 
+function measureFullColumns(body) {
+  var app = document.getElementById('app');
+  var row = body.querySelector('.trow');
+  var compact = matchMedia('(max-width:700px)').matches && !app.classList.contains('mobile-full-table');
+  var cells = row ? Array.prototype.slice.call(row.children) : [];
+  var styles = cells.map(function (c) { var s=getComputedStyle(c);
+    return [s.fontFamily,s.fontSize,s.lineHeight,s.letterSpacing,s.wordSpacing].join('|'); });
+  var enlarged = !compact && row && (parseFloat(getComputedStyle(row).fontSize)>12.5 ||
+    cells.some(function(c,i){var cs=getComputedStyle(c);return parseFloat(cs.fontSize)>(i===1||i===3?12.5:16)||parseFloat(cs.letterSpacing)>.5||parseFloat(cs.wordSpacing)>.5;}));
+  app.classList.toggle('scoring-enlarged-table', !!enlarged);
+  var region=document.querySelector('.sctable');
+  if(enlarged){region.setAttribute('tabindex','0');region.setAttribute('role','region');region.setAttribute('aria-label','Scoring table: scroll horizontally for more columns');}
+  else {region.removeAttribute('tabindex');region.removeAttribute('role');region.removeAttribute('aria-label');}
+  if (!enlarged) { fullGrid=GRID; fullGridKey=''; app.style.removeProperty('--scoring-table-width'); }
+  else {
+    var key=[viewRevision,styles.join(';')].join('|');
+    if(key!==fullGridKey){
+      var probe=document.createElement('div');
+      probe.setAttribute('aria-hidden','true');
+      Object.assign(probe.style,{position:'absolute',visibility:'hidden',pointerEvents:'none',width:'max-content',top:'0',left:'0'});
+      probe.innerHTML=view.map(scoringRowHTML).join('');
+      Array.prototype.forEach.call(probe.children,function(r){r.style.gridTemplateColumns='repeat(10,max-content)';});
+      body.appendChild(probe);
+      var widths=COLS.map(function(){return 0;});
+      Array.prototype.forEach.call(probe.children,function(r){Array.prototype.forEach.call(r.children,function(c,i){widths[i]=Math.max(widths[i],Math.ceil(c.getBoundingClientRect().width));});});
+      probe.remove();
+      var head=document.getElementById('tablehead'), copy=head.cloneNode(true);
+      copy.removeAttribute('id');copy.setAttribute('aria-hidden','true');
+      Object.assign(copy.style,{position:'absolute',visibility:'hidden',width:'max-content',gridTemplateColumns:'repeat(10,max-content)'});
+      head.parentNode.appendChild(copy);
+      Array.prototype.forEach.call(copy.children,function(c,i){widths[i]=Math.max(widths[i],Math.ceil(c.getBoundingClientRect().width));});
+      copy.remove();
+      fullGrid=widths.map(function(w){return (w+2)+'px';}).join(' ');
+      app.style.setProperty('--scoring-table-width',widths.reduce(function(sum,w){return sum+w+2;},0)+'px');
+      fullGridKey=key;
+    }
+  }
+  document.getElementById('tablehead').style.gridTemplateColumns=fullGrid;
+}
+
 function paint() {
   var wrap = document.getElementById('tablewrap');
   var body = document.getElementById('tablebody');
   var previous = cardOffsets;
   var anchor = previous ? cardIndex(wrap.scrollTop, previous) : Math.floor(wrap.scrollTop / ROW_H);
+  measureFullColumns(body);
   measureCards(body, wrap);
   var sample = body.querySelector('.trow');
   var nextHeight = sample ? sample.getBoundingClientRect().height :
@@ -477,6 +519,11 @@ function init() {
       if (key !== scoringWatchKey) { scoringWatchKey = key; paint(); }
     });
     scoringGeometryObserver.observe(document.getElementById('tablebody'));
+  }
+  // A text-spacing stylesheet can change intrinsic widths without resizing
+  // the clipped cells. Re-measure when a user stylesheet is added or edited.
+  if (window.MutationObserver) {
+    new MutationObserver(paint).observe(document.head, {childList:true, subtree:true, characterData:true});
   }
   document.getElementById("export").addEventListener("click", exportCSV);
 

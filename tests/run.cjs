@@ -21,6 +21,7 @@ const path = require('node:path');
       'enlarged-ranking-rows',
       'enlarged-scoring-rows',
       'enlarged-scoring-cards',
+      'enlarged-scoring-columns',
       'enlarged-controls',
       'control-spacing',
       'ranking-comparison',
