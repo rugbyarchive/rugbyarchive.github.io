@@ -38,6 +38,7 @@ const path = require('node:path');
       'record-order',
       'meaning-labels',
       'image-dimensions',
+      'light-logo',
       'context-messages',
       'calendar-stepping',
       'mobile-timeline',

@@ -4431,7 +4431,7 @@ html[data-theme='light'] .meeting-dates input {
 }
 
 html[data-theme='light'] .site-brand a {
-  background: #0b1117;
+  background: transparent;
   border-radius: 6px;
   width: fit-content;
 }
@@ -5179,3 +5179,16 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 
 /* Full scoring tables grow vertically with text; compact phone cards keep their own rule. */
 .sc .trow { height: max(30px, 2.4em); }
+
+/* Light-theme treatment of the existing artwork: trim only the ball's
+   opaque rectangular surround and outline the pale wordmark subtitle.
+   Keep source assets and terminal-theme treatment unchanged. */
+html[data-theme='light'] .brand-ball {
+  height: auto;
+  clip-path: polygon(13% 74%, 14% 62%, 20% 44%, 32% 25%, 49% 10%,
+    65% 5%, 77% 8%, 85% 22%, 87% 38%, 81% 60%, 71% 78%,
+    56% 91%, 36% 97%, 23% 94%, 15% 85%);
+}
+html[data-theme='light'] .brand-logo {
+  filter: drop-shadow(0 1px 0 #183c60) drop-shadow(0 -1px 0 #183c60);
+}
