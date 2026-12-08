@@ -20,6 +20,7 @@ const path = require('node:path');
       'enlarged-name-transitions',
       'enlarged-ranking-rows',
       'enlarged-scoring-rows',
+      'enlarged-scoring-cards',
       'enlarged-controls',
       'control-spacing',
       'ranking-comparison',

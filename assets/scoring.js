@@ -185,9 +185,11 @@ var COLS = [
 ];
 var GRID = "140px minmax(84px,1fr) 76px minmax(84px,1fr) 92px 58px 150px 150px " +
            "minmax(92px,0.85fr) 82px";
-var ROW_H = 30;
+var ROW_H = 30, scoringGeometryObserver, scoringWatchKey = "";
+var cardOffsets = null, cardKey = "", viewRevision = 0;
 
 function build() {
+  viewRevision++;
   var t0 = performance.now();
   var ti = S.team ? teamIndexOf(S.team) : -1;
   view = [];
@@ -242,29 +244,9 @@ function tile(label, big, sub) {
     esc(sub || "") + "</div></div>";
 }
 
-function paint() {
-  /* Read the rendered row height so text enlargement and full/compact
-     switches use the same geometry as the virtual scroll calculations. */
-  var sample = document.querySelector('#tablebody .trow');
-  var nextHeight = sample ? sample.getBoundingClientRect().height :
-    (matchMedia('(max-width:700px)').matches &&
-    !document.getElementById('app').classList.contains('mobile-full-table') ? 100 : 30);
-  if (!(nextHeight > 0)) nextHeight = ROW_H;
-  var wrap = document.getElementById("tablewrap");
-  if (ROW_H !== nextHeight) {
-    var position = wrap.scrollTop / ROW_H;
-    ROW_H = nextHeight;
-    document.getElementById('tablespacer').style.height = (view.length * ROW_H) + 'px';
-    wrap.scrollTop = position * ROW_H;
-  }
-  var body = document.getElementById("tablebody");
-  var first = Math.max(0, Math.floor(wrap.scrollTop / ROW_H) - 6);
-  var last = Math.min(view.length,
-                      first + Math.ceil(wrap.clientHeight / ROW_H) + 12);
-  var out = "";
-  for (var k = first; k < last; k++) {
-    var d = view[k], r = d.r;
-    out += '<div class="trow' + (d.flips ? " flip" : "") +
+function scoringRowHTML(d) {
+  var r = d.r;
+  return '<div class="trow' + (d.flips ? " flip" : "") +
       '" style="grid-template-columns:' + GRID + '">' +
       '<div class="date">' + fmtDate(r[F.date]) + window.RUGBY_SAFE.dateMarker(r[F.date_guessed]) + "</div>" +
       '<div title="' + esc(homeName(r)) + '">' + esc(homeName(r)) + "</div>" +
@@ -284,9 +266,76 @@ function paint() {
             : "under the " + d.eraYear + " scoring values") + '">' +
           d.eh + "–" + d.ea + ' <span role="img" aria-label="Scoring calculation needs review">✕</span></span>') + "</div>" +
       "</div>";
+}
+
+function cardIndex(top, offsets) {
+  var lo = 0, hi = offsets.length - 1;
+  while (lo < hi) { var mid = Math.floor((lo + hi + 1) / 2);
+    if (offsets[mid] <= top) lo = mid; else hi = mid - 1; }
+  return Math.min(lo, Math.max(0, offsets.length - 2));
+}
+
+function measureCards(body, wrap) {
+  var app = document.getElementById('app');
+  var cell = body.querySelector('.trow > div:nth-child(2)');
+  var compact = matchMedia('(max-width:700px)').matches &&
+    !app.classList.contains('mobile-full-table');
+  var cs = cell && getComputedStyle(cell);
+  var enlarged = compact && cs && parseFloat(cs.fontSize) > 12;
+  app.classList.toggle('scoring-enlarged-cards', !!enlarged);
+  if (!enlarged) { cardOffsets = null; cardKey = ''; return; }
+  var key = [viewRevision, wrap.clientWidth, cs.fontFamily, cs.fontSize,
+    cs.lineHeight, cs.letterSpacing, cs.wordSpacing].join('|');
+  if (key === cardKey) return;
+  // Measure the real escaped markup in one hidden layout pass. This runs only
+  // for enlarged compact cards, not during normal loading or each scroll.
+  var probe = document.createElement('div');
+  probe.setAttribute('aria-hidden', 'true');
+  Object.assign(probe.style, {position:'absolute', visibility:'hidden',
+    pointerEvents:'none', top:'0', left:'0', width:wrap.clientWidth+'px'});
+  probe.innerHTML = view.map(scoringRowHTML).join('');
+  body.appendChild(probe);
+  var offsets = [0];
+  Array.prototype.forEach.call(probe.children, function (row) {
+    offsets.push(offsets[offsets.length - 1] + row.getBoundingClientRect().height);
+  });
+  probe.remove();
+  cardOffsets = offsets; cardKey = key;
+}
+
+function paint() {
+  var wrap = document.getElementById('tablewrap');
+  var body = document.getElementById('tablebody');
+  var previous = cardOffsets;
+  var anchor = previous ? cardIndex(wrap.scrollTop, previous) : Math.floor(wrap.scrollTop / ROW_H);
+  measureCards(body, wrap);
+  var sample = body.querySelector('.trow');
+  var nextHeight = sample ? sample.getBoundingClientRect().height :
+    (matchMedia('(max-width:700px)').matches &&
+    !document.getElementById('app').classList.contains('mobile-full-table') ? 100 : 30);
+  if (!(nextHeight > 0)) nextHeight = ROW_H;
+  var changed = previous !== cardOffsets || (!cardOffsets && nextHeight !== ROW_H);
+  if (!cardOffsets) ROW_H = nextHeight;
+  document.getElementById('tablespacer').style.height =
+    (cardOffsets ? cardOffsets[view.length] : view.length * ROW_H) + 'px';
+  if (changed) {
+    anchor = Math.min(anchor, Math.max(0, view.length - 1));
+    wrap.scrollTop = cardOffsets ? cardOffsets[anchor] : anchor * ROW_H;
   }
-  body.style.transform = "translateY(" + (first * ROW_H) + "px)";
+  var first = cardOffsets ? cardIndex(Math.max(0, wrap.scrollTop - 400), cardOffsets) :
+    Math.max(0, Math.floor(wrap.scrollTop / ROW_H) - 6);
+  var last = cardOffsets ? Math.min(view.length, cardIndex(wrap.scrollTop + wrap.clientHeight + 600, cardOffsets) + 1) :
+    Math.min(view.length, first + Math.ceil(wrap.clientHeight / ROW_H) + 12);
+  var out = '';
+  for (var k = first; k < last; k++) out += scoringRowHTML(view[k]);
+  body.style.transform = 'translateY(' + (cardOffsets ? cardOffsets[first] : first * ROW_H) + 'px)';
   body.innerHTML = out;
+  if (scoringGeometryObserver) {
+    scoringGeometryObserver.disconnect();
+    scoringGeometryObserver.observe(body);
+    var observedName = body.querySelector('.trow > div:nth-child(2)');
+    if (observedName) scoringGeometryObserver.observe(observedName);
+  }
   window.RUGBY_TABLE(document.getElementById('tablehead'), body, view.length, first, 'Scores under the selected scoring system');
 }
 
@@ -417,7 +466,16 @@ function init() {
                                                         { passive: true });
   window.addEventListener("resize", paint);
   if (window.ResizeObserver) {
-    var scoringGeometryObserver = new ResizeObserver(paint);
+    scoringGeometryObserver = new ResizeObserver(function () {
+      var body = document.getElementById('tablebody');
+      var cell = body.querySelector('.trow > div:nth-child(2)');
+      if (!cell) return;
+      var cs = getComputedStyle(cell);
+      var key = [body.clientWidth, document.getElementById('app').classList.contains('mobile-full-table'),
+        cs.fontFamily, cs.fontSize, cs.lineHeight, cs.letterSpacing, cs.wordSpacing,
+        cardOffsets ? 0 : cell.parentNode.getBoundingClientRect().height].join('|');
+      if (key !== scoringWatchKey) { scoringWatchKey = key; paint(); }
+    });
     scoringGeometryObserver.observe(document.getElementById('tablebody'));
   }
   document.getElementById("export").addEventListener("click", exportCSV);

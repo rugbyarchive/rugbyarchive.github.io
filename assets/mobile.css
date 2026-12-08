@@ -138,3 +138,12 @@
    outline:2px solid var(--t-accent);outline-offset:3px;
  }
 }
+
+/* Enlarged scoring cards use content height; the virtual list measures each card. */
+@media(max-width:700px){
+ .sc.scoring-enlarged-cards:not(.mobile-full-table) .trow{
+  height:auto;min-height:100px;
+  grid-template-rows:minmax(24px,max-content) minmax(40px,max-content) minmax(36px,max-content);
+ }
+ .sc.scoring-enlarged-cards:not(.mobile-full-table) .trow>div{overflow-wrap:anywhere;overflow:visible}
+}
