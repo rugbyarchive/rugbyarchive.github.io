@@ -143,6 +143,7 @@ var CMP_COLS = [
 ];
 
 var ROW_H = 30;
+var measuredGrid = null, measuredWidth = 0, measuredRows = null, measuredKey = "";
 var wrap = document.getElementById("tablewrap");
 var spacer = document.getElementById("tablespacer");
 var bodyEl = document.getElementById("tablebody");
@@ -175,6 +176,7 @@ function drawHead() {
 }
 
 function gridCols() {
+  if (measuredGrid) return measuredGrid;
   return cols().map(function(c){return c.key === 'team' ? 'minmax(150px,1fr)' : c.key === 'last' ? '112px' : c.key === 'impact' ? '112px' : '76px';}).join(' ');
 }
 
@@ -218,7 +220,44 @@ function rowHTML(x) {
   return h + "</div>";
 }
 
+function measureRankingColumns() {
+  var app=document.getElementById('app'), row=bodyEl.querySelector('.trow');
+  var cells=row?Array.prototype.slice.call(row.children):[];
+  function signature(c){c=c.querySelector('button')||c;var s=getComputedStyle(c);return [s.fontFamily,s.fontSize,s.lineHeight,s.letterSpacing,s.wordSpacing].join('|');}
+  var enlarged=row&&(parseFloat(getComputedStyle(row).fontSize)>12.5||cells.some(function(c){var s=getComputedStyle(c);return parseFloat(s.fontSize)>12.5||parseFloat(s.letterSpacing)>.5||parseFloat(s.wordSpacing)>.5;}));
+  app.classList.toggle('ranking-enlarged-table',!!enlarged);
+  var region=document.querySelector('.tmtable');
+  if(enlarged){region.setAttribute('tabindex','0');region.setAttribute('role','region');region.setAttribute('aria-label','Ranking table: scroll horizontally for more columns');}
+  else {region.removeAttribute('tabindex');region.removeAttribute('role');region.removeAttribute('aria-label');}
+  if(!enlarged){
+    measuredGrid=null;measuredRows=null;measuredKey='';
+    measuredWidth=cols().reduce(function(n,c){return n+(c.key==='team'?150:c.key==='last'||c.key==='impact'?112:76);},0);
+  } else {
+    var key=[cells.map(signature).join(';'),headEl.textContent,Array.prototype.map.call(headEl.children,signature).join(';')].join('|');
+    if(rows!==measuredRows||key!==measuredKey){
+      var probe=document.createElement('div');probe.setAttribute('aria-hidden','true');
+      Object.assign(probe.style,{position:'absolute',visibility:'hidden',pointerEvents:'none',width:'max-content',top:'0',left:'0'});
+      probe.innerHTML=rows.map(rowHTML).join('');
+      var template='repeat('+cols().length+',max-content)';
+      Array.prototype.forEach.call(probe.children,function(r){r.style.gridTemplateColumns=template;});
+      bodyEl.appendChild(probe);
+      var widths=cols().map(function(){return 0;});
+      function measure(r){Array.prototype.forEach.call(r.children,function(c,i){c=c.querySelector('button')||c;widths[i]=Math.max(widths[i],Math.ceil(c.getBoundingClientRect().width));});}
+      Array.prototype.forEach.call(probe.children,measure);probe.remove();
+      var copy=headEl.cloneNode(true);copy.removeAttribute('id');copy.setAttribute('aria-hidden','true');
+      Object.assign(copy.style,{position:'absolute',visibility:'hidden',width:'max-content',gridTemplateColumns:template});
+      headEl.parentNode.appendChild(copy);measure(copy);copy.remove();
+      measuredGrid=widths.map(function(w){return (w+2)+'px';}).join(' ');
+      measuredWidth=widths.reduce(function(n,w){return n+w+2;},0);
+      measuredRows=rows;measuredKey=key;
+    }
+  }
+  headEl.style.minWidth=wrap.style.minWidth=measuredWidth+'px';
+  headEl.style.gridTemplateColumns=gridCols();
+}
+
 function paint() {
+  measureRankingColumns();
   // CSS grows rows with text size. Use the rendered height for virtual offsets
   // as well, preserving the visible ranking position when text size changes.
   var sample = bodyEl.querySelector('.trow');
@@ -710,6 +749,9 @@ function init() {
     var rankingGeometryObserver = new ResizeObserver(paint);
     rankingGeometryObserver.observe(bodyEl);
   }
+  if (window.MutationObserver) {
+    new MutationObserver(paint).observe(document.head,{childList:true,subtree:true,characterData:true});
+  }
   wrap.addEventListener("scroll", paint, { passive: true });
   window.addEventListener("resize", paint);
   var travel = document.getElementById('time-travel-toggle');
@@ -734,6 +776,7 @@ function init() {
   document.getElementById('next').addEventListener('click',function(){stop();step(1);});
 
   document.addEventListener("keydown", function (e) {
+    if (e.target.closest(".tmtable")) return; // Let focused table regions scroll natively.
     if (/^(INPUT|SELECT|TEXTAREA|BUTTON|A|SUMMARY)$/.test(e.target.tagName)) return;
     if (e.key === "ArrowLeft") { e.preventDefault(); stop(); step(-1); }
     else if (e.key === "ArrowRight") { e.preventDefault(); stop(); step(1); }

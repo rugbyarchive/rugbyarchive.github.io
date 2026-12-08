@@ -19,6 +19,7 @@ const path = require('node:path');
       'enlarged-archive-rows',
       'enlarged-name-transitions',
       'enlarged-ranking-rows',
+      'enlarged-ranking-columns',
       'enlarged-scoring-rows',
       'enlarged-scoring-cards',
       'enlarged-scoring-columns',
