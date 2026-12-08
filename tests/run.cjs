@@ -17,6 +17,7 @@ const path = require('node:path');
       'match-evidence-loading',
       'leave-match-list',
       'enlarged-archive-rows',
+      'enlarged-name-transitions',
       'enlarged-controls',
       'control-spacing',
       'ranking-comparison',

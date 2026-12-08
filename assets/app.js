@@ -487,11 +487,13 @@ var emptyEl = document.getElementById("empty");
    scroll offsets arithmetically, so if CSS and JS ever disagree about how
    tall a row is, rows silently overlap or leave gaps - and nothing throws. */
 var ROW_H = 34;
+var enlargedNamesKey = "", rowGeometryObserver;
+var enlargedNameHeights = null, enlargedRowExtra = 0, rowOffsets = [0];
 function readMetrics() {
   var cs = getComputedStyle(document.documentElement);
   var sample = bodyEl.querySelector('.trow.fx');
   // Resolve the rendered CSS height, including text-relative minimums.
-  var r = sample ? sample.getBoundingClientRect().height : parseFloat(cs.getPropertyValue("--row-h"));
+  var r;
   var changed = false;
   // Share text-scaled date/score widths between the header and every row.
   // Keep the existing layout at ordinary sizes; enlarged text needs room too.
@@ -508,7 +510,51 @@ function readMetrics() {
       }
     });
   }
+  // At enlarged phone text sizes, names wrap instead of disappearing behind
+  // ellipses. Measure every displayed team spelling once per geometry so the
+  // virtual list reserves the right height even for off-screen rows.
+  var name = sample && sample.querySelector('.nm');
+  var enlarged = !!(name && window.innerWidth <= 700 &&
+    parseFloat(getComputedStyle(name).fontSize) > 18);
+  document.documentElement.classList.toggle('archive-enlarged-names', enlarged);
+  if (enlarged) {
+    var ns = getComputedStyle(name);
+    var cells = sample.querySelectorAll('.c-home, .c-away, .c-opp');
+    var available = Infinity;
+    Array.prototype.forEach.call(cells, function (cell) {
+      var nm = cell.querySelector('.nm');
+      if (nm) available = Math.min(available, nm.getBoundingClientRect().width);
+    });
+    if (available > 0 && isFinite(available)) {
+      var key = [available, ns.fontFamily, ns.fontSize, ns.lineHeight,
+        ns.letterSpacing, ns.wordSpacing].join('|');
+      if (key !== enlargedNamesKey) {
+        var probe = document.createElement('div');
+        probe.setAttribute('aria-hidden', 'true');
+        Object.assign(probe.style, {position:'absolute', visibility:'hidden',
+          pointerEvents:'none', left:'0', top:'0', width:available+'px',
+          fontFamily:ns.fontFamily, fontSize:ns.fontSize, fontWeight:'700',
+          lineHeight:ns.lineHeight, letterSpacing:ns.letterSpacing,
+          wordSpacing:ns.wordSpacing, overflowWrap:'anywhere', whiteSpace:'normal'});
+        TEAMS.concat(ERA || []).forEach(function (text) {
+          var line = document.createElement('div'); line.textContent = text;
+          probe.appendChild(line);
+        });
+        document.body.appendChild(probe);
+        enlargedNameHeights = Object.create(null);
+        enlargedRowExtra = 3 * parseFloat(getComputedStyle(sample).fontSize);
+        Array.prototype.forEach.call(probe.children, function (line) {
+          enlargedNameHeights[line.textContent] = Math.ceil(line.getBoundingClientRect().height);
+        });
+        probe.remove();
+        enlargedNamesKey = key;
+        changed = true;
+      }
+    }
+  } else { if(enlargedNameHeights) changed = true; enlargedNamesKey = ''; enlargedNameHeights = null; }
+  r = enlarged ? parseFloat(cs.getPropertyValue('--row-h')) : sample ? sample.getBoundingClientRect().height : parseFloat(cs.getPropertyValue('--row-h'));
   if (r > 0 && r !== ROW_H) { ROW_H = r; changed = true; }
+  if (changed && view) indexRowHeights();
   return changed;
 }
 var view = [];
@@ -744,7 +790,7 @@ function rowHTML(i, k) {
   }
   cells += '<div role="cell" class="c-filler"></div>';
 
-  return '<div class="trow fx' + (isOpen ? " open" : "") + '" data-i="' + i +
+  return '<div' + (enlargedNameHeights ? ' style="height:' + rowHeight(i) + 'px"' : '') + ' class="trow fx' + (isOpen ? " open" : "") + '" data-i="' + i +
     '" role="row">' + cells + "</div>" + (isOpen ? drawerHTML(i) : "");
 }
 
@@ -1074,7 +1120,17 @@ function noteHeight(h) {
 function hOf(i) { return open[i] ? (drawerH[i] || DRAWER_EST) : 0; }
 
 var openAt = [];               // sorted view positions that are open
+function rowHeight(i) {
+  if (!enlargedNameHeights) return ROW_H;
+  var r = ROWS[i];
+  return Math.max(ROW_H, Math.ceil(enlargedRowExtra + ((enlargedNameHeights[homeName(r)] || 0) + (enlargedNameHeights[awayName(r)] || 0))));
+}
+function indexRowHeights() {
+  rowOffsets = [0];
+  for (var k = 0; k < view.length; k++) rowOffsets.push(rowOffsets[k] + rowHeight(view[k]));
+}
 function reindexOpen() {
+  indexRowHeights();
   openAt = [];
   for (var k = 0; k < view.length; k++) if (open[view[k]]) openAt.push(k);
 }
@@ -1083,11 +1139,11 @@ function openBefore(k) {
   for (var j = 0; j < openAt.length && openAt[j] < k; j++) n += hOf(view[openAt[j]]);
   return n;
 }
-function yOf(k) { return k * ROW_H + openBefore(k); }
+function yOf(k) { return (rowOffsets[k] || 0) + openBefore(k); }
 function totalH() {
   var extra = 0;
   for (var j = 0; j < openAt.length; j++) extra += hOf(view[openAt[j]]);
-  return view.length * ROW_H + extra;
+  return (rowOffsets[view.length] || 0) + extra;
 }
 function firstAt(y) {
   var lo = 0, hi = view.length;
@@ -1161,12 +1217,18 @@ function paintOnce() {
   var limit = top + wrap.clientHeight + ROW_H * 10;
   while (k < view.length && y < limit) {
     html += rowHTML(view[k], k);
-    y += ROW_H + hOf(view[k]);
+    y += rowHeight(view[k]) + hOf(view[k]);
     k++;
   }
   bodyEl.style.transform = "translateY(" + yTop + "px)";
   var refocus = grabFocus();
   bodyEl.innerHTML = html;
+  if (rowGeometryObserver) {
+    rowGeometryObserver.disconnect();
+    rowGeometryObserver.observe(bodyEl);
+    var observedName = bodyEl.querySelector('.nm');
+    if (observedName) rowGeometryObserver.observe(observedName);
+  }
   window.RUGBY_TABLE(head, bodyEl, view.length + openAt.length,
     first + openAt.filter(function (k) { return k < first; }).length,
     'Matches matching the current filters');
@@ -2002,7 +2064,7 @@ function init() {
   });
 
   if (window.ResizeObserver) {
-    var rowGeometryObserver = new ResizeObserver(function () {
+    rowGeometryObserver = new ResizeObserver(function () {
       var anchor = view.length ? firstAt(wrap.scrollTop) : 0;
       if (readMetrics()) {
         spacer.style.height = totalH() + 'px';
@@ -2011,6 +2073,8 @@ function init() {
       }
     });
     rowGeometryObserver.observe(bodyEl);
+    var initialName = bodyEl.querySelector(".nm");
+    if (initialName) rowGeometryObserver.observe(initialName);
   }
   wrap.addEventListener("scroll", paint, { passive: true });
   document.addEventListener('rugby-reference-change', paint);
