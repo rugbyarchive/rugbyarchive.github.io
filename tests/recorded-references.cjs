@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
       await button.click();
       await p
         .getByText(
-          'Book references could not load. Select the button again to retry.',
+          'Recorded references could not load. Select the button again to retry.',
           { exact: true },
         )
         .waitFor();

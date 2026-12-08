@@ -14,17 +14,22 @@
   }
   function contents(mid) {
     var state = states[mid] || {}, message = '', list = '';
-    if (state.loading) message = 'Loading recorded book references…';
-    else if (state.error) message = 'Book references could not load. Select the button again to retry.';
+    if (state.loading) message = 'Loading recorded references…';
+    else if (state.error) message = 'Recorded references could not load. Select the button again to retry.';
     else if (state.loaded) {
       var data = window.RUGBY_RECORDED_REFERENCES, keys = data.matches[mid] || [];
       message = keys.length ? 'Earlier research lists these books for this match. These attributions have not been rechecked for this release and do not verify every field. Page references are not included in this summary.' : 'No book reference is available in this summary for this match. This does not mean the match has no sources.';
       if (keys.length) list = '<ul>' + keys.map(function (key) { return '<li>' + esc(data.books[key]) + '</li>'; }).join('') + '</ul>';
+      var links = ((data.links || {})[mid] || []).filter(function (url) {
+        try { var u = new URL(url); return u.protocol === 'https:' && !u.username && !u.password; } catch (_) { return false; }
+      });
+      if (links.length) list += '<h5>Recorded web links</h5><p>These links were recorded in earlier research. They have not been reopened for this release and may be unavailable or disagree with the record. Their presence does not verify any particular field.</p><ul class="dnotes">' + links.map(function (url) { return '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url) + '</a></li>'; }).join('') + '</ul>';
+
     }
-    return '<button type="button" class="linkbtn" aria-expanded="' + !!state.open + '" data-recorded-references="' + esc(mid) + '">' + (state.error ? 'Retry book references' : state.open ? 'Hide recorded book references' : 'Show recorded book references') + '</button><div class="dnote" role="status"' + (state.open ? '' : ' hidden') + '>' + (message ? '<p>' + esc(message) + '</p>' : '') + list + '</div>';
+    return '<button type="button" class="linkbtn" aria-expanded="' + !!state.open + '" data-recorded-references="' + esc(mid) + '">' + (state.error ? 'Retry references' : state.open ? 'Hide recorded references' : 'Show recorded references') + '</button><div class="dnote" role="status"' + (state.open ? '' : ' hidden') + '>' + (message ? '<p>' + esc(message) + '</p>' : '') + list + '</div>';
   }
   window.RUGBY_REFERENCE_SECTION = function (mid) {
-    return '<section class="dgroup wide"><h4>Earlier book references</h4><div data-reference-panel="' + esc(mid) + '">' + contents(mid) + '</div></section>';
+    return '<section class="dgroup wide"><h4>Earlier recorded references</h4><div data-reference-panel="' + esc(mid) + '">' + contents(mid) + '</div></section>';
   };
   function update(mid) {
     document.querySelectorAll('[data-reference-panel]').forEach(function (panel) {
