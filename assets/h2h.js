@@ -702,11 +702,43 @@ function paintMeetings() {
 
 // ------------------------------------------------------- all-opponents view
 var oppRows = [], oppSort=1, oppDirection=-1;
+var OPPGRID = "minmax(140px,1.6fr) 58px 52px 52px 52px 66px 74px 74px 106px 106px";
+var opponentRevision=0, opponentGeometryKey='';
+function fitOpponentColumns(){
+  var section=document.getElementById('allopp');
+  if(section.hidden)return;
+  var body=document.getElementById('oppbody'),head=document.getElementById('opphead'),wrap=document.getElementById('oppwrap');
+  var table=head.closest('[data-rugby-table]');if(!table)return;
+  var rows=Array.prototype.slice.call(body.querySelectorAll('.trow'));
+  var cells=rows.length?Array.prototype.slice.call(rows[0].children):[];
+  var phone=matchMedia('(max-width:700px)').matches;
+  var enlarged=!phone&&cells.some(function(c){var s=getComputedStyle(c);return parseFloat(s.fontSize)>12.5||parseFloat(s.letterSpacing)>.5||parseFloat(s.wordSpacing)>.5;});
+  section.classList.toggle('opponents-enlarged-table',enlarged);
+  if(!enlarged){
+    opponentGeometryKey='';table.style.removeProperty('overflow-x');table.removeAttribute('tabindex');
+    head.style.removeProperty('min-width');wrap.style.removeProperty('min-width');
+    if(!phone){head.style.gridTemplateColumns=OPPGRID;rows.forEach(function(r){r.style.gridTemplateColumns=OPPGRID;});}
+    return;
+  }
+  function signature(c){c=c.querySelector('button')||c;var s=getComputedStyle(c);return [s.fontFamily,s.fontSize,s.lineHeight,s.letterSpacing,s.wordSpacing].join('|');}
+  var key=[opponentRevision,cells.map(signature).join(';'),Array.prototype.map.call(head.children,signature).join(';')].join('|');
+  if(key===opponentGeometryKey)return;
+  var template='repeat(10,max-content)',widths=Array(10).fill(0);
+  head.style.gridTemplateColumns=template;rows.forEach(function(r){r.style.gridTemplateColumns=template;});
+  function measure(r){Array.prototype.forEach.call(r.children,function(c,i){c=c.querySelector('button')||c;widths[i]=Math.max(widths[i],Math.ceil(c.getBoundingClientRect().width));});}
+  rows.forEach(measure);measure(head);
+  var grid=widths.map(function(w){return (w+2)+'px';}).join(' ');
+  head.style.gridTemplateColumns=grid;rows.forEach(function(r){r.style.gridTemplateColumns=grid;});
+  head.style.minWidth=wrap.style.minWidth=widths.reduce(function(n,w){return n+w+2;},0)+'px';
+  table.style.overflowX='auto';table.setAttribute('tabindex','0');
+  opponentGeometryKey=key;
+}
 var opponentPhone = matchMedia('(max-width:700px)').matches;
 function opponentSortValue(x,column){
   return [x.opp,x.st.played,x.st.won,x.st.drawn,x.st.lost,x.st.played?x.st.won/x.st.played:0,x.st.pf,x.st.pa,x.first,x.last][column];
 }
 function renderAllOpponents() {
+  opponentRevision++;
   var t0 = performance.now();
   var ai = teamIndexOf(S.a);
   var by = {};
@@ -741,7 +773,7 @@ function renderAllOpponents() {
     });
   }
   document.getElementById("oppcount").textContent = num(view.length);
-  var grid = "minmax(140px,1.6fr) 58px 52px 52px 52px 66px 74px 74px 106px 106px";
+  var grid = OPPGRID;
   var head = document.getElementById("opphead");
   opponentPhone = matchMedia('(max-width:700px)').matches;
   head.style.gridTemplateColumns = grid;
@@ -780,6 +812,7 @@ function renderAllOpponents() {
   document.getElementById("oppbody").style.transform = "none";
   document.getElementById("oppbody").innerHTML = out;
   window.RUGBY_TABLE(head, document.getElementById('oppbody'), view.length, 0, 'Records against each opponent', opponentPhone);
+  fitOpponentColumns();
   if (opponentPhone && !view.length) document.getElementById('oppbody').innerHTML = '<p class="mobile-opponent-empty" role="status">No opponents match your search. Try another name or clear the search.</p>';
   writeHash();
 }
@@ -938,10 +971,13 @@ function init() {
     S.find = this.value.trim(); renderAllOpponents();
   });
   document.getElementById("export").addEventListener("click", exportCSV);
+  if(window.ResizeObserver)new ResizeObserver(fitOpponentColumns).observe(document.getElementById('oppbody'));
+  if(window.MutationObserver)new MutationObserver(fitOpponentColumns).observe(document.head,{childList:true,subtree:true,characterData:true});
   document.getElementById("meetwrap").addEventListener("scroll", paintMeetings,
                                                        { passive: true });
   window.addEventListener("resize", function () {
     paintMeetings();
+    fitOpponentColumns();
     if (opponentPhone !== matchMedia('(max-width:700px)').matches && S.a && !S.b) renderAllOpponents();
     if (!document.getElementById("rivalry").hidden && S.a && S.b) {
       drawChart(analyse(meetings(teamIndexOf(S.a), teamIndexOf(S.b)), teamIndexOf(S.a)),

@@ -5198,3 +5198,6 @@ html[data-theme='light'] .brand-logo {
 .sc.scoring-enlarged-table .sctable { overflow-x:auto; }
 .sc.scoring-enlarged-table .tablehead,
 .sc.scoring-enlarged-table .tablewrap { min-width:var(--scoring-table-width); }
+
+/* Opponents are ordinary document-flow rows, so text can set their height. */
+.h2h #oppbody .trow { height:auto; min-height:30px; }
