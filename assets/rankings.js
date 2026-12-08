@@ -219,6 +219,16 @@ function rowHTML(x) {
 }
 
 function paint() {
+  // CSS grows rows with text size. Use the rendered height for virtual offsets
+  // as well, preserving the visible ranking position when text size changes.
+  var sample = bodyEl.querySelector('.trow');
+  var height = sample ? sample.getBoundingClientRect().height : ROW_H;
+  if (height > 0 && height !== ROW_H) {
+    var position = wrap.scrollTop / ROW_H;
+    ROW_H = height;
+    spacer.style.height = (rows.length * ROW_H) + 'px';
+    wrap.scrollTop = position * ROW_H;
+  }
   var top = wrap.scrollTop;
   var first = Math.max(0, Math.floor(top / ROW_H) - 6);
   var count = Math.ceil(wrap.clientHeight / ROW_H) + 12;
@@ -696,6 +706,10 @@ function init() {
     sortRows(); drawHead(); paint(); writeRankingLink();
   });
 
+  if (window.ResizeObserver) {
+    var rankingGeometryObserver = new ResizeObserver(paint);
+    rankingGeometryObserver.observe(bodyEl);
+  }
   wrap.addEventListener("scroll", paint, { passive: true });
   window.addEventListener("resize", paint);
   var travel = document.getElementById('time-travel-toggle');

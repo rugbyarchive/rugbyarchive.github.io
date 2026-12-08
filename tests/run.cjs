@@ -18,6 +18,7 @@ const path = require('node:path');
       'leave-match-list',
       'enlarged-archive-rows',
       'enlarged-name-transitions',
+      'enlarged-ranking-rows',
       'enlarged-controls',
       'control-spacing',
       'ranking-comparison',
