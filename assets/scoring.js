@@ -243,10 +243,13 @@ function tile(label, big, sub) {
 }
 
 function paint() {
-  /* Match the phone card height without changing desktop's 30px table.
-     Preserve the first visible fixture when switching full/compact views. */
-  var nextHeight = matchMedia('(max-width:700px)').matches &&
-    !document.getElementById('app').classList.contains('mobile-full-table') ? 100 : 30;
+  /* Read the rendered row height so text enlargement and full/compact
+     switches use the same geometry as the virtual scroll calculations. */
+  var sample = document.querySelector('#tablebody .trow');
+  var nextHeight = sample ? sample.getBoundingClientRect().height :
+    (matchMedia('(max-width:700px)').matches &&
+    !document.getElementById('app').classList.contains('mobile-full-table') ? 100 : 30);
+  if (!(nextHeight > 0)) nextHeight = ROW_H;
   var wrap = document.getElementById("tablewrap");
   if (ROW_H !== nextHeight) {
     var position = wrap.scrollTop / ROW_H;
@@ -413,6 +416,10 @@ function init() {
   document.getElementById("tablewrap").addEventListener("scroll", paint,
                                                         { passive: true });
   window.addEventListener("resize", paint);
+  if (window.ResizeObserver) {
+    var scoringGeometryObserver = new ResizeObserver(paint);
+    scoringGeometryObserver.observe(document.getElementById('tablebody'));
+  }
   document.getElementById("export").addEventListener("click", exportCSV);
 
   renderReference();

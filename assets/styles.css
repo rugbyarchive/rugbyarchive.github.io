@@ -5176,3 +5176,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 
 /* Enlarged ranking text needs matching virtual row geometry. */
 .tm .trow { height: max(30px, 2.4em); }
+
+/* Full scoring tables grow vertically with text; compact phone cards keep their own rule. */
+.sc .trow { height: max(30px, 2.4em); }
