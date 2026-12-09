@@ -44,6 +44,7 @@ const path = require('node:path');
       'recorded-web-links',
       'record-order',
       'meaning-labels',
+      'test-status-basis',
       'image-dimensions',
       'light-logo',
       'context-messages',

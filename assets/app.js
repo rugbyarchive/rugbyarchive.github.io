@@ -748,6 +748,14 @@ function context(r) {
    every chip is readable with the colour removed. */
 /* The same three facts as plain prose, for the cell's title and for anywhere
    the chips cannot be shown - the phone row, most obviously. */
+function statusBasis(r) {
+  var data = D.test_status_basis;
+  var value = data && (data.exceptions[r[F.match_id]] || data.default);
+  if (value === 'recorded') return 'Classification basis: an explicit Test-status entry in the archive. This does not claim fresh confirmation against a union record.';
+  if (value === 'derived') return 'Classification basis: inferred from the sides’ national-team roles because no explicit Test-status entry is recorded.';
+  if (value === 'unestablished') return 'Classification basis: not established because a side’s role is unclassified.';
+  return 'Classification basis is not available in this release.';
+}
 function statusText(r) {
   var fi = r[F.full_intl];
   return (fi === null ? "Test status not established"
@@ -756,7 +764,7 @@ function statusText(r) {
     " · " + (r[F.eligible] ? "this result moved both world ratings"
                            : "no rating moved") +
     (r[F.neutral] ? " · played at a neutral ground, so Home and Away are the "
-                    + "fixture as listed" : "");
+                    + "fixture as listed" : "") + " " + statusBasis(r);
 }
 
 function statusChips(r) {
@@ -764,13 +772,12 @@ function statusChips(r) {
   var fi = r[F.full_intl];
   if (fi === null) {
     out += '<span class="st st-unk" title="The archive has not established Test status for ' +
-           'this match">Test status not established</span>';
+           'this match. ' + esc(statusBasis(r)) + '">Test status not established</span>';
   } else if (fi) {
-    out += '<span class="st st-test" title="Archive Test classification: recorded ' +
-           'status takes precedence; otherwise two national sides are provisionally treated as a Test">Test</span>';
+    out += '<span class="st st-test" title="Archive Test classification. ' + esc(statusBasis(r)) + '">Test</span>';
   } else {
     out += '<span class="st st-nontest" title="Archive classification: not a Test. ' +
-           'This does not determine whether a union awarded caps">Not a Test</span>';
+           'This does not determine whether a union awarded caps. ' + esc(statusBasis(r)) + '">Not a Test</span>';
   }
   out += r[F.eligible]
     ? '<span class="st st-rank" title="This result moved both sides\' world ' +
@@ -1144,9 +1151,8 @@ function drawerHTML(i) {
   }
   notes.push("Test status: " + (r[F.full_intl] === null
     ? "not established in the archive."
-    : (r[F.full_intl] ? "a full international. This classification " +
-       "is recorded separately from the team roles."
-       : "not a full international.")));
+    : (r[F.full_intl] ? "a full international." : "not a full international.")));
+  notes.push(statusBasis(r));
   notes.push("Sides: " + MCLASS_LONG[r[F.match_class]] + ".");
   /* TWO ROWS ARE EXCLUDED FOR A REASON THIS SENTENCE DID NOT COVER, and it
      printed "the rankings only change when both sides are countries" directly
