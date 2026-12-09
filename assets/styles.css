@@ -5141,6 +5141,12 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 
 /* Text enlargement must increase the virtual row geometry as well as glyphs. */
 .trow.fx { height: max(var(--row-h), 2.1em); }
+@media (min-width:701px) {
+  .archive-enlarged-table #tablebody,
+  .archive-enlarged-table #tablehead { min-width:var(--archive-content-width); }
+  .archive-enlarged-table #tablebody .trow.fx { height:var(--archive-desktop-row-height); }
+  .archive-enlarged-table #tablebody .nm { white-space:normal; overflow-wrap:anywhere; overflow:visible; text-overflow:clip; }
+}
 @media (max-width:700px) {
   .trow.fx { height: max(var(--row-h), 4em); grid-template-rows: minmax(16px, auto) minmax(0,1fr); }
 }

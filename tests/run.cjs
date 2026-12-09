@@ -19,6 +19,7 @@ const path = require('node:path');
       'enlarged-archive-rows',
       'enlarged-name-transitions',
       'archive-phone-spacing',
+      'archive-desktop-spacing',
       'enlarged-ranking-rows',
       'enlarged-ranking-columns',
       'enlarged-opponents',

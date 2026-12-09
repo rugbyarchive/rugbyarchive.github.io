@@ -62,6 +62,7 @@ const { pathToFileURL } = require('node:url');
           1,
         );
         const link = p.locator('.site-brand a');
+        await p.keyboard.press('Tab'); // Establish keyboard focus before checking :focus-visible.
         await link.focus();
         assert(
           await link.evaluate(

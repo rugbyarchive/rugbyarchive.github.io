@@ -489,12 +489,104 @@ var emptyEl = document.getElementById("empty");
 var ROW_H = 34;
 var enlargedNamesKey = "", rowGeometryObserver;
 var enlargedNameHeights = null, enlargedRowExtra = 0, rowOffsets = [0];
+var desktopGeometryKey = '', desktopGeometry = null;
+function observeRowGeometry() {
+  if (!rowGeometryObserver) return;
+  rowGeometryObserver.disconnect();rowGeometryObserver.observe(bodyEl);
+  var row=bodyEl.querySelector('.trow.fx');
+  if(row) Array.prototype.forEach.call(row.querySelectorAll(':scope > div,.nm,.st'),function(c){rowGeometryObserver.observe(c);});
+}
+function measureDesktopColumns(sample) {
+  var root = document.documentElement;
+  var cells = sample ? Array.prototype.slice.call(sample.querySelectorAll(':scope > div,.nm,.st')) : [];
+  var active = window.innerWidth > 700 && cells.some(function(c) {
+    if (c.matches('.c-exp,.c-filler')) return false;
+    var s = getComputedStyle(c), base = c.matches('.c-sc') ? 14 : c.matches('.nm,.c-home,.c-away,.c-opp,.c-status') ? 12.5 : 12;
+    return parseFloat(s.fontSize) > base + 1 || parseFloat(s.letterSpacing) > .5 || parseFloat(s.wordSpacing) > .5;
+  });
+  var wasActive = root.classList.contains('archive-enlarged-table');
+  root.classList.toggle('archive-enlarged-table', active);
+  if (!active) {
+    desktopGeometryKey = ''; desktopGeometry = null;
+    if (wasActive) root.style.setProperty('--table-cols', COLS.map(function(c){return c.w;}).join(' '));
+    return wasActive;
+  }
+  if (sample.children.length !== COLS.length || COLS.some(function(c,i){return !sample.children[i].classList.contains(c.cls);})) return false;
+  var key = COLS.map(function(c){return c.cls;}).join('|') + Array.prototype.map.call(sample.children,function(c){
+    var s=getComputedStyle(c.querySelector('.nm,.st')||c); return [s.fontFamily,s.fontSize,s.lineHeight,s.letterSpacing,s.wordSpacing].join('/');
+  }).join(';');
+  if (key !== desktopGeometryKey) {
+    // Measure unique displayed values, not thousands of full match rows. This
+    // runs only when enlarged typography or the selected columns change.
+    var values=Object.create(null);
+    COLS.forEach(function(c){values[c.cls]=Object.create(null);});
+    function add(cls,html){if(values[cls])values[cls][html]=true;}
+    TEAMS.concat(ERA||[]).forEach(function(name){
+      var html='<span class="fg">'+flag(name)+'</span><span class="nm wnr">'+esc(name)+'</span>';
+      ['c-home','c-away','c-opp'].forEach(function(cls){add(cls,html);});
+    });
+    MONTHS.forEach(function(month){add('c-date','<time>88 '+month+' 8888</time><span class="date-uncertain">?</span>');});
+    ['Won','Lost','Drew'].forEach(function(v){add('c-res',v);});
+    ['Home','Away','Neutral'].forEach(function(v){add('c-loc',v);});
+    add('c-exp','<button class="expbtn" type="button">+</button>');
+    add('c-rank','<span class="na">no rating yet</span>');
+    ['c-venue','c-comp'].forEach(function(c){add(c,'<span class="nr">not recorded</span>');});
+    add('c-crowd','<span class="na">n/a</span>');
+    ROWS.forEach(function(r){
+      var a=r[F.home_score],b=r[F.away_score];
+      add('c-sc','<span class="wnr">'+a+'</span><span class="dash"> – </span><span class="wnr">'+b+'</span>');
+      add('c-status',statusChips(r));
+      add('c-rank',(r[F.home_rank_before]===null?'n/a':r[F.home_rank_before])+' v '+(r[F.away_rank_before]===null?'n/a':r[F.away_rank_before]));
+      if(OPT.comp||OPT.venue||OPT.crowd){var c=context(r);if(c.comp)add('c-comp',esc(c.comp));if(c.venue)add('c-venue',esc(c.venue));if(c.crowd!==null)add('c-crowd',esc(fmtNum(c.crowd)));}
+    });
+    var probe=document.createElement('div');probe.className='trow fx';probe.setAttribute('aria-hidden','true');
+    Object.assign(probe.style,{position:'absolute',visibility:'hidden',pointerEvents:'none',top:'0',left:'0',display:'flex',flexDirection:'column',alignItems:'flex-start',width:'max-content',height:'auto'});
+    var measures=[];
+    COLS.forEach(function(col,i){Object.keys(values[col.cls]).forEach(function(html){
+      var cell=document.createElement('div');cell.className=col.cls;cell.innerHTML=html;
+      cell.style.width='max-content';cell.style.flex='none';probe.appendChild(cell);measures.push([cell,i]);
+    });});
+    bodyEl.appendChild(probe);
+    var widths=COLS.map(function(){return 0;}),height=Math.max(34,Math.ceil(parseFloat(getComputedStyle(sample).fontSize)*2.1));
+    measures.forEach(function(pair){var box=pair[0].getBoundingClientRect();widths[pair[1]]=Math.max(widths[pair[1]],Math.ceil(box.width));height=Math.max(height,Math.ceil(box.height)+2);});
+    probe.remove();
+    var header=head.cloneNode(true);header.removeAttribute('id');header.setAttribute('aria-hidden','true');
+    Object.assign(header.style,{position:'absolute',visibility:'hidden',pointerEvents:'none',display:'flex',flexDirection:'column',alignItems:'flex-start',width:'max-content',transform:'none'});
+    Array.prototype.forEach.call(header.children,function(c){c.style.width='max-content';c.style.fontWeight='700';});
+    head.parentNode.appendChild(header);
+    Array.prototype.forEach.call(header.children,function(c,i){widths[i]=Math.max(widths[i]||0,Math.ceil(c.getBoundingClientRect().width));});header.remove();
+    widths=widths.map(function(w,i){return /^(c-home|c-away|c-opp)$/.test(COLS[i].cls)?Math.min(350,w+4):Math.max(4,w+4);});
+    // Keep both sides near the score instead of giving every row the width of
+    // the archive's longest team name. Long names wrap; only their own rows
+    // grow, with measured heights included in the virtual scroll offsets.
+    var nameHeights=Object.create(null),nameColumn=COLS.findIndex(function(c){return /^(c-home|c-away|c-opp)$/.test(c.cls);});
+    probe.innerHTML='';
+    if(nameColumn>=0){
+      Array.from(new Set(TEAMS.concat(ERA||[]))).forEach(function(name){
+        var cell=document.createElement('div');cell.className=COLS[nameColumn].cls;
+        cell.style.width=widths[nameColumn]+'px';cell.style.flex='none';
+        cell.innerHTML='<span class="fg">'+flag(name)+'</span><span class="nm wnr">'+esc(name)+'</span>';
+        cell.dataset.name=name;probe.appendChild(cell);
+      });
+      bodyEl.appendChild(probe);
+      Array.prototype.forEach.call(probe.children,function(c){nameHeights[c.dataset.name]=Math.ceil(c.getBoundingClientRect().height)+2;});
+      probe.remove();
+    }
+    desktopGeometry={grid:widths.map(function(w){return w+'px';}).join(' '),width:widths.reduce(function(n,w){return n+w;},0),height:height,nameHeights:nameHeights};
+    desktopGeometryKey=key;
+  }
+  var changed=!wasActive || root.style.getPropertyValue('--table-cols')!==desktopGeometry.grid;
+  root.style.setProperty('--table-cols',desktopGeometry.grid);
+  root.style.setProperty('--archive-content-width',desktopGeometry.width+'px');
+  root.style.setProperty('--archive-desktop-row-height',desktopGeometry.height+'px');
+  return changed;
+}
 function readMetrics() {
   var cs = getComputedStyle(document.documentElement);
   var sample = bodyEl.querySelector('.trow.fx');
   // Resolve the rendered CSS height, including text-relative minimums.
   var r;
-  var changed = false;
+  var changed = measureDesktopColumns(sample);
   // Share text-scaled date/score widths between the header and every row.
   // Keep the existing layout at ordinary sizes; enlarged text needs room too.
   if (sample) {
@@ -555,7 +647,7 @@ function readMetrics() {
       }
     }
   } else { if(enlargedNameHeights) changed = true; enlargedNamesKey = ''; enlargedNameHeights = null; }
-  r = enlarged ? parseFloat(cs.getPropertyValue('--row-h')) : sample ? sample.getBoundingClientRect().height : parseFloat(cs.getPropertyValue('--row-h'));
+  r = enlarged ? parseFloat(cs.getPropertyValue('--row-h')) : desktopGeometry ? desktopGeometry.height : sample ? sample.getBoundingClientRect().height : parseFloat(cs.getPropertyValue('--row-h'));
   if (r > 0 && r !== ROW_H) { ROW_H = r; changed = true; }
   if (changed && view) indexRowHeights();
   return changed;
@@ -793,7 +885,7 @@ function rowHTML(i, k) {
   }
   cells += '<div role="cell" class="c-filler"></div>';
 
-  return '<div' + (enlargedNameHeights ? ' style="height:' + rowHeight(i) + 'px"' : '') + ' class="trow fx' + (isOpen ? " open" : "") + '" data-i="' + i +
+  return '<div' + (enlargedNameHeights || desktopGeometry ? ' style="height:' + rowHeight(i) + 'px"' : '') + ' class="trow fx' + (isOpen ? " open" : "") + '" data-i="' + i +
     '" role="row">' + cells + "</div>" + (isOpen ? drawerHTML(i) : "");
 }
 
@@ -1124,6 +1216,10 @@ function hOf(i) { return open[i] ? (drawerH[i] || DRAWER_EST) : 0; }
 
 var openAt = [];               // sorted view positions that are open
 function rowHeight(i) {
+  if (desktopGeometry) {
+    var record=ROWS[i],names=teamView()?[opponentName(record)]:[homeName(record),awayName(record)];
+    return Math.max.apply(Math,[ROW_H].concat(names.map(function(n){return desktopGeometry.nameHeights[n]||0;})));
+  }
   if (!enlargedNameHeights) return ROW_H;
   var r = ROWS[i];
   return Math.max(ROW_H, Math.ceil(enlargedRowExtra + ((enlargedNameHeights[homeName(r)] || 0) + (enlargedNameHeights[awayName(r)] || 0))));
@@ -1227,10 +1323,7 @@ function paintOnce() {
   var refocus = grabFocus();
   bodyEl.innerHTML = html;
   if (rowGeometryObserver) {
-    rowGeometryObserver.disconnect();
-    rowGeometryObserver.observe(bodyEl);
-    var observedName = bodyEl.querySelector('.nm');
-    if (observedName) rowGeometryObserver.observe(observedName);
+    observeRowGeometry();
   }
   window.RUGBY_TABLE(head, bodyEl, view.length + openAt.length,
     first + openAt.filter(function (k) { return k < first; }).length,
@@ -2075,9 +2168,7 @@ function init() {
         paint();
       }
     });
-    rowGeometryObserver.observe(bodyEl);
-    var initialName = bodyEl.querySelector(".nm");
-    if (initialName) rowGeometryObserver.observe(initialName);
+    observeRowGeometry();
   }
   wrap.addEventListener("scroll", paint, { passive: true });
   document.addEventListener('rugby-reference-change', paint);
