@@ -226,12 +226,25 @@ function applyFilters() {
 }
 
 // ------------------------------------------------------------------- sort
+var recordOrderCache;
+function recordOrder(i) {
+  if (F.excel_row !== undefined) return ROWS[i][F.excel_row];
+  if (!recordOrderCache) {
+    recordOrderCache = new Int32Array(N);
+    var runs = D.record_order_runs;
+    runs.forEach(function (run, j) {
+      var end = j + 1 < runs.length ? runs[j + 1][0] : N;
+      for (var k = run[0]; k < end; k++) recordOrderCache[k] = run[1] - (k - run[0]);
+    });
+  }
+  return recordOrderCache[i];
+}
 var SORTERS = {
   date: function (i) { return ORD[i]; },
   dow: function (i) { return DOW[i]; },
   margin: function (i) { return ROWS[i][F.margin]; },
   total: function (i) { return ROWS[i][F.home_score] + ROWS[i][F.away_score]; },
-  row: function (i) { return ROWS[i][F.excel_row]; }
+  row: recordOrder
 };
 var TEXT_SORT = { home: F.home, away: F.away, comp: F.competition,
                   venue: "venue" };
@@ -840,7 +853,7 @@ function rowHTML(i, k) {
     statusChips(r) + "</div>" +
     '<div role="cell" class="c-exp">' +
       '<button type="button" class="expbtn" data-exp="' + i + '"' +
-      ' id="exp-' + r[F.excel_row] + '"' +
+      ' id="exp-' + esc(r[F.match_id]) + '"' +
       ' aria-expanded="' + isOpen + '" aria-controls="det-' + i + '"' +
       ' aria-label="Show match details for ' + esc(hn) + " versus " +
       esc(an) + " on " + rowDate(r[F.date]) + '">' +
@@ -1491,7 +1504,7 @@ function rowForExcel(n) {
   if (typeof n === "number") n = (window.RUGBY_LEGACY_MATCH_IDS || {})[n] || null;
   n = (window.RUGBY_MATCH_ID_ALIASES || {})[n] || n;
   for (var i = 0; i < N; i++) {
-    if (typeof n === "number" ? ROWS[i][F.excel_row] === n : ROWS[i][F.match_id] === n) return i;
+    if (ROWS[i][F.match_id] === n) return i;
   }
   return -1;
 }

@@ -66,6 +66,7 @@ const path = require('node:path');
       'general-feedback',
       'share-links',
       'archive-loading',
+      'compact-archive',
       'rankings-links',
       'rankings-loading',
       'csv-export',
