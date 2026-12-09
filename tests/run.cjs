@@ -46,6 +46,7 @@ const path = require('node:path');
       'meaning-labels',
       'test-status-basis',
       'image-dimensions',
+      'header-image-budget',
       'light-logo',
       'context-messages',
       'calendar-stepping',
