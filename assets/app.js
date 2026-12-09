@@ -514,8 +514,11 @@ function readMetrics() {
   // ellipses. Measure every displayed team spelling once per geometry so the
   // virtual list reserves the right height even for off-screen rows.
   var name = sample && sample.querySelector('.nm');
-  var enlarged = !!(name && window.innerWidth <= 700 &&
-    parseFloat(getComputedStyle(name).fontSize) > 18);
+  var nameStyle = name && getComputedStyle(name);
+  var enlarged = !!(nameStyle && window.innerWidth <= 700 &&
+    (parseFloat(nameStyle.fontSize) > 18 ||
+     parseFloat(nameStyle.letterSpacing) > .5 ||
+     parseFloat(nameStyle.wordSpacing) > .5));
   document.documentElement.classList.toggle('archive-enlarged-names', enlarged);
   if (enlarged) {
     var ns = getComputedStyle(name);

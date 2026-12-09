@@ -19,18 +19,20 @@ const { fork } = require('node:child_process');
           content:
             '* {letter-spacing:.12em!important;word-spacing:.16em!important;line-height:1.5!important} p{margin-bottom:2em!important}',
         });
-        const result = await p
-          .locator('.trow .date,.mobile-meeting .date')
-          .evaluateAll((es) =>
-            es
+        // Text overrides schedule a virtual-list repaint. Wait for a visible
+        // sample and capture it atomically rather than reading the empty frame.
+        const sample = await p.waitForFunction(() => {
+          const result = Array.from(document.querySelectorAll('.trow .date,.mobile-meeting .date'))
               .filter((e) => e.getBoundingClientRect().width)
               .map((e) => ({
                 text: e.textContent,
                 clipped: e.scrollWidth > e.clientWidth,
                 width: e.clientWidth,
                 scroll: e.scrollWidth,
-              })),
-          );
+              }));
+          return result.length ? result : false;
+        });
+        const result = await sample.jsonValue();
         require('node:assert/strict')(result.length > 0);
         require('node:assert/strict').equal(
           result.filter((e) => e.clipped).length,
