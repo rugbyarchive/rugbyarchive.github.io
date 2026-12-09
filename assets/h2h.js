@@ -633,6 +633,7 @@ var meetList = [], meetSt = null, meetAi = -1;
 var meetRowHeight = matchMedia('(max-width:700px)').matches ? 208 : 30;
 
 function renderMeetings(list, ai, st) {
+  meetingRevision++;
   meetList = list; meetSt = st; meetAi = ai;
   document.getElementById("meetcount").textContent = num(list.length);
   var head = document.getElementById("meethead");
@@ -645,41 +646,25 @@ function renderMeetings(list, ai, st) {
   paintMeetings();
 }
 
-function paintMeetings() {
-  var wrap = document.getElementById("meetwrap");
-  var body = document.getElementById("meetbody");
-  var phone = matchMedia('(max-width:700px)').matches;
-  var nextHeight = phone ? 208 : 30;
-  if (nextHeight !== meetRowHeight) {
-    var position = wrap.scrollTop / meetRowHeight;
-    meetRowHeight = nextHeight;
-    document.getElementById('meetspacer').style.height = (meetList.length * meetRowHeight) + 'px';
-    wrap.scrollTop = position * meetRowHeight;
-  }
-  var first = Math.max(0, Math.floor(wrap.scrollTop / meetRowHeight) - 6);
-  var last = Math.min(meetList.length,
-                      first + Math.ceil(wrap.clientHeight / meetRowHeight) + 12);
-  var out = "";
-  for (var k = first; k < last; k++) {
+function meetingRowHTML(k, phone) {
     var i = meetList[k], r = ROWS[i], s = meetSt.seq[k];
     var sc = scores(i);
     if (phone) {
       var detailLabel = 'Full match details: ' + homeName(r) + ' v ' + awayName(r) + ', ' + fmtDate(r[F.date]);
       var basis = sc[2] ? 'Restated score · details show the original record' :
         (S.basis === 'restated' ? 'Original score · not eligible for points restatement' : 'Score as played');
-      out += '<article class="mobile-meeting" data-match-id="'+esc(r[F.match_id])+'">' +
+      return '<article class="mobile-meeting" data-match-id="'+esc(r[F.match_id])+'">' +
         '<div class="date">'+fmtDate(r[F.date])+window.RUGBY_SAFE.dateMarker(r[F.date_guessed])+'</div>' +
         '<div class="mobile-meeting-side"><span><small>Home</small>'+esc(homeName(r))+'</span><b>'+sc[0]+'</b></div>' +
         '<div class="mobile-meeting-side"><span><small>Away</small>'+esc(awayName(r))+'</span><b>'+sc[1]+'</b></div>' +
         '<p class="mobile-meeting-basis">'+basis+'</p>' +
         '<a class="ghostbtn" href="index.html#match='+encodeURIComponent(r[F.match_id])+'" aria-label="'+esc(detailLabel)+'">Full match details →</a></article>';
-      continue;
     }
     var venue = r[F.stadium] !== null ? LK.stadium[r[F.stadium]]
               : (r[F.city] !== null ? LK.city[r[F.city]]
               : (r[F.country] !== null ? LK.country[r[F.country]] : "—"));
     var comp = r[F.competition] === null ? "—" : LK.competition[r[F.competition]];
-    out += '<div class="trow" style="grid-template-columns:' + MGRID + '">' +
+    return '<div class="trow" style="grid-template-columns:' + meetingGrid + '">' +
       '<div class="date">' + fmtDate(r[F.date]) + window.RUGBY_SAFE.dateMarker(r[F.date_guessed]) + "</div>" +
       "<div>" + esc(homeName(r)) + "</div>" +
       '<div class="score' + (s.restated ? " restated" : "") + '">' +
@@ -694,10 +679,57 @@ function paintMeetings() {
       '<div class="rk">' + (r[F.home_rank_before] === null ? "–" : r[F.home_rank_before]) +
         " / " + (r[F.away_rank_before] === null ? "–" : r[F.away_rank_before]) +
       "</div></div>";
-  }
-  body.style.transform = "translateY(" + (first * meetRowHeight) + "px)";
-  body.innerHTML = out;
-  window.RUGBY_TABLE(document.getElementById('meethead'), body, meetList.length, first, 'Head-to-head meetings', phone);
+}
+var meetingOffsets=null, meetingGrid=MGRID, meetingGeometryKey='', meetingRevision=0;
+function meetingIndex(top, offsets){
+  var lo=0,hi=offsets.length-1;
+  while(lo<hi){var mid=Math.floor((lo+hi+1)/2);if(offsets[mid]<=top)lo=mid;else hi=mid-1;}
+  return Math.min(lo,Math.max(0,offsets.length-2));
+}
+function measureMeetings(phone,body,wrap){
+  var app=document.getElementById('app'),head=document.getElementById('meethead');
+  var sample=body.firstElementChild;
+  var cells=sample?Array.prototype.slice.call(sample.querySelectorAll(phone?'.date,.mobile-meeting-side>span,.mobile-meeting-side>b,.mobile-meeting-basis,a':':scope > div')):[];
+  var enlarged=cells.some(function(c){var cs=getComputedStyle(c),base=phone?(c.matches('b')?20:c.matches('a')?16:c.matches('.date,.mobile-meeting-basis')?12:13):12.5;return parseFloat(cs.fontSize)>base||parseFloat(cs.letterSpacing)>.5||parseFloat(cs.wordSpacing)>.5;});
+  app.classList.toggle('meetings-enlarged',enlarged);
+  var table=head.closest('[data-rugby-table]');
+  if(!enlarged){meetingOffsets=null;meetingGrid=MGRID;meetingGeometryKey='';head.style.gridTemplateColumns=MGRID;head.style.removeProperty('min-width');wrap.style.removeProperty('min-width');if(table){table.style.removeProperty('overflow-x');table.removeAttribute('tabindex');}return;}
+  var key=[meetingRevision,phone,wrap.clientWidth,cells.map(function(c){var cs=getComputedStyle(c);return [cs.fontFamily,cs.fontSize,cs.lineHeight,cs.letterSpacing,cs.wordSpacing].join('|');}).join(';')].join('|');
+  if(key===meetingGeometryKey)return;
+  var probe=document.createElement('div');probe.setAttribute('aria-hidden','true');
+  Object.assign(probe.style,{position:'absolute',visibility:'hidden',pointerEvents:'none',top:'0',left:'0',width:phone?wrap.clientWidth+'px':'max-content'});
+  probe.innerHTML=meetList.map(function(_,k){return meetingRowHTML(k,phone);}).join('');
+  body.appendChild(probe);
+  if(!phone){
+    var widths=MCOLS.map(function(){return 0;}),template='repeat(9,max-content)';
+    Array.prototype.forEach.call(probe.children,function(r){r.style.gridTemplateColumns=template;});
+    head.style.gridTemplateColumns=template;
+    function measure(r){Array.prototype.forEach.call(r.children,function(c,i){widths[i]=Math.max(widths[i],Math.ceil(c.getBoundingClientRect().width));});}
+    Array.prototype.forEach.call(probe.children,measure);measure(head);
+    meetingGrid=widths.map(function(w){return (w+2)+'px';}).join(' ');
+    head.style.gridTemplateColumns=meetingGrid;
+    head.style.minWidth=wrap.style.minWidth=widths.reduce(function(n,w){return n+w+2;},0)+'px';
+    Array.prototype.forEach.call(probe.children,function(r){r.style.gridTemplateColumns=meetingGrid;});
+    if(table){table.style.overflowX='auto';table.setAttribute('tabindex','0');}
+  } else {head.style.removeProperty('min-width');wrap.style.removeProperty('min-width');if(table){table.style.removeProperty('overflow-x');table.removeAttribute('tabindex');}}
+  var offsets=[0];Array.prototype.forEach.call(probe.children,function(r){offsets.push(offsets[offsets.length-1]+r.getBoundingClientRect().height);});probe.remove();
+  meetingOffsets=offsets;meetingGeometryKey=key;
+}
+function paintMeetings() {
+  if(document.getElementById('rivalry').hidden)return;
+  var wrap=document.getElementById('meetwrap'),body=document.getElementById('meetbody');
+  var phone=matchMedia('(max-width:700px)').matches,previous=meetingOffsets;
+  var anchor=previous?meetingIndex(wrap.scrollTop,previous):Math.floor(wrap.scrollTop/meetRowHeight);
+  measureMeetings(phone,body,wrap);
+  var nextHeight=phone?208:30,changed=previous!==meetingOffsets||nextHeight!==meetRowHeight;
+  meetRowHeight=nextHeight;
+  document.getElementById('meetspacer').style.height=(meetingOffsets?meetingOffsets[meetList.length]:meetList.length*meetRowHeight)+'px';
+  if(changed){anchor=Math.min(anchor,Math.max(0,meetList.length-1));wrap.scrollTop=meetingOffsets?meetingOffsets[anchor]:anchor*meetRowHeight;}
+  var first=meetingOffsets?meetingIndex(Math.max(0,wrap.scrollTop-400),meetingOffsets):Math.max(0,Math.floor(wrap.scrollTop/meetRowHeight)-6);
+  var last=meetingOffsets?Math.min(meetList.length,meetingIndex(wrap.scrollTop+wrap.clientHeight+600,meetingOffsets)+1):Math.min(meetList.length,first+Math.ceil(wrap.clientHeight/meetRowHeight)+12);
+  var out='';for(var k=first;k<last;k++)out+=meetingRowHTML(k,phone);
+  body.style.transform='translateY('+(meetingOffsets?meetingOffsets[first]:first*meetRowHeight)+'px)';body.innerHTML=out;
+  window.RUGBY_TABLE(document.getElementById('meethead'),body,meetList.length,first,'Head-to-head meetings',phone);
 }
 
 // ------------------------------------------------------- all-opponents view
@@ -971,6 +1003,8 @@ function init() {
     S.find = this.value.trim(); renderAllOpponents();
   });
   document.getElementById("export").addEventListener("click", exportCSV);
+  if(window.ResizeObserver)new ResizeObserver(paintMeetings).observe(document.getElementById('meetbody'));
+  if(window.MutationObserver)new MutationObserver(paintMeetings).observe(document.head,{childList:true,subtree:true,characterData:true});
   if(window.ResizeObserver)new ResizeObserver(fitOpponentColumns).observe(document.getElementById('oppbody'));
   if(window.MutationObserver)new MutationObserver(fitOpponentColumns).observe(document.head,{childList:true,subtree:true,characterData:true});
   document.getElementById("meetwrap").addEventListener("scroll", paintMeetings,

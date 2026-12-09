@@ -5201,3 +5201,5 @@ html[data-theme='light'] .brand-logo {
 
 /* Opponents are ordinary document-flow rows, so text can set their height. */
 .h2h #oppbody .trow { height:auto; min-height:30px; }
+
+.h2h.meetings-enlarged #meetbody .trow { height:auto; min-height:30px; }

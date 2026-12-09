@@ -21,6 +21,7 @@ const path = require('node:path');
       'enlarged-ranking-rows',
       'enlarged-ranking-columns',
       'enlarged-opponents',
+      'enlarged-meetings',
       'enlarged-scoring-rows',
       'enlarged-scoring-cards',
       'enlarged-scoring-columns',

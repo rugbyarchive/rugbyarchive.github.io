@@ -147,3 +147,10 @@
  }
  .sc.scoring-enlarged-cards:not(.mobile-full-table) .trow>div{overflow-wrap:anywhere;overflow:visible}
 }
+
+@media(max-width:700px){
+ .h2h.meetings-enlarged .mobile-meeting{height:auto;min-height:208px;grid-template-rows:repeat(5,auto)}
+ .h2h.meetings-enlarged .mobile-meeting-side{grid-template-columns:minmax(0,1fr) max-content}
+ .h2h.meetings-enlarged .mobile-meeting-side small{display:block;width:auto}
+ .h2h.meetings-enlarged .mobile-meeting>a{white-space:normal;overflow-wrap:anywhere;height:auto;text-align:center}
+}
