@@ -18,8 +18,15 @@
     else if (state.error) message = 'Recorded references could not load. Select the button again to retry.';
     else if (state.loaded) {
       var data = window.RUGBY_RECORDED_REFERENCES, keys = data.matches[mid] || [];
-      message = keys.length ? 'Earlier research lists these books for this match. These attributions have not been rechecked for this release and do not verify every field. Page references are not included in this summary.' : 'No book reference is available in this summary for this match. This does not mean the match has no sources.';
-      if (keys.length) list = '<ul>' + keys.map(function (key) { return '<li>' + esc(data.books[key]) + '</li>'; }).join('') + '</ul>';
+      message = keys.length ? 'Earlier research lists these books for this match. These attributions have not been rechecked for this release and do not verify every field. Only explicitly recorded page locators are included where available.' : 'No book reference is available in this summary for this match. This does not mean the match has no sources.';
+      var pages = (data.pages || {})[mid] || {};
+      if (keys.length) {
+        list = '<ul>' + keys.map(function (key) {
+          var locators = pages[key] || [];
+          return '<li><span>' + esc(data.books[key]) + '</span>' + (locators.length ? ' — recorded locator: ' + esc(locators.join('; ')) : '') + '</li>';
+        }).join('') + '</ul>';
+        if (keys.some(function (key) { return (pages[key] || []).length; })) list += '<p>Page locators are copied as recorded. They may refer to a tour or group of matches and have not been checked against this particular match. Printed and PDF page numbers can differ.</p>';
+      }
       var links = ((data.links || {})[mid] || []).filter(function (url) {
         try { var u = new URL(url); return u.protocol === 'https:' && !u.username && !u.password; } catch (_) { return false; }
       });
