@@ -22,6 +22,7 @@
       var pages = (data.pages || {})[mid] || {};
       var scopes = (data.scopes || {})[mid] || {};
       var scopeWords = {
+        recorded_context: 'Earlier notes attribute material to this edition. Their scoring assumptions, date interpretation and other field claims have not been adjudicated here; the citation does not endorse those claims.',
         scoring: 'Earlier notes cite this edition for scoring breakdowns, not every match field.',
         scoring_no_dates: 'Earlier notes cite this edition for scoring breakdowns and explicitly exclude its dates. This is not a date citation.',
         tour_itinerary: 'Earlier notes cite a tour itinerary, not a match scoring ledger. Touring-side and venue decisions have not been rechecked here.',
