@@ -34,6 +34,9 @@
         }).join('') + '</ul>';
         if (keys.some(function (key) { return (pages[key] || []).length; })) list += '<p>Page locators are copied as recorded. They may refer to a tour or group of matches and have not been checked against this particular match. Printed and PDF page numbers can differ.</p>';
       }
+      var publishers = (data.publishers || {})[mid] || [];
+      if (publishers.length) list += '<h5>Named sources in earlier notes</h5><p>Earlier notes name these publishers or services. No article link is supplied in this summary. These names have not been checked against the original reports for this release and do not establish which fields they support or whether they are independent sources.</p><ul>' + publishers.map(function (name) { return '<li>' + esc(name) + '</li>'; }).join('') + '</ul>';
+
       var links = ((data.links || {})[mid] || []).filter(function (url) {
         try { var u = new URL(url); return u.protocol === 'https:' && !u.username && !u.password; } catch (_) { return false; }
       });
