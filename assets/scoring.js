@@ -382,6 +382,7 @@ function paint() {
 }
 
 function renderReference() {
+  if (SC.table_note) document.getElementById("scoring-review-note").textContent = SC.table_note;
   document.getElementById("src").textContent = "Archive reference values";
   /* Headings and cells both come from SC.columns, so a scoring method added
      to the workbook (goal from a mark, say) appears here by itself and the

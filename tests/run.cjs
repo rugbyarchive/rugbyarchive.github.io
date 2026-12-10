@@ -61,6 +61,7 @@ const path = require('node:path');
       'table-accessibility',
       'scoring-scope',
       'scoring-transitions',
+      'scoring-reference-basis',
       'loading-bypass',
       'quarantine',
       'opponent-perspective',
