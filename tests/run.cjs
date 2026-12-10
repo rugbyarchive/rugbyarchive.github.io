@@ -40,7 +40,7 @@ const path = require('node:path');
       'match-link-notices',
       'date-provenance',
       'recorded-references',
-      'recorded-book-pages', 'additional-book-references',
+      'recorded-book-pages', 'additional-book-references', 'yearbook-reference-scopes',
       'recorded-web-links',
       'record-order',
       'meaning-labels',
