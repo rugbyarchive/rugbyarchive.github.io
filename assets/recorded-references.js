@@ -18,7 +18,7 @@
     else if (state.error) message = 'Recorded references could not load. Select the button again to retry.';
     else if (state.loaded) {
       var data = window.RUGBY_RECORDED_REFERENCES, keys = data.matches[mid] || [];
-      message = keys.length ? 'Earlier research lists these books for this match. These attributions have not been rechecked for this release and do not verify every field. Only explicitly recorded page locators are included where available.' : 'No book reference is available in this summary for this match. This does not mean the match has no sources.';
+      message = keys.length ? 'Earlier research lists these books for this match. These attributions have not been rechecked for this release and do not verify every field. Some references concern a whole tour or group of matches. Only explicitly recorded page locators are included where available.' : 'No book reference is available in this summary for this match. This does not mean the match has no sources.';
       var pages = (data.pages || {})[mid] || {};
       var scopes = (data.scopes || {})[mid] || {};
       var scopeWords = {
