@@ -36,6 +36,9 @@
         }).join('') + '</ul>';
         if (keys.some(function (key) { return (pages[key] || []).length; })) list += '<p>Page locators are copied as recorded. They may refer to a tour or group of matches and have not been checked against this particular match. Printed and PDF page numbers can differ.</p>';
       }
+      var descriptions = (data.descriptions || {})[mid] || [];
+      if (descriptions.length) list += '<h5>Unresolved reference descriptions</h5><p>Earlier notes contain these descriptions. They are incomplete references, not resolved citations: the publisher, edition or exact page may be unknown, and some may be search hints. They have not been checked for this release and do not verify any match field.</p><ul>' + descriptions.map(function (description) { return '<li>' + esc(description) + '</li>'; }).join('') + '</ul>';
+
       var publishers = (data.publishers || {})[mid] || [];
       if (publishers.length) list += '<h5>Named sources in earlier notes</h5><p>Earlier notes name these publishers or services. No article link is supplied in this summary. These names have not been checked against the original reports for this release and do not establish which fields they support or whether they are independent sources.</p><ul>' + publishers.map(function (name) { return '<li>' + esc(name) + '</li>'; }).join('') + '</ul>';
 
