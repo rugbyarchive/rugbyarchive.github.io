@@ -42,10 +42,11 @@ const fs = require('node:fs');
       await p.locator('#src').innerText(),
       /SECTION|built-in|workbook/i,
     );
-    assert.match(
-      await p.locator('#scoring-review-note').innerText(),
-      /under review/,
-    );
+    const reviewNote = await p.locator('#scoring-review-note').innerText();
+    assert.match(reviewNote, /two scoring references disagree/i);
+    assert.match(reviewNote, /historical boundaries and goal-from-mark values/i);
+    assert.match(reviewNote, /differences are reviewed/i);
+    assert.match(reviewNote, /Recorded results are unchanged/i);
     dl = p.waitForEvent('download');
     await p.locator('#export').click();
     text = fs.readFileSync(await (await dl).path(), 'utf8');
