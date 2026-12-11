@@ -51,6 +51,7 @@ const path = require('node:path');
       'rwc-2011-september-source-review',
       'rwc-2011-mid-pool-source-review',
       'rwc-2011-early-pool-source-review',
+      'rwc-2011-harbour-source-review',
       'awarded-draw',
       'match-identity',
       'test-reconciliation',
