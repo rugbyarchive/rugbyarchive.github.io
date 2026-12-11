@@ -44,6 +44,7 @@ const path = require('node:path');
       'recorded-web-links',
       'source-contexts',
       'source-corrections',
+      'match-identity',
       'record-order',
       'meaning-labels',
       'test-status-basis',
