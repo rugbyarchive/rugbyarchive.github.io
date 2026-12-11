@@ -7797,12 +7797,12 @@
 2011-09-30,Samoa,South Africa,5,13,A,8,1,1,1,0,1,,,,2011 Rugby World Cup,,,,56.1441,10,64.8528,2,Samoa,South Africa,0,10,75.81,2,86.71,SAM-RSA-2011-09-30-001,1,1,0,0,0,0,0,1,1,2,0,0,0
 2011-10-01,France,Tonga,14,19,A,5,1,1,1,0,1,,Wellington,,2011 Rugby World Cup,,,,62.7622,4,53.6255,14,France,Tonga,0,5,83.72,13,72.63,FRA-TON-2011-10-01-001,1,1,0,3,0,0,0,1,1,4,0,0,0
 2011-10-01,England,Scotland,16,12,H,4,1,1,1,0,1,Eden Park,Auckland,New Zealand,2011 Rugby World Cup,,,,62.2268,4,56.4498,10,England,Scotland,0,4,83.99,9,76.76,ENG-SCO-2011-10-01-001,1,1,1,2,1,0,0,0,0,3,1,0,0
-2011-10-01,Australia,Russia,68,22,H,46,1,1,1,0,1,Trafalgar Park,Nelson,New Zealand,2011 Rugby World Cup,,,,62.9238,4,43.2846,33,Australia,Russia,0,3,84.84,21,60.54,AUS-RUS-2011-10-01-001,1,10,9,0,0,0,0,3,2,0,1,0,0
+2011-10-01,Australia,Russia,68,22,H,46,1,1,1,0,1,Trafalgar Park,Nelson,New Zealand,2011 Rugby World Cup,Official International,,16307,62.9238,4,43.2846,33,Australia,Russia,0,3,84.84,21,60.54,AUS-RUS-2011-10-01-001,1,10,9,0,0,0,0,3,2,0,1,0,0
 2011-10-02,New Zealand,Canada,79,15,H,64,0,1,1,0,1,Westpac Stadium,Wellington,New Zealand,2011 Rugby World Cup,Official International,,37665,69.1178,1,53.7145,14,New Zealand,Canada,0,1,90.62,12,73.74,NZL-CAN-2011-10-02-001,1,12,8,1,0,0,0,2,1,1,0,0,0
-2011-10-02,Ireland,Italy,36,6,H,30,1,1,1,0,1,,Dunedin,New Zealand,2011 Rugby World Cup,,,,60.887,5,54.654,12,Ireland,Italy,0,6,82.5,11,73.88,IRE-ITA-2011-10-02-001,1,3,3,5,0,0,0,0,0,2,0,0,0
+2011-10-02,Ireland,Italy,36,6,H,30,1,1,1,0,1,Forsyth Barr Stadium,Dunedin,New Zealand,2011 Rugby World Cup,Official International,,28027,60.887,5,54.654,12,Ireland,Italy,0,6,82.5,11,73.88,IRE-ITA-2011-10-02-001,1,3,3,5,0,0,0,0,0,2,0,0,0
 2011-10-02,Fiji,Wales,0,66,A,66,1,1,1,0,1,,,,2011 Rugby World Cup,,,,49.9167,16,59.3681,6,Fiji,Wales,0,16,68.78,7,80.73,FJI-WAL-2011-10-02-001,1,,,,,,,,,,,,
-2011-10-02,Argentina,Georgia,25,7,H,18,1,1,1,0,1,,,,2011 Rugby World Cup,,,,59.1597,7,53.9421,12,Argentina,Georgia,0,8,79.66,14,70.0,ARG-GEO-2011-10-02-001,1,3,2,2,0,0,0,1,1,0,0,0,0
-2011-10-08,Ireland,Wales,10,22,A,12,1,1,1,0,1,,,,2011 Rugby World Cup,,,,62.0171,5,59.5327,7,Ireland,Wales,0,5,83.14,6,80.73,IRE-WAL-2011-10-08-001,1,1,1,1,0,0,0,3,2,1,0,0,0
+2011-10-02,Argentina,Georgia,25,7,H,18,1,1,1,0,1,Arena Manawatu,Palmerston North,New Zealand,2011 Rugby World Cup,Official International,,13754,59.1597,7,53.9421,12,Argentina,Georgia,0,8,79.66,14,70.0,ARG-GEO-2011-10-02-001,1,3,2,2,0,0,0,1,1,0,0,0,0
+2011-10-08,Ireland,Wales,10,22,A,12,1,1,1,0,1,Westpac Stadium,Wellington,New Zealand,2011 Rugby World Cup,Official International,,35787,62.0171,5,59.5327,7,Ireland,Wales,0,5,83.14,6,80.73,IRE-WAL-2011-10-08-001,1,1,1,1,0,0,0,3,2,1,0,0,0
 2011-10-08,England,France,12,19,A,7,1,1,1,0,1,Eden Park,Auckland,New Zealand,2011 Rugby World Cup,Official International,,49105,63.0714,3,58.9348,8,England,France,0,4,84.54,8,79.72,ENG-FRA-2011-10-08-001,1,2,1,0,0,0,0,2,0,2,1,0,0
 2011-10-08,Cyprus,Luxembourg,48,7,H,41,0,0,1,0,1,,,,,,,,41.4173,46,27.5015,145,Cyprus,Luxembourg,0,,,92,32.49,CYP-LUX-2011-10-08-001,1,,,,,,,,,,,,
 2011-10-09,New Zealand,Argentina,33,10,H,23,0,1,1,0,1,Eden Park,Auckland,New Zealand,2011 Rugby World Cup,Official International,,57912,69.1178,1,60.5944,6,New Zealand,Argentina,0,1,90.62,7,80.28,NZL-ARG-2011-10-09-001,1,2,1,7,0,0,0,1,1,1,0,0,0
