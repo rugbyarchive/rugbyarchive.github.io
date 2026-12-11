@@ -44,6 +44,8 @@ const path = require('node:path');
       'recorded-web-links',
       'source-contexts',
       'source-corrections',
+      'rwc-2011-source-review',
+      'rwc-2011-knockout-source-review',
       'match-identity',
       'test-reconciliation',
       'record-order',
