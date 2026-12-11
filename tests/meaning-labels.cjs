@@ -85,7 +85,19 @@ const assert = require('node:assert/strict');
             })
             .count()) > 0,
         );
-        await page.evaluate(() => __SC.set({ show: 'bad' }));
+        // A healthy archive may have no discrepancies. Exercise the warning
+        // with a temporary browser-only mutation, then restore the record.
+        const original = await page.evaluate(() => {
+          __SC.set({ show: 'bad' });
+          const before = __SC.summary().notReconciling;
+          const f = Object.fromEntries(RUGBY_DATA.fields.map((x, i) => [x, i]));
+          const row = RUGBY_DATA.rows.find(r => r[f.match_id] === 'ARG-NZL-2021-09-11-001');
+          const score = row[f.home_score];
+          row[f.home_score] = score + 1;
+          __SC.set({ show: 'bad' });
+          return { before, score, after: __SC.summary().notReconciling };
+        });
+        assert.equal(original.after, original.before + 1);
         assert(
           (await page
             .getByRole('img', {
@@ -94,6 +106,14 @@ const assert = require('node:assert/strict');
             })
             .count()) > 0,
         );
+        const restored = await page.evaluate(({ score }) => {
+          const f = Object.fromEntries(RUGBY_DATA.fields.map((x, i) => [x, i]));
+          const row = RUGBY_DATA.rows.find(r => r[f.match_id] === 'ARG-NZL-2021-09-11-001');
+          row[f.home_score] = score;
+          __SC.set({ show: 'bad' });
+          return __SC.summary().notReconciling;
+        }, original);
+        assert.equal(restored, original.before);
         await page.close();
       }
   } finally {

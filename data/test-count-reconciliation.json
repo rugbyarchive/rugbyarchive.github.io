@@ -1,0 +1,55 @@
+{
+  "team": "New Zealand",
+  "cutoff": "2023-10-28",
+  "source_url": "https://stats.allblacks.com/match-centre",
+  "source_checked": "2026-12-11",
+  "official_count": 637,
+  "archive_count": 634,
+  "gap": 3,
+  "missing": [
+    {
+      "date": "1992-04-25",
+      "opponent": "World XV",
+      "score": [
+        26,
+        15
+      ],
+      "source": "https://stats.allblacks.com/match-centre/report/All-Blacks-World-XV-25-April-1992"
+    },
+    {
+      "date": "1992-04-22",
+      "opponent": "World XV",
+      "score": [
+        54,
+        26
+      ],
+      "source": "https://stats.allblacks.com/match-centre/report/All-Blacks-World-XV-22-April-1992"
+    },
+    {
+      "date": "1992-04-18",
+      "opponent": "World XV",
+      "score": [
+        14,
+        28
+      ],
+      "source": "https://stats.allblacks.com/match-centre/report/All-Blacks-World-XV-18-April-1992"
+    }
+  ],
+  "score_differences": [
+    {
+      "match_id": "AUS-NZL-1929-07-06-001",
+      "date": "1929-07-06",
+      "opponent": "Australia",
+      "archive_score": [
+        9,
+        8
+      ],
+      "nzr_score": [
+        8,
+        9
+      ],
+      "source": "https://stats.allblacks.com/match-centre/report/All-Blacks-Australia-06-July-1929"
+    }
+  ],
+  "scope": "NZR Test-designated All Blacks fixtures through the cutoff; this is not a claim about mutual cap recognition or rating eligibility."
+}

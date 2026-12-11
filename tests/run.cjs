@@ -45,6 +45,7 @@ const path = require('node:path');
       'source-contexts',
       'source-corrections',
       'match-identity',
+      'test-reconciliation',
       'record-order',
       'meaning-labels',
       'test-status-basis',

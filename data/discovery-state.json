@@ -1,26 +1,26 @@
 {
   "index.html": {
-    "sha256": "e651d824934f3eb6e6c28205c7c4d101ec3a6c3726afc41c5bd83f2d27f26e60",
+    "sha256": "cdd3f8f33007c38b6f6d4a72c58dbdd20284b2f516a914dd4060eca3b8b3b8f2",
     "lastmod": "2026-12-11"
   },
   "about.html": {
-    "sha256": "8e8fdb5f0d974a979df9d4e1cc6e5911ab5eb0f1c6b63faede9b8695a081f5a3",
+    "sha256": "7b6f535550ef91ae7c11df3ee77cabd35881a4978099fb11da01fac47a955f8d",
     "lastmod": "2026-12-11"
   },
   "head-to-head.html": {
-    "sha256": "8326272732864a9a2b89f02d019a4e05a87598c861cd154f3186c319278b2bf2",
+    "sha256": "b52054c112a11aca7d42db4dd524f91b366b14f08ce5874a681dd274c72d3df9",
     "lastmod": "2026-12-11"
   },
   "rankings.html": {
-    "sha256": "b627c49ac86082da395ca3b240c5a463e6130d559159bf254158af02cec5370d",
+    "sha256": "c93ff4527ddc46bf500d041307bcf5ddba10777a3a6fbf6bcb78d9c9a3e30d22",
     "lastmod": "2026-12-11"
   },
   "scoring.html": {
-    "sha256": "2ce218a5c6269d101cd72ed688d6122a8508e7639962c4b3a647fce23ea43140",
+    "sha256": "51080b106cfd6b645a29ffc0e3047d5a827991e47e4ecaab5d5c0a5963370aa2",
     "lastmod": "2026-12-11"
   },
   "discover.html": {
-    "sha256": "21c13c56abdf45908cc62e1b96bbe3a6e1f3c8cc777d46cd2b406b9d0a158ec1",
+    "sha256": "5895c9d43965ab4988821ccb48898112be1be4939a1b3642a84e38f997fefa08",
     "lastmod": "2026-12-11"
   },
   "team/argentina.html": {
@@ -64,7 +64,7 @@
     "lastmod": "2026-12-11"
   },
   "team/new-zealand.html": {
-    "sha256": "c2c4dcf53b4ba48d93c989009727798b1eeb183e694c31855dd564d502047021",
+    "sha256": "8345ef371aef4eb25401ece0e9aeb9018059ce00ac0fa3c5f6e31a086cf224ab",
     "lastmod": "2026-12-11"
   },
   "team/portugal.html": {
