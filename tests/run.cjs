@@ -53,6 +53,7 @@ const path = require('node:path');
       'awarded-draw',
       'match-identity',
       'test-reconciliation',
+      'japan-cap-reconciliation',
       'record-order',
       'meaning-labels',
       'test-status-basis',
