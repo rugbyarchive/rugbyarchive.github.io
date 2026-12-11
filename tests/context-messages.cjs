@@ -70,7 +70,7 @@ const assert = require('node:assert/strict');
             eligible: selected.filter(
               ([r, i]) =>
                 d.breakdowns[i] &&
-                +r[f.date].slice(0, 4) > d.scoring.goals_era_ends,
+                r[f.date] >= '1891-01-01',
             ).length,
           };
         }, range);

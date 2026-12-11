@@ -60,6 +60,7 @@ const path = require('node:path');
       'report-framing',
       'table-accessibility',
       'scoring-scope',
+      'early-scoring-scope',
       'scoring-transitions',
       'scoring-reference-basis',
       'loading-bypass',

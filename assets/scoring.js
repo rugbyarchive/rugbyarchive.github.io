@@ -197,9 +197,9 @@ function build() {
   var flips = 0, bad = 0, biggest = null, restated = 0;
   for (var k = 0; k < ALL.length; k++) {
     var d = detail(ALL[k]);
-    // Goals and points are different units: retain early records in the archive,
-    // but do not turn their goal counts into point swings or changed winners.
-    if (d.goals) continue;
+    // Early stored units and conventions are unresolved, even when a formula
+    // happens to match. Exclude them from checks, swings and changed winners.
+    if (d.r[F.date] < (SC.comparison_from || '1891-01-01')) continue;
     if (ti >= 0 && d.r[F.home] !== ti && d.r[F.away] !== ti) continue;
     if (S.show === "flip" && !d.flips) continue;
     if (S.show === "bad" && d.reconciles) continue;
@@ -213,7 +213,7 @@ function build() {
   var tv = valuesFor(S.target);
   document.getElementById("sccards").innerHTML =
     tile("Restatable matches in this view", num(restated),
-         (100 * restated / SC.total_matches).toFixed(1) + "% of the archive. Current team and result filters apply; goals-era records are excluded.") +
+         (100 * restated / SC.total_matches).toFixed(1) + "% of the archive. Current team and result filters apply; records before 1891 are excluded pending historical review.") +
     tile("Results that CHANGE", num(flips),
          "the winner is different under " + eraLabel(S.target) + " values") +
     tile("Biggest swing in margin", biggest ? biggest.swing + " points" : "–",
@@ -449,7 +449,7 @@ function readHash() {
 }
 
 function init() {
-  var eligible = ALL.filter(function (i) { return +ROWS[i][F.date].slice(0,4) > SC.goals_era_ends; }).length;
+  var eligible = ALL.filter(function (i) { return ROWS[i][F.date] >= (SC.comparison_from || '1891-01-01'); }).length;
   document.getElementById("buildinfo").innerHTML =
     num(eligible) + " of " + num(SC.total_matches) +
     " matches have a points-era scoring breakdown<br>" +
@@ -459,8 +459,8 @@ function init() {
     "<b>About these restated scores.</b> This view includes only the <b>" +
     num(eligible) + " of " + num(SC.total_matches) + "</b> archived matches (" +
     (100 * eligible / SC.total_matches).toFixed(1) +
-    "%) with complete scoring breakdowns for both teams. Goals-era records and matches without " +
-    "enough detail are excluded from this view but remain in the match archive. " +
+    "%) with complete scoring breakdowns for both teams. Records before 1891 and matches without " +
+    "enough detail are excluded from this view but remain in the match archive. Early records mix scoring conventions that remain under review; the cutoff is a comparison policy, not a universal law-change date. " +
     "As further research fills in scoring details, more matches will become available for comparison. " +
     "Restated scores apply a different era’s point values to the recorded scoring " +
     "events; they do not predict how the teams would have played under different laws.";
@@ -542,6 +542,7 @@ function exportCSV() {
     ["Restated under", eraLabel(S.target)].map(q).join(","),
     ["Values", valueWords(tv).replace(/ · /g, ", ")].map(q).join(","),
     ["Scoring reference", "Archive reference values; earlier historical boundaries remain under review"].map(q).join(","),
+    ["Comparison scope", SC.comparison_note].map(q).join(","),
     "",
     // The breakdown headings are generated from the data, not typed out. They
     // were typed out once, five per side, and adding the mark column silently

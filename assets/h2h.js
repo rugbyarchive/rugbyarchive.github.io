@@ -209,7 +209,7 @@ function scores(i) {
   var r = ROWS[i];
   if ((S.mode === "compare" && S.a && S.b) || S.basis === "played" || !SC) return [r[F.home_score], r[F.away_score], false];
   var b = BREAK[i];
-  if (!b || yearOf(r) <= SC.goals_era_ends) return [r[F.home_score], r[F.away_score], false];
+  if (!b || r[F.date] < (SC.comparison_from || '1891-01-01')) return [r[F.home_score], r[F.away_score], false];
   var v = valuesFor(S.era);
   return [pointsFrom(b.slice(0, HALF), v), pointsFrom(b.slice(HALF), v), true];
 }
@@ -858,17 +858,17 @@ function applyBasisNote() {
   note.hidden = false;
   if (S.a && S.b && S.a !== S.b) {
     var selected = meetings(teamIndexOf(S.a), teamIndexOf(S.b));
-    var restatable = selected.filter(function (i) { return BREAK[i] && yearOf(ROWS[i]) > SC.goals_era_ends; }).length;
+    var restatable = selected.filter(function (i) { return BREAK[i] && ROWS[i][F.date] >= (SC.comparison_from || '1891-01-01'); }).length;
     note.innerHTML = 'Scores use the <b>' + S.era + '</b> scoring system (' + valueWords(v) + '). <b>' +
       num(restatable) + ' of ' + num(selected.length) + ' meetings in this view</b> can be restated from recorded scoring breakdowns. ' +
-      'The remaining ' + num(selected.length - restatable) + ' retain their original scores. Totals therefore mix restated and original scores when coverage is incomplete.';
+      'The remaining ' + num(selected.length - restatable) + ' retain their original scores. Records before 1891 are excluded from restatement pending historical review. Totals therefore mix restated and original scores when coverage is incomplete.';
     return;
   }
-  var eligible = Object.keys(BREAK).filter(function (i) { return yearOf(ROWS[i]) > SC.goals_era_ends; }).length;
+  var eligible = Object.keys(BREAK).filter(function (i) { return ROWS[i][F.date] >= (SC.comparison_from || '1891-01-01'); }).length;
   note.innerHTML = "Scores are restated under the <b>" + S.era +
     "</b> scoring system (" + valueWords(v) + "). Across the archive, <b>" +
     num(eligible) + "</b> matches have a scoring breakdown eligible for points restatement. " +
-    "Goals-era records and matches without a complete breakdown retain their original scores. " +
+    "Records before 1891 and matches without a complete breakdown retain their original scores. Early scoring conventions remain under review. " +
     "Compare restated figures only within the eligible subset.";
 }
 

@@ -966,7 +966,7 @@ function scoringBlock(r, i) {
   var y = +r[F.date].slice(0, 4);
   var eraYear = (SC.original_era_years || {})[r[F.match_id]] || y;
   var era = valuesFor(eraYear), latest = SC.rows[SC.rows.length - 1];
-  var checkable = era !== null;
+  var checkable = era !== null && r[F.date] >= (SC.comparison_from || '1891-01-01');
   var sides = [
     { name: homeName(r), counts: b.slice(0, HALF), got: r[F.home_score] },
     { name: awayName(r), counts: b.slice(HALF), got: r[F.away_score] }
@@ -1013,9 +1013,8 @@ function scoringBlock(r, i) {
   var note = checkable
     ? 'Counted using the ' + eraYear + ' scoring values' +
       (eraYear !== y ? ' applicable to this match' : '') + '. A "·" is a zero, not a gap.'
-    : "This archive holds no points table earlier than " + SC.rows[0][0] +
-      ", so the " + y + " score is neither checked against the breakdown nor " +
-      'restated. A "·" is a zero, not a gap.';
+    : (SC.comparison_note || 'Early scoring conventions remain under review; this record is not checked or restated.') +
+      ' A "·" is a zero, not a gap.';
   return '<section class="dgroup wide"><h4>Scoring breakdown</h4>' +
     '<div class="dscroll"><table>' + head + body + rest + "</table></div>" +
     '<p class="dnote">' + note + "</p></section>";

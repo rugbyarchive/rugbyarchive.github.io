@@ -13,13 +13,13 @@ const assert = require('node:assert/strict');
     const d = RUGBY_DATA,
       f = Object.fromEntries(d.fields.map((x, i) => [x, i]));
     return Object.keys(d.breakdowns).filter(
-      (i) => +d.rows[i][f.date].slice(0, 4) > d.scoring.goals_era_ends,
+      (i) => d.rows[i][f.date] >= '1891-01-01',
     ).length;
   });
   assert.equal(await p.evaluate(() => __SC.summary().restatable), expected);
   assert(
     (await p.evaluate(() => __SC.rows(20000))).every(
-      (r) => r[0] >= '1885-01-01',
+      (r) => r[0] >= '1891-01-01',
     ),
   );
   await p.selectOption('#f-team', 'Samoa');
@@ -39,7 +39,7 @@ const assert = require('node:assert/strict');
   const played = await p.evaluate(() => {
     __H2H.set({
       meetFrom: '1871-01-01',
-      meetTo: '1884-12-31',
+      meetTo: '1890-12-31',
       basis: 'played',
     });
     return __H2H.stats();
@@ -53,7 +53,7 @@ const assert = require('node:assert/strict');
   assert.deepEqual(restated, played);
   await b.close();
   console.log(
-    'PASS scoring scope: goals-era records excluded from points restatement, summary cards reflect team filters, early H2H scores preserved.',
+    'PASS scoring scope: pre-1891 records excluded from points restatement, summary cards reflect team filters, early H2H scores preserved.',
   );
 })().catch((e) => {
   console.error(e);
