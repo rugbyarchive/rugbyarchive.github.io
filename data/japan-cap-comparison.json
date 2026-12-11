@@ -3515,8 +3515,8 @@
         ],
         "full_intl": 1
       },
-      "note": "Same opponent and score, one day apart. Local date and timezone need checking; this is a candidate link, not a date correction.",
-      "explanation_source": null,
+      "note": "The JRFU register and its match report both give 6 July 2002 at the National Stadium in Japan. The archive has 7 July. This date conflict remains open.",
+      "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht501780",
       "score_difference_explained": false
     },
     {
@@ -3644,8 +3644,8 @@
       ],
       "status": "unmatched",
       "archive": null,
-      "note": "Needs a fixture, alias, date and scope review before any addition; not a confirmed missing Test.",
-      "explanation_source": null,
+      "note": "Half-time (Japan first) 5–35.",
+      "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht501840",
       "score_difference_explained": false
     },
     {
@@ -3658,8 +3658,8 @@
       ],
       "status": "unmatched",
       "archive": null,
-      "note": "Needs a fixture, alias, date and scope review before any addition; not a confirmed missing Test.",
-      "explanation_source": null,
+      "note": "Half-time (Japan first) 3–42.",
+      "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht501850",
       "score_difference_explained": false
     },
     {
@@ -3695,9 +3695,10 @@
       ],
       "status": "unmatched",
       "archive": null,
-      "note": "Needs a fixture, alias, date and scope review before any addition; not a confirmed missing Test.",
-      "explanation_source": null,
-      "score_difference_explained": false
+      "note": "Half-time (Japan first) 10–11. Japan awarded caps. The JRFU reports that England did not.",
+      "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht501870",
+      "score_difference_explained": false,
+      "cap_source": "https://www.rugby-japan.jp/news/40315"
     },
     {
       "number": 188,
@@ -3709,9 +3710,10 @@
       ],
       "status": "unmatched",
       "archive": null,
-      "note": "Needs a fixture, alias, date and scope review before any addition; not a confirmed missing Test.",
-      "explanation_source": null,
-      "score_difference_explained": false
+      "note": "Half-time (Japan first) 10–24. Japan awarded caps. The JRFU reports that England did not.",
+      "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht501880",
+      "score_difference_explained": false,
+      "cap_source": "https://www.rugby-japan.jp/news/40315"
     },
     {
       "number": 189,
@@ -4321,8 +4323,8 @@
       ],
       "status": "unmatched",
       "archive": null,
-      "note": "Needs a fixture, alias, date and scope review before any addition; not a confirmed missing Test.",
-      "explanation_source": null,
+      "note": "Half-time (Japan first) 3–19.",
+      "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht502150",
       "score_difference_explained": false
     },
     {
@@ -4496,8 +4498,8 @@
       ],
       "status": "unmatched",
       "archive": null,
-      "note": "Needs a fixture, alias, date and scope review before any addition; not a confirmed missing Test.",
-      "explanation_source": null,
+      "note": "Half-time (Japan first) 10–36.",
+      "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht502230",
       "score_difference_explained": false
     },
     {
@@ -4533,8 +4535,8 @@
       ],
       "status": "unmatched",
       "archive": null,
-      "note": "Needs a fixture, alias, date and scope review before any addition; not a confirmed missing Test.",
-      "explanation_source": null,
+      "note": "Half-time (Japan first) 3–10.",
+      "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht502250",
       "score_difference_explained": false
     },
     {
@@ -4754,8 +4756,8 @@
       ],
       "status": "unmatched",
       "archive": null,
-      "note": "Needs a fixture, alias, date and scope review before any addition; not a confirmed missing Test.",
-      "explanation_source": null,
+      "note": "Half-time (Japan first) 3–28.",
+      "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht502350",
       "score_difference_explained": false
     },
     {
@@ -4814,8 +4816,8 @@
       ],
       "status": "unmatched",
       "archive": null,
-      "note": "Needs a fixture, alias, date and scope review before any addition; not a confirmed missing Test.",
-      "explanation_source": null,
+      "note": "Half-time (Japan first) 22–17.",
+      "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht502380",
       "score_difference_explained": false
     },
     {
@@ -5012,8 +5014,8 @@
       ],
       "status": "unmatched",
       "archive": null,
-      "note": "Needs a fixture, alias, date and scope review before any addition; not a confirmed missing Test.",
-      "explanation_source": null,
+      "note": "Half-time (Japan first) 0–40.",
+      "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht502470",
       "score_difference_explained": false
     },
     {
@@ -7312,8 +7314,8 @@
         ],
         "full_intl": 1
       },
-      "note": "Same opponent and score, one day apart. Local date and timezone need checking; this is a candidate link, not a date correction.",
-      "explanation_source": null,
+      "note": "The scheduled 15:00 kick-off at Twickenham on 17 November 2018 was midnight on 18 November in Japan. The archive uses the local date.",
+      "explanation_source": "https://www.rugby-japan.jp/news/49304",
       "score_difference_explained": false
     },
     {
@@ -7933,8 +7935,8 @@
         ],
         "full_intl": 1
       },
-      "note": "Same opponent and score, one day apart. Local date and timezone need checking; this is a candidate link, not a date correction.",
-      "explanation_source": null,
+      "note": "In Italy the match began on 26 August 2023 at 18:30 local time. In Japan it was 01:30 on 27 August. The archive uses the local date.",
+      "explanation_source": "https://www.rugby-japan.jp/news/52157",
       "score_difference_explained": false
     },
     {
@@ -7979,8 +7981,8 @@
         ],
         "full_intl": 1
       },
-      "note": "Same opponent and score, one day apart. Local date and timezone need checking; this is a candidate link, not a date correction.",
-      "explanation_source": null,
+      "note": "In France the match began on 17 September 2023 at 21:00 local time. In Japan it was 04:00 on 18 September. The archive uses the local date.",
+      "explanation_source": "https://www.rugby-japan.jp/news/52205",
       "score_difference_explained": false
     },
     {

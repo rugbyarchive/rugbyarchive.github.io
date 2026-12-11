@@ -7,12 +7,31 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   assert.deepEqual(await panel.locator('tbody td').allTextContents(),['324','7','6','76']);
   const region=panel.getByRole('region',{name:'Japan cap-register comparison'});await region.focus();assert(await region.evaluate(e=>e===document.activeElement));
   await panel.getByText('Which dates and side labels need care?',{exact:true}).click();assert.equal(await panel.locator('details').first().locator('li').count(),13);assert.match(await panel.innerText(),/local 28 September/);
-  await panel.getByText('10 modern entries still to locate',{exact:true}).click();assert.equal(await panel.locator('details').nth(1).locator('li').count(),10);assert.match(await panel.innerText(),/not newly added archive results/);
+  await panel.getByText('10 modern entries without an archive match',{exact:true}).click();assert.equal(await panel.locator('details').nth(1).locator('li').count(),10);assert.match(await panel.innerText(),/not newly added archive results/);
+  const dates=panel.locator('details').first(),modern=panel.locator('details').nth(1);
+  assert.equal(await dates.locator('a:visible[href^="https://"]').count(),5);
+  assert.match(await dates.innerText(),/midnight on 18 November/);
+  assert.match(await dates.innerText(),/01:30 on 27 August/);
+  assert.match(await dates.innerText(),/04:00 on 18 September/);
+  assert.match(await dates.innerText(),/6 July 2002[\s\S]*date conflict remains open/);
+  assert.equal(await modern.locator('a[href^="https://adeac.jp/"]').count(),10);
+  assert.equal(await modern.locator('a[href="https://www.rugby-japan.jp/news/40315"]').count(),2);
+  assert.equal(await modern.getByText(/The JRFU reports that England did not/).count(),2);
+  const reports=[184,185,187,188,215,223,225,235,238,247];
+  const scores=['5–35','3–42','10–11','10–24','3–19','10–36','3–10','3–28','22–17','0–40'];
+  for (const [i,n] of reports.entries()){
+   const li=modern.locator('li').nth(i);
+   assert((await li.innerText()).includes('Half-time (Japan first) '+scores[i]+'.'));
+   const link=li.getByRole('link',{name:'JRFU match report '+n+' (Japanese)'});
+   assert((await link.getAttribute('href')).endsWith('/ht50'+n+'0'));
+   await link.focus();assert(await link.evaluate(a=>a===document.activeElement));
+  }
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   const downloadPromise=p.waitForEvent('download');await panel.getByRole('link',{name:'Download the full fixture comparison (CSV)'}).click();const download=await downloadPromise;assert.equal(download.suggestedFilename(),'japan-cap-comparison.csv');
   const json=await (await p.request.get(new URL('data/japan-cap-comparison.json',process.env.SITE_URL).href)).json();assert.equal(json.records.length,413);assert.equal(json.archive_only.length,3);assert.equal(json.records.find(r=>r.number===310).score_difference_explained,true);
   const dateLink=panel.locator('a[href="index.html#match=JPN-SAM-2023-09-28-001"]');await dateLink.click();await p.locator('.drawer:visible').getByText('Match ID: JPN-SAM-2023-09-28-001.',{exact:true}).waitFor();
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);await p.close();
  }
- const p=await browser.newPage({viewport:{width:390,height:1000},javaScriptEnabled:false});await p.goto(new URL('about.html#japan-cap-reconciliation',process.env.SITE_URL).href);const panel=p.locator('#japan-cap-reconciliation');await panel.getByText('10 modern entries still to locate',{exact:true}).click();assert.equal(await panel.locator('details').nth(1).locator('li:visible').count(),10);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.close();
- console.log('PASS Japan cap scope,413-entry comparison,76 review candidates,13 date/label links,download,stable archive navigation,keyboard table focus,390/1440 both themes,no errors,usable without JavaScript.');
+ const p=await browser.newPage({viewport:{width:390,height:1000},javaScriptEnabled:false});await p.goto(new URL('about.html#japan-cap-reconciliation',process.env.SITE_URL).href);const panel=p.locator('#japan-cap-reconciliation');await panel.getByText('10 modern entries without an archive match',{exact:true}).click();assert.equal(await panel.locator('details').nth(1).locator('li:visible').count(),10);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await p.close();
+ console.log('PASS ten union reports and half-time totals, two England cap distinctions, five date sources, Japan cap scope,413-entry comparison,76 review candidates,13 date/label links,download,stable archive navigation,keyboard table focus,390/1440 both themes,no errors,usable without JavaScript.');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
