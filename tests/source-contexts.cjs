@@ -10,7 +10,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    ['FJI-TON-1932-09-07-001','RugbyArchive tour 73 (indexed)',/must not be treated as a direct page read/]
   ]){
    await p.goto(process.env.SITE_URL+'index.html#match='+mid);
-   const button=p.locator('[data-recorded-references]:visible').first();await button.click();
+   const drawer=p.locator('.drawer:visible').filter({hasText:'Match ID: '+mid+'.'});
+   await drawer.getByText('Match ID: '+mid+'.',{exact:true}).waitFor();
+   const button=drawer.locator('[data-recorded-references]:visible').first();await button.click();
    const output=button.locator('xpath=following-sibling::div');await output.getByText(label,{exact:true}).waitFor();
    assert.match(await output.innerText(),limit);assert.equal(await output.locator('a').count(),0);
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

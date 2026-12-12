@@ -6,16 +6,16 @@
   "cutoff": "2026-11-28",
   "scope": "JRFU cap-awarding fixtures. These include non-national opposition and are not a mutual-Test list. Candidate links and unmatched entries are review questions, not changes to archive facts.",
   "counts": {
-    "exact": 324,
+    "exact": 328,
     "label_candidate": 7,
     "date_candidate": 6,
-    "unmatched": 76,
+    "unmatched": 72,
     "source_entries": 413,
-    "archive_records": 340,
+    "archive_records": 344,
     "archive_full_international": 329,
     "archive_only": 3,
     "unmatched_pre2000": 66,
-    "unmatched_modern": 10,
+    "unmatched_modern": 6,
     "explained_score_differences": 1
   },
   "records": [
@@ -3642,9 +3642,18 @@
         5,
         63
       ],
-      "status": "unmatched",
-      "archive": null,
-      "note": "Half-time (Japan first) 5–35.",
+      "status": "exact",
+      "archive": {
+        "match_id": "JPN-AUSA-2003-06-05-001",
+        "date": "2003-06-05",
+        "opponent": "Australia A",
+        "score": [
+          5,
+          63
+        ],
+        "full_intl": 0
+      },
+      "note": "Half-time (Japan first) 5–35. Japan awarded caps against Australia A. This is a non-Test in the archive.",
       "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht501840",
       "score_difference_explained": false
     },
@@ -3656,9 +3665,18 @@
         15,
         66
       ],
-      "status": "unmatched",
-      "archive": null,
-      "note": "Half-time (Japan first) 3–42.",
+      "status": "exact",
+      "archive": {
+        "match_id": "JPN-AUSA-2003-06-08-001",
+        "date": "2003-06-08",
+        "opponent": "Australia A",
+        "score": [
+          15,
+          66
+        ],
+        "full_intl": 0
+      },
+      "note": "Half-time (Japan first) 3–42. Japan awarded caps against Australia A. This is a non-Test in the archive.",
       "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht501850",
       "score_difference_explained": false
     },
@@ -4496,9 +4514,18 @@
         10,
         71
       ],
-      "status": "unmatched",
-      "archive": null,
-      "note": "Half-time (Japan first) 10–36.",
+      "status": "exact",
+      "archive": {
+        "match_id": "AUSA-JPN-2007-06-09-001",
+        "date": "2007-06-09",
+        "opponent": "Australia A",
+        "score": [
+          10,
+          71
+        ],
+        "full_intl": 0
+      },
+      "note": "Half-time (Japan first) 10–36. Japan awarded caps against Australia A. This is a non-Test in the archive.",
       "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht502230",
       "score_difference_explained": false
     },
@@ -4754,9 +4781,18 @@
         21,
         42
       ],
-      "status": "unmatched",
-      "archive": null,
-      "note": "Half-time (Japan first) 3–28.",
+      "status": "exact",
+      "archive": {
+        "match_id": "JPN-AUSA-2008-06-08-001",
+        "date": "2008-06-08",
+        "opponent": "Australia A",
+        "score": [
+          21,
+          42
+        ],
+        "full_intl": 0
+      },
+      "note": "Half-time (Japan first) 3–28. Japan awarded caps against Australia A. This is a non-Test in the archive.",
       "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht502350",
       "score_difference_explained": false
     },
