@@ -58,6 +58,7 @@ const path = require('node:path');
       'rwc-2003-source-review',
       'six-nations-2012-13',
       'rugby-championship-2012',
+      'international-sources-2012-13',
       'awarded-draw',
       'match-identity',
       'test-reconciliation',
