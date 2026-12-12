@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const cases=[
- [184,'JPN-AUSA-2003-06-05-001',5,63,'Osaka','Nagai Second Stadium',null,null,[1,0,0,0,0,9,9,0,0,0]],
- [185,'JPN-AUSA-2003-06-08-001',15,66,'Tokyo','Prince Chichibu Memorial Ground',null,null,[2,1,1,0,0,10,8,0,0,0]],
+ [184,'JPN-AUSA-2003-06-05-001',5,63,'Osaka','Nagai Second Stadium','19:00',null,[1,0,0,0,0,9,9,0,0,0]],
+ [185,'JPN-AUSA-2003-06-08-001',15,66,'Tokyo','Prince Chichibu Memorial Ground','13:00',20000,[2,1,1,0,0,10,8,0,0,0]],
  [223,'AUSA-JPN-2007-06-09-001',71,10,'Townsville','Dairy Farmers Stadium','18:00',4745,[10,9,1,0,0,1,1,1,0,0]],
  [235,'JPN-AUSA-2008-06-08-001',21,42,'Fukuoka','Level-5 Stadium','14:00',7493,[2,1,2,1,0,6,6,0,0,0]]
 ];
@@ -24,12 +24,15 @@ const cases=[
    assert.deepEqual([d.home_score,d.away_score,d.city,d.stadium,d.attendance,d.country],[h,a,city,stadium,gate,n===223?'Australia':'Japan']);
    assert.deepEqual([d.full_intl,d.eligible,d.neutral,d.match_type],[0,0,0,'Non-Test']);
    assert.deepEqual([0,1,2,3,5,6,7,8,9,11].map(x=>d.ledger[x]),ledger);
-   if(ko){assert.ok(t.includes(ko));assert.ok(t.includes(gate.toLocaleString('en-US')));}else assert.match(t,/without identifying it as the scheduled start/);
+   assert.ok(t.includes(ko));
+   if(gate)assert.ok(t.includes(gate.toLocaleString('en-US')));
+   else {assert.match(t,/15,000/);assert.match(t,/left attendance open/);}
+   if(n<=185){assert.match(t,/scheduled local kick-off/);assert.ok(await panel.locator('a[href$="52/?p=315"]').count());assert.ok(await panel.locator('a[href$="53/?p=8"]').count());}
    if(n===184){assert.match(t,/President’s XV/);assert.match(t,/about 5,000/);}
    if(n===185)assert.match(t,/estimate/);
    if(n===223){assert.match(t,/4,433/);assert.match(t,/18:08/);}
    if(n===235)assert.match(t,/Best Denki/);
-   assert.equal(await panel.locator('a[href^="https://adeac.jp/"]').count(),2);
+   assert.equal(await panel.locator('a[href^="https://adeac.jp/"]').count(),n<=185?4:2);
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
   assert.deepEqual(errors,[]);await p.close();
