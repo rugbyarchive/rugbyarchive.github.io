@@ -5841,78 +5841,78 @@
 2003-10-10,Ghana,Togo,14,9,H,5,0,0,1,0,1,,,,,,,,39.3669,50,38.8394,56,Ghana,Togo,0,,,,,GHA-TGO-2003-10-10-001,1,,,,,,,,,,,,
 2003-10-10,Cameroon,Mauritania,81,0,H,81,0,0,1,0,1,,,,,,,,38.5125,60,37.4933,75,Cameroon,Mauritania,0,74,38.97,,,CMR-MRT-2003-10-10-001,1,,,,,,,,,,,,
 2003-10-10,Benin,Nigeria,0,51,A,51,0,0,1,0,1,,,,,,,,36.816,80,38.2859,64,Benin,Nigeria,0,,,,,BEN-NGA-2003-10-10-001,1,,,,,,,,,,,,
-2003-10-10,Australia,Argentina,24,8,H,16,0,1,1,0,1,,,,2003 Rugby World Cup,,,,59.5125,4,56.6757,7,Australia,Argentina,0,4,83.81,7,80.0,AUS-ARG-2003-10-10-001,1,2,1,4,0,0,0,1,0,1,0,0,0
+2003-10-10,Australia,Argentina,24,8,H,16,0,1,1,0,1,Telstra Stadium,Sydney,Australia,2003 Rugby World Cup,Pool A,,81350,59.5125,4,56.6757,7,Australia,Argentina,0,4,83.81,7,80.0,AUS-ARG-2003-10-10-001,1,2,1,4,0,0,0,1,0,1,0,0,0
 2003-10-11,Switzerland,Denmark,12,12,D,0,0,0,1,0,1,,,,,,,,38.4844,63,38.0832,67,Switzerland,Denmark,0,38,49.08,37,49.75,CHE-DNK-2003-10-11-001,1,,,,,,,,,,,,
 2003-10-11,Sri Lanka,Hong Kong,22,36,A,14,0,0,1,0,1,,,,,,,,35.3839,92,42.436,28,Sri Lanka,Hong Kong,0,63,42.8,28,55.21,LKA-HKG-2003-10-11-001,1,,,,,,,,,,,,
-2003-10-11,South Africa,Uruguay,72,6,H,66,1,1,1,0,1,Subiaco Oval,Perth,Australia,2003 Rugby World Cup,,,,56.7706,6,43.105,27,South Africa,Uruguay,0,6,80.92,19,62.65,RSA-URY-2003-10-11-001,1,12,6,0,0,0,0,0,0,2,0,0,0
+2003-10-11,South Africa,Uruguay,72,6,H,66,1,1,1,0,1,Subiaco Oval,Perth,Australia,2003 Rugby World Cup,Pool C,,16936,56.7706,6,43.105,27,South Africa,Uruguay,0,6,80.92,19,62.65,RSA-URY-2003-10-11-001,1,12,6,0,0,0,0,0,0,2,0,0,0
 2003-10-11,Slovenia,Croatia,22,20,H,2,0,0,1,0,1,,,,,,,,38.7237,59,40.7493,38,Slovenia,Croatia,0,49,46.98,33,52.8,SVN-HRV-2003-10-11-001,1,,,,,,,,,,,,
 2003-10-11,Poland,Sweden,36,0,H,36,0,0,1,0,1,,,,,,,,39.4719,51,36.076,88,Poland,Sweden,0,32,52.82,43,47.41,POL-SWE-2003-10-11-001,1,,,,,,,,,,,,
-2003-10-11,Italy,New Zealand,7,70,A,63,1,1,1,0,1,Telstra Dome,Melbourne,Australia,2003 Rugby World Cup,,,,47.8652,14,65.5364,2,Italy,New Zealand,0,13,69.98,2,89.8,ITA-NZL-2003-10-11-001,1,1,1,0,0,0,0,11,6,1,0,0,0
-2003-10-11,Ireland,Romania,45,17,H,28,1,1,1,0,1,Central Coast Stadium,Gosford,Australia,2003 Rugby World Cup,Pool A,,,61.0027,3,48.837,13,Ireland,Romania,0,3,83.92,15,67.73,IRE-ROU-2003-10-11-001,1,5,4,4,0,0,0,2,2,1,0,0,0
+2003-10-11,Italy,New Zealand,7,70,A,63,1,1,1,0,1,Telstra Dome,Melbourne,Australia,2003 Rugby World Cup,Pool D,,40715,47.8652,14,65.5364,2,Italy,New Zealand,0,13,69.98,2,89.8,ITA-NZL-2003-10-11-001,1,1,1,0,0,0,0,11,6,1,0,0,0
+2003-10-11,Ireland,Romania,45,17,H,28,1,1,1,0,1,Central Coast Stadium,Gosford,Australia,2003 Rugby World Cup,Pool A,,19193,61.0027,3,48.837,13,Ireland,Romania,0,3,83.92,15,67.73,IRE-ROU-2003-10-11-001,1,5,4,4,0,0,0,2,2,1,0,0,0
 2003-10-11,Hungary,Moldova,17,35,A,18,0,0,1,0,1,,,,,,,,34.8667,95,36.8465,79,Hungary,Moldova,0,65,42.38,57,44.57,HUN-MDA-2003-10-11-001,1,,,,,,,,,,,,
-2003-10-11,Fiji,France,18,61,A,43,1,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,,,,50.6886,11,58.8272,5,Fiji,France,0,11,72.45,5,82.85,FJI-FRA-2003-10-11-001,1,2,1,2,0,0,0,7,4,6,0,0,0
+2003-10-11,Fiji,France,18,61,A,43,1,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,Pool B,,46795,50.6886,11,58.8272,5,Fiji,France,0,11,72.45,5,82.85,FJI-FRA-2003-10-11-001,1,2,1,2,0,0,0,7,4,6,0,0,0
 2003-10-12,Ukraine,Germany,6,3,H,3,0,0,1,0,1,,,,,,,,43.9935,23,42.2155,32,Ukraine,Germany,0,27,56.97,29,54.96,UKR-DEU-2003-10-12-001,1,,,,,,,,,,,,
 2003-10-12,Senegal,Togo,8,6,H,2,0,0,1,0,1,,,,,,,,39.3235,54,38.1921,67,Senegal,Togo,0,,,,,SEN-TGO-2003-10-12-001,1,,,,,,,,,,,,
 2003-10-12,Mali,Cameroon,0,49,A,49,0,0,1,0,1,,,,,,,,42.0543,32,39.4096,54,Mali,Cameroon,0,,,74,38.97,MLI-CMR-2003-10-12-001,1,,,,,,,,,,,,
 2003-10-12,Kazakhstan,Thailand,56,17,H,39,0,0,1,0,1,,,,,,,,36.2513,87,37.9474,68,Kazakhstan,Thailand,0,42,48.17,55,45.65,KAZ-THA-2003-10-12-001,1,,,,,,,,,,,,
-2003-10-12,Japan,Scotland,11,32,A,21,1,1,1,0,1,Dairy Farmers Stadium,Townsville,Australia,2003 Rugby World Cup,,,,44.8035,20,51.3725,10,Japan,Scotland,0,18,62.68,9,74.42,JPN-SCO-2003-10-12-001,1,1,0,2,0,0,0,5,2,1,0,0,0
+2003-10-12,Japan,Scotland,11,32,A,21,1,1,1,0,1,Dairy Farmers Stadium,Townsville,Australia,2003 Rugby World Cup,Pool B,,19170,44.8035,20,51.3725,10,Japan,Scotland,0,18,62.68,9,74.42,JPN-SCO-2003-10-12-001,1,1,0,2,0,0,0,5,2,1,0,0,0
 2003-10-12,Ghana,Nigeria,3,29,A,26,0,0,1,0,1,,,,,,,,40.0141,43,40.0154,42,Ghana,Nigeria,0,,,,,GHA-NGA-2003-10-12-001,1,,,,,,,,,,,,
-2003-10-12,England,Georgia,84,6,H,78,1,1,1,0,1,,,,2003 Rugby World Cup,,,,65.705,1,46.2547,17,England,Georgia,0,1,89.95,17,63.8,ENG-GEO-2003-10-12-001,1,12,9,2,0,0,0,0,0,2,0,0,0
-2003-10-12,Canada,Wales,10,41,A,31,1,1,1,0,1,,,,2003 Rugby World Cup,,,,45.1338,19,51.9424,10,Canada,Wales,0,16,66.21,10,74.24,CAN-WAL-2003-10-12-001,1,,,,,,,,,,,,
+2003-10-12,England,Georgia,84,6,H,78,1,1,1,0,1,Subiaco Oval,Perth,Australia,2003 Rugby World Cup,Pool C,,25501,65.705,1,46.2547,17,England,Georgia,0,1,89.95,17,63.8,ENG-GEO-2003-10-12-001,1,12,9,2,0,0,0,0,0,2,0,0,0
+2003-10-12,Canada,Wales,10,41,A,31,1,1,1,0,1,Telstra Dome,Melbourne,Australia,2003 Rugby World Cup,Pool D,,24874,45.1338,19,51.9424,10,Canada,Wales,0,16,66.21,10,74.24,CAN-WAL-2003-10-12-001,1,1,1,0,1,0,0,5,5,2,0,0,0
 2003-10-12,Benin,Mauritania,6,0,H,6,0,0,1,0,1,,,,,,,,35.0865,92,36.5961,83,Benin,Mauritania,0,,,,,BEN-MRT-2003-10-12-001,1,,,,,,,,,,,,
-2003-10-14,Argentina,Namibia,67,14,H,53,1,1,1,0,1,Central Coast Stadium,Gosford,Australia,2003 Rugby World Cup,,,,55.4267,7,44.139,22,Argentina,Namibia,0,7,79.04,25,58.76,ARG-NAM-2003-10-14-001,1,10,7,1,0,0,0,2,2,0,0,0,0
-2003-10-15,Samoa,Uruguay,60,13,H,47,1,1,1,0,1,Subiaco Oval,Perth,Australia,2003 Rugby World Cup,,,,52.7124,9,43.105,27,Samoa,Uruguay,0,9,74.67,19,62.65,SAM-URY-2003-10-15-001,1,10,5,0,0,0,0,2,0,1,0,0,0
-2003-10-15,Italy,Tonga,36,12,H,24,1,1,1,0,1,Canberra Stadium,Canberra,Australia,2003 Rugby World Cup,,,,47.8652,14,49.4962,12,Italy,Tonga,0,13,69.98,12,70.08,ITA-TON-2003-10-15-001,1,3,3,5,0,0,0,2,1,0,0,0,0
-2003-10-15,Fiji,USA,19,18,H,1,1,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,,,,50.1302,12,47.6668,14,Fiji,USA,0,11,72.45,14,68.42,FJI-USA-2003-10-15-001,1,1,1,4,0,0,0,2,1,2,0,0,0
+2003-10-14,Argentina,Namibia,67,14,H,53,1,1,1,0,1,Central Coast Stadium,Gosford,Australia,2003 Rugby World Cup,Pool A,,17887,55.4267,7,44.139,22,Argentina,Namibia,0,7,79.04,25,58.76,ARG-NAM-2003-10-14-001,1,10,7,1,0,0,0,2,2,0,0,0,0
+2003-10-15,Samoa,Uruguay,60,13,H,47,1,1,1,0,1,Subiaco Oval,Perth,Australia,2003 Rugby World Cup,Pool C,,22020,52.7124,9,43.105,27,Samoa,Uruguay,0,9,74.67,19,62.65,SAM-URY-2003-10-15-001,1,10,5,0,0,0,0,2,0,1,0,0,0
+2003-10-15,Italy,Tonga,36,12,H,24,1,1,1,0,1,Canberra Stadium,Canberra,Australia,2003 Rugby World Cup,Pool D,,18967,47.8652,14,49.4962,12,Italy,Tonga,0,13,69.98,12,70.08,ITA-TON-2003-10-15-001,1,3,3,5,0,0,0,2,1,0,0,0,0
+2003-10-15,Fiji,USA,19,18,H,1,1,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,Pool B,,30990,50.1302,12,47.6668,14,Fiji,USA,0,11,72.45,14,68.42,FJI-USA-2003-10-15-001,1,1,1,4,0,0,0,2,1,2,0,0,0
 2003-10-16,China,Kazakhstan,37,30,H,7,0,0,1,0,1,,,,,,,,37.0955,79,37.5557,75,China,Kazakhstan,0,48,47.05,39,48.85,CHN-KAZ-2003-10-16-001,1,,,,,,,,,,,,
-2003-10-17,Canada,New Zealand,6,68,A,62,1,1,1,0,1,Telstra Dome,Melbourne,Australia,2003 Rugby World Cup,Pool D,,,44.1763,21,65.5364,2,Canada,New Zealand,0,16,65.62,2,89.8,CAN-NZL-2003-10-17-001,1,0,0,2,0,0,0,10,9,0,0,0,0
-2003-10-18,France,Japan,51,29,H,22,1,1,1,0,1,Dairy Farmers Stadium,Townsville,Australia,2003 Rugby World Cup,,,,59.3857,5,43.7742,23,France,Japan,0,5,82.85,18,62.68,FRA-JPN-2003-10-18-001,1,6,6,3,0,0,0,2,2,5,0,0,0
-2003-10-18,England,South Africa,25,6,H,19,1,1,1,0,1,Subiaco Oval,Perth,Australia,2003 Rugby World Cup,,,,65.705,1,56.7706,6,England,South Africa,0,1,89.95,6,80.92,ENG-RSA-2003-10-18-001,1,1,1,4,2,0,0,0,0,2,0,0,0
-2003-10-18,Australia,Romania,90,8,H,82,0,1,1,0,1,,,,2003 Rugby World Cup,,,,60.7614,4,48.837,13,Australia,Romania,0,3,84.76,15,67.73,AUS-ROU-2003-10-18-001,1,,,,,,,,,,,,
-2003-10-19,Tonga,Wales,20,27,A,7,1,1,1,0,1,Canberra Stadium,Canberra,Australia,2003 Rugby World Cup,,,,46.0069,17,52.8998,8,Tonga,Wales,0,12,70.08,8,74.83,TON-WAL-2003-10-19-001,1,3,1,1,0,0,0,2,1,4,1,0,0
-2003-10-19,Ireland,Namibia,64,7,H,57,1,1,1,0,1,,,,2003 Rugby World Cup,,,,61.0027,3,44.139,22,Ireland,Namibia,0,4,83.92,25,58.76,IRE-NAM-2003-10-19-001,1,,,,,,,,,,,,
-2003-10-19,Georgia,Samoa,9,46,A,37,1,1,1,0,1,Subiaco Oval,Perth,Australia,2003 Rugby World Cup,,,,46.2547,15,52.8301,9,Georgia,Samoa,0,17,63.8,9,74.67,GEO-SAM-2003-10-19-001,1,0,0,2,1,0,0,6,5,2,0,0,0
-2003-10-20,Scotland,USA,39,15,H,24,1,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,,,,52.4018,10,46.1595,15,Scotland,USA,0,10,74.42,14,67.23,SCO-USA-2003-10-20-001,1,5,4,2,0,0,0,0,0,5,0,0,0
+2003-10-17,Canada,New Zealand,6,68,A,62,1,1,1,0,1,Telstra Dome,Melbourne,Australia,2003 Rugby World Cup,Pool D,,38899,44.1763,21,65.5364,2,Canada,New Zealand,0,16,65.62,2,89.8,CAN-NZL-2003-10-17-001,1,0,0,2,0,0,0,10,9,0,0,0,0
+2003-10-18,France,Japan,51,29,H,22,1,1,1,0,1,Dairy Farmers Stadium,Townsville,Australia,2003 Rugby World Cup,Pool B,,21309,59.3857,5,43.7742,23,France,Japan,0,5,82.85,18,62.68,FRA-JPN-2003-10-18-001,1,6,6,3,0,0,0,2,2,5,0,0,0
+2003-10-18,England,South Africa,25,6,H,19,1,1,1,0,1,Subiaco Oval,Perth,Australia,2003 Rugby World Cup,Pool C,,38834,65.705,1,56.7706,6,England,South Africa,0,1,89.95,6,80.92,ENG-RSA-2003-10-18-001,1,1,1,4,2,0,0,0,0,2,0,0,0
+2003-10-18,Australia,Romania,90,8,H,82,0,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,Pool A,,48778,60.7614,4,48.837,13,Australia,Romania,0,3,84.76,15,67.73,AUS-ROU-2003-10-18-001,1,13,11,1,0,0,0,1,0,1,0,0,0
+2003-10-19,Tonga,Wales,20,27,A,7,1,1,1,0,1,Canberra Stadium,Canberra,Australia,2003 Rugby World Cup,Pool D,,19806,46.0069,17,52.8998,8,Tonga,Wales,0,12,70.08,8,74.83,TON-WAL-2003-10-19-001,1,3,1,1,0,0,0,2,1,4,1,0,0
+2003-10-19,Ireland,Namibia,64,7,H,57,1,1,1,0,1,Aussie Stadium,Sydney,Australia,2003 Rugby World Cup,Pool A,,35382,61.0027,3,44.139,22,Ireland,Namibia,0,4,83.92,25,58.76,IRE-NAM-2003-10-19-001,1,10,7,0,0,0,0,1,1,0,0,0,0
+2003-10-19,Georgia,Samoa,9,46,A,37,1,1,1,0,1,Subiaco Oval,Perth,Australia,2003 Rugby World Cup,Pool C,,21507,46.2547,15,52.8301,9,Georgia,Samoa,0,17,63.8,9,74.67,GEO-SAM-2003-10-19-001,1,0,0,2,1,0,0,6,5,2,0,0,0
+2003-10-20,Scotland,USA,39,15,H,24,1,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,Pool B,,46796,52.4018,10,46.1595,15,Scotland,USA,0,10,74.42,14,67.23,SCO-USA-2003-10-20-001,1,5,4,2,0,0,0,0,0,5,0,0,0
 2003-10-20,South Korea,Kazakhstan,45,19,H,26,0,0,1,0,1,,,,,,,,43.4751,24,36.8097,79,South Korea,Kazakhstan,0,22,60.78,43,47.97,KOR-KAZ-2003-10-20-001,1,,,,,,,,,,,,
-2003-10-21,Canada,Italy,14,19,A,5,1,1,1,0,1,Canberra Stadium,Canberra,Australia,2003 Rugby World Cup,,,,44.1763,21,51.3545,12,Canada,Italy,0,16,65.62,12,73.01,CAN-ITA-2003-10-21-001,1,1,0,3,0,0,0,1,1,4,0,0,0
-2003-10-22,Argentina,Romania,50,3,H,47,1,1,1,0,1,Aussie Stadium,Sydney,Australia,2003 Rugby World Cup,,,,55.4267,7,48.837,13,Argentina,Romania,0,7,79.04,13,67.73,ARG-ROU-2003-10-22-001,1,7,6,1,0,0,0,0,0,1,0,0,0
-2003-10-23,Fiji,Japan,41,13,H,28,1,1,1,0,1,,,,2003 Rugby World Cup,,,,51.6375,12,43.7742,22,Fiji,Japan,0,11,73.64,18,62.68,FJI-JPN-2003-10-23-001,1,,,,,,,,,,,,
-2003-10-24,New Zealand,Tonga,91,7,H,84,1,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,,,,65.5364,2,45.3855,16,New Zealand,Tonga,0,2,89.8,15,66.6,NZL-TON-2003-10-24-001,1,13,13,0,0,0,0,1,1,0,0,0,0
-2003-10-24,Georgia,South Africa,19,46,A,27,1,1,1,0,1,Aussie Stadium,Sydney,Australia,2003 Rugby World Cup,,,,45.2273,17,56.4509,6,Georgia,South Africa,0,17,63.8,6,80.63,GEO-RSA-2003-10-24-001,1,1,1,4,0,0,0,7,4,1,0,0,0
+2003-10-21,Canada,Italy,14,19,A,5,1,1,1,0,1,Canberra Stadium,Canberra,Australia,2003 Rugby World Cup,Pool D,,20515,44.1763,21,51.3545,12,Canada,Italy,0,16,65.62,12,73.01,CAN-ITA-2003-10-21-001,1,1,0,3,0,0,0,1,1,4,0,0,0
+2003-10-22,Argentina,Romania,50,3,H,47,1,1,1,0,1,Aussie Stadium,Sydney,Australia,2003 Rugby World Cup,Pool A,,33673,55.4267,7,48.837,13,Argentina,Romania,0,7,79.04,13,67.73,ARG-ROU-2003-10-22-001,1,7,6,1,0,0,0,0,0,1,0,0,0
+2003-10-23,Fiji,Japan,41,13,H,28,1,1,1,0,1,Dairy Farmers Stadium,Townsville,Australia,2003 Rugby World Cup,Pool B,,17269,51.6375,12,43.7742,22,Fiji,Japan,0,11,73.64,18,62.68,FJI-JPN-2003-10-23-001,1,5,2,4,0,0,0,1,1,1,1,0,0
+2003-10-24,New Zealand,Tonga,91,7,H,84,1,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,Pool D,,47588,65.5364,2,45.3855,16,New Zealand,Tonga,0,2,89.8,15,66.6,NZL-TON-2003-10-24-001,1,13,13,0,0,0,0,1,1,0,0,0,0
+2003-10-24,Georgia,South Africa,19,46,A,27,1,1,1,0,1,Aussie Stadium,Sydney,Australia,2003 Rugby World Cup,Pool C,,34308,45.2273,17,56.4509,6,Georgia,South Africa,0,17,63.8,6,80.63,GEO-RSA-2003-10-24-001,1,1,1,4,0,0,0,7,4,1,0,0,0
 2003-10-25,Poland,Ukraine,13,24,A,11,0,0,1,0,1,,,,,,,,40.0125,43,44.5157,19,Poland,Ukraine,0,32,53.06,27,57.46,POL-UKR-2003-10-25-001,1,,,,,,,,,,,,
-2003-10-25,Italy,Wales,15,27,A,12,1,1,1,0,1,Canberra Stadium,Canberra,Australia,2003 Rugby World Cup,Pool D,,,51.9188,12,53.5212,10,Italy,Wales,0,12,73.01,8,75.27,ITA-WAL-2003-10-25-001,1,0,0,5,0,0,0,3,3,2,0,0,0
+2003-10-25,Italy,Wales,15,27,A,12,1,1,1,0,1,Canberra Stadium,Canberra,Australia,2003 Rugby World Cup,Pool D,,22641,51.9188,12,53.5212,10,Italy,Wales,0,12,73.01,8,75.27,ITA-WAL-2003-10-25-001,1,0,0,5,0,0,0,3,3,2,0,0,0
 2003-10-25,Hungary,Latvia,7,14,A,7,0,0,1,0,1,,,,,,,,33.2137,104,37.3533,76,Hungary,Latvia,0,69,40.76,48,47.16,HUN-LVA-2003-10-25-001,1,,,,,,,,,,,,
-2003-10-25,France,Scotland,51,9,H,42,1,1,1,0,1,Telstra Stadium,Sydney,Australia,2003 Rugby World Cup,,,,59.3857,5,53.5291,10,France,Scotland,0,5,82.85,10,74.42,FRA-SCO-2003-10-25-001,1,5,4,4,2,0,0,0,0,3,0,0,0
+2003-10-25,France,Scotland,51,9,H,42,1,1,1,0,1,Telstra Stadium,Sydney,Australia,2003 Rugby World Cup,Pool B,,78974,59.3857,5,53.5291,10,France,Scotland,0,5,82.85,10,74.42,FRA-SCO-2003-10-25-001,1,5,4,4,2,0,0,0,0,3,0,0,0
 2003-10-25,Denmark,Slovenia,21,3,H,18,0,0,1,0,1,,,,,,,,38.4233,63,39.6262,50,Denmark,Slovenia,0,37,49.99,41,48.26,DNK-SVN-2003-10-25-001,1,,,,,,,,,,,,
 2003-10-25,Croatia,Switzerland,5,11,A,6,0,0,1,0,1,,,,,,,,39.8467,45,38.1443,67,Croatia,Switzerland,0,35,51.51,39,48.84,HRV-CHE-2003-10-25-001,1,,,,,,,,,,,,
 2003-10-25,Bosnia and Herzegovina,Luxembourg,8,31,A,23,0,0,1,0,1,,,,,,,,27.4462,114,29.8646,109,Bosnia and Herzegovina,Luxembourg,0,93,33.77,85,37.1,BIH-LUX-2003-10-25-001,1,,,,,,,,,,,,
-2003-10-25,Australia,Namibia,142,0,H,142,0,1,1,0,1,,,,2003 Rugby World Cup,,,,60.7614,4,44.139,21,Australia,Namibia,0,3,84.76,25,58.76,AUS-NAM-2003-10-25-001,1,,,,,,,,,,,,
-2003-10-26,England,Samoa,35,22,H,13,1,1,1,0,1,Telstra Dome,Melbourne,Australia,2003 Rugby World Cup,,,,66.0247,1,53.8575,9,England,Samoa,0,1,90.24,9,74.67,ENG-SAM-2003-10-26-001,1,4,3,2,1,0,0,1,1,5,0,0,0
-2003-10-26,Argentina,Ireland,15,16,A,1,1,1,1,0,1,Adelaide Oval,Adelaide,Australia,2003 Rugby World Cup,,,,56.4498,7,61.0027,3,Argentina,Ireland,0,7,79.04,4,83.92,ARG-IRE-2003-10-26-001,1,0,0,3,2,0,0,1,1,3,0,0,0
-2003-10-27,Japan,USA,26,39,A,13,1,1,1,0,1,Central Coast Stadium,Gosford,Australia,2003 Rugby World Cup,,,,43.1332,25,45.0322,19,Japan,USA,0,18,62.68,15,66.39,JPN-USA-2003-10-27-001,1,2,2,4,0,0,0,5,4,2,0,0,0
-2003-10-28,Georgia,Uruguay,12,24,A,12,1,1,1,0,1,Aussie Stadium,Sydney,Australia,2003 Rugby World Cup,,,,45.2273,19,42.9872,27,Georgia,Uruguay,0,17,63.8,19,62.65,GEO-URY-2003-10-28-001,1,0,0,4,0,0,0,3,3,1,0,0,0
-2003-10-29,Canada,Tonga,24,7,H,17,1,1,1,0,1,WIN Stadium,Wollongong,Australia,2003 Rugby World Cup,,,,43.612,22,45.3855,18,Canada,Tonga,0,16,65.1,14,66.6,CAN-TON-2003-10-29-001,1,2,1,4,0,0,0,1,1,0,0,0,0
-2003-10-30,Namibia,Romania,7,37,A,30,1,1,1,0,1,York Park,Launceston,Australia,2003 Rugby World Cup,,,,44.139,21,47.8139,13,Namibia,Romania,0,25,58.76,13,67.73,NAM-ROU-2003-10-30-001,1,1,1,0,0,0,0,5,3,2,0,0,0
-2003-10-31,France,USA,41,14,H,27,1,1,1,0,1,,,,2003 Rugby World Cup,,,,60.6287,5,46.6524,15,France,USA,0,5,83.57,15,66.39,FRA-USA-2003-10-31-001,1,5,2,3,1,0,0,2,2,0,0,0,0
-2003-11-01,Samoa,South Africa,10,60,A,50,1,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,,,,53.8575,9,56.4509,6,Samoa,South Africa,0,9,74.67,6,80.63,SAM-RSA-2003-11-01-001,1,1,1,1,0,0,0,8,7,1,1,0,0
-2003-11-01,Fiji,Scotland,20,22,A,2,1,1,1,0,1,Aussie Stadium,Sydney,Australia,2003 Rugby World Cup,,,,52.2785,10,52.2861,9,Fiji,Scotland,0,11,73.64,10,74.54,FJI-SCO-2003-11-01-001,1,2,2,2,0,0,0,1,1,5,0,0,0
-2003-11-01,Australia,Ireland,17,16,H,1,0,1,1,0,1,,,,2003 Rugby World Cup,,,,60.7614,4,62.0921,3,Australia,Ireland,0,4,84.76,3,84.95,AUS-IRE-2003-11-01-001,1,,,,,,,,,,,,
-2003-11-02,New Zealand,Wales,53,37,H,16,1,1,1,0,1,Telstra Stadium,Sydney,Australia,2003 Rugby World Cup,,,,65.5364,2,55.2007,8,New Zealand,Wales,0,2,89.8,8,76.92,NZL-WAL-2003-11-02-001,1,8,5,1,0,0,0,4,4,3,0,0,0
-2003-11-02,England,Uruguay,111,13,H,98,1,1,1,0,1,,,,2003 Rugby World Cup,,,,66.0247,1,45.4352,18,England,Uruguay,0,1,90.24,19,62.65,ENG-URY-2003-11-02-001,1,,,,,,,,,,,,
+2003-10-25,Australia,Namibia,142,0,H,142,0,1,1,0,1,Adelaide Oval,Adelaide,Australia,2003 Rugby World Cup,Pool A,,28196,60.7614,4,44.139,21,Australia,Namibia,0,3,84.76,25,58.76,AUS-NAM-2003-10-25-001,1,22,16,0,0,0,0,0,0,0,0,0,0
+2003-10-26,England,Samoa,35,22,H,13,1,1,1,0,1,Telstra Dome,Melbourne,Australia,2003 Rugby World Cup,Pool C,,50647,66.0247,1,53.8575,9,England,Samoa,0,1,90.24,9,74.67,ENG-SAM-2003-10-26-001,1,4,3,2,1,0,0,1,1,5,0,0,0
+2003-10-26,Argentina,Ireland,15,16,A,1,1,1,1,0,1,Adelaide Oval,Adelaide,Australia,2003 Rugby World Cup,Pool A,,28803,56.4498,7,61.0027,3,Argentina,Ireland,0,7,79.04,4,83.92,ARG-IRE-2003-10-26-001,1,0,0,3,2,0,0,1,1,3,0,0,0
+2003-10-27,Japan,USA,26,39,A,13,1,1,1,0,1,Central Coast Stadium,Gosford,Australia,2003 Rugby World Cup,Pool B,,19653,43.1332,25,45.0322,19,Japan,USA,0,18,62.68,15,66.39,JPN-USA-2003-10-27-001,1,2,2,4,0,0,0,5,4,2,0,0,0
+2003-10-28,Georgia,Uruguay,12,24,A,12,1,1,1,0,1,Aussie Stadium,Sydney,Australia,2003 Rugby World Cup,Pool C,,28576,45.2273,19,42.9872,27,Georgia,Uruguay,0,17,63.8,19,62.65,GEO-URY-2003-10-28-001,1,0,0,4,0,0,0,3,3,1,0,0,0
+2003-10-29,Canada,Tonga,24,7,H,17,1,1,1,0,1,WIN Stadium,Wollongong,Australia,2003 Rugby World Cup,Pool D,,15630,43.612,22,45.3855,18,Canada,Tonga,0,16,65.1,14,66.6,CAN-TON-2003-10-29-001,1,2,1,4,0,0,0,1,1,0,0,0,0
+2003-10-30,Namibia,Romania,7,37,A,30,1,1,1,0,1,York Park,Launceston,Australia,2003 Rugby World Cup,Pool A,,15457,44.139,21,47.8139,13,Namibia,Romania,0,25,58.76,13,67.73,NAM-ROU-2003-10-30-001,1,1,1,0,0,0,0,5,3,2,0,0,0
+2003-10-31,France,USA,41,14,H,27,1,1,1,0,1,WIN Stadium,Wollongong,Australia,2003 Rugby World Cup,Pool B,,17833,60.6287,5,46.6524,15,France,USA,0,5,83.57,15,66.39,FRA-USA-2003-10-31-001,1,5,2,3,1,0,0,2,2,0,0,0,0
+2003-11-01,Samoa,South Africa,10,60,A,50,1,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,Pool C,,48496,53.8575,9,56.4509,6,Samoa,South Africa,0,9,74.67,6,80.63,SAM-RSA-2003-11-01-001,1,1,1,1,0,0,0,8,7,1,1,0,0
+2003-11-01,Fiji,Scotland,20,22,A,2,1,1,1,0,1,Aussie Stadium,Sydney,Australia,2003 Rugby World Cup,Pool B,,38137,52.2785,10,52.2861,9,Fiji,Scotland,0,11,73.64,10,74.54,FJI-SCO-2003-11-01-001,1,2,2,2,0,0,0,1,1,5,0,0,0
+2003-11-01,Australia,Ireland,17,16,H,1,0,1,1,0,1,Telstra Dome,Melbourne,Australia,2003 Rugby World Cup,Pool A,,54206,60.7614,4,62.0921,3,Australia,Ireland,0,4,84.76,3,84.95,AUS-IRE-2003-11-01-001,1,1,0,3,1,0,0,1,1,2,1,0,0
+2003-11-02,New Zealand,Wales,53,37,H,16,1,1,1,0,1,Telstra Stadium,Sydney,Australia,2003 Rugby World Cup,Pool D,,80012,65.5364,2,55.2007,8,New Zealand,Wales,0,2,89.8,8,76.92,NZL-WAL-2003-11-02-001,1,8,5,1,0,0,0,4,4,3,0,0,0
+2003-11-02,England,Uruguay,111,13,H,98,1,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,Pool C,,46233,66.0247,1,45.4352,18,England,Uruguay,0,1,90.24,19,62.65,ENG-URY-2003-11-02-001,1,17,13,0,0,0,0,1,1,2,0,0,0
 2003-11-08,Slovenia,Belgium,3,15,A,12,0,0,1,0,1,,,,,,,,38.3958,63,34.9561,94,Slovenia,Belgium,0,45,47.47,53,46.18,SVN-BEL-2003-11-08-001,1,,,,,,,,,,,,
-2003-11-08,New Zealand,South Africa,29,9,H,20,1,1,1,0,1,Telstra Dome,Melbourne,Australia,2003 Rugby World Cup,Quarter-final,,,65.5364,2,58.6729,6,New Zealand,South Africa,0,2,89.8,6,81.84,NZL-RSA-2003-11-08-001,1,3,1,3,1,0,0,0,0,3,0,0,0
+2003-11-08,New Zealand,South Africa,29,9,H,20,1,1,1,0,1,Telstra Dome,Melbourne,Australia,2003 Rugby World Cup,Quarter-final,,40734,65.5364,2,58.6729,6,New Zealand,South Africa,0,2,89.8,6,81.84,NZL-RSA-2003-11-08-001,1,3,1,3,1,0,0,0,0,3,0,0,0
 2003-11-08,Luxembourg,Lithuania,9,8,H,1,0,0,1,0,1,,,,,,,,31.4518,106,36.5392,84,Luxembourg,Lithuania,0,81,38.55,63,43.39,LUX-LTU-2003-11-08-001,1,,,,,,,,,,,,
-2003-11-08,Australia,Scotland,33,16,H,17,0,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,Quarter-final,,,62.4276,3,54.2846,9,Australia,Scotland,0,3,86.2,9,76.36,AUS-SCO-2003-11-08-001,1,3,3,4,0,0,0,1,1,2,1,0,0
-2003-11-09,France,Ireland,43,21,H,22,1,1,1,0,1,,,,2003 Rugby World Cup,,,,60.6287,4,60.426,5,France,Ireland,0,4,83.57,5,83.51,FRA-IRE-2003-11-09-001,1,,,,,,,,,,,,
-2003-11-09,England,Wales,28,17,H,11,1,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,Quarter-final,,,66.0247,2,55.2007,8,England,Wales,0,1,90.24,8,76.92,ENG-WAL-2003-11-09-001,1,1,1,6,1,0,0,3,1,0,0,0,0
+2003-11-08,Australia,Scotland,33,16,H,17,0,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,Quarter-final,,45412,62.4276,3,54.2846,9,Australia,Scotland,0,3,86.2,9,76.36,AUS-SCO-2003-11-08-001,1,3,3,4,0,0,0,1,1,2,1,0,0
+2003-11-09,France,Ireland,43,21,H,22,1,1,1,0,1,Telstra Dome,Melbourne,Australia,2003 Rugby World Cup,Quarter-final,,33134,60.6287,4,60.426,5,France,Ireland,0,4,83.57,5,83.51,FRA-IRE-2003-11-09-001,1,4,4,5,0,0,0,3,3,0,0,0,0
+2003-11-09,England,Wales,28,17,H,11,1,1,1,0,1,Suncorp Stadium,Brisbane,Australia,2003 Rugby World Cup,Quarter-final,,45252,66.0247,2,55.2007,8,England,Wales,0,1,90.24,8,76.92,ENG-WAL-2003-11-09-001,1,1,1,6,1,0,0,3,1,0,0,0,0
 2003-11-15,Thailand,China,23,34,A,11,0,0,1,0,1,,,,,,,,36.643,82,37.8416,72,Thailand,China,0,55,44.98,43,47.93,THA-CHN-2003-11-15-001,1,,,,,,,,,,,,
 2003-11-15,Bulgaria,Bosnia and Herzegovina,23,3,H,20,0,0,1,0,1,,,,,,,,29.8287,110,25.8589,115,Bulgaria,Bosnia and Herzegovina,0,86,37.0,95,32.32,BGR-BIH-2003-11-15-001,1,,,,,,,,,,,,
-2003-11-15,Australia,New Zealand,22,10,H,12,0,1,1,0,1,Telstra Stadium,Sydney,Australia,2003 Rugby World Cup,,,,62.4276,4,66.4773,1,Australia,New Zealand,0,4,86.2,1,90.41,AUS-NZL-2003-11-15-001,1,1,1,5,0,0,0,1,1,1,0,0,0
-2003-11-16,England,France,24,7,H,17,1,1,1,0,1,,,,2003 Rugby World Cup,Semi-final,,,66.0247,1,63.5679,4,England,France,0,2,90.24,3,86.55,ENG-FRA-2003-11-16-001,1,0,0,5,3,0,0,1,1,0,0,0,0
+2003-11-15,Australia,New Zealand,22,10,H,12,0,1,1,0,1,Telstra Stadium,Sydney,Australia,2003 Rugby World Cup,Semi-final,,82444,62.4276,4,66.4773,1,Australia,New Zealand,0,4,86.2,1,90.41,AUS-NZL-2003-11-15-001,1,1,1,5,0,0,0,1,1,1,0,0,0
+2003-11-16,England,France,24,7,H,17,1,1,1,0,1,Telstra Stadium,Sydney,Australia,2003 Rugby World Cup,Semi-final,,82346,66.0247,1,63.5679,4,England,France,0,2,90.24,3,86.55,ENG-FRA-2003-11-16-001,1,0,0,5,3,0,0,1,1,0,0,0,0
 2003-11-17,China,South Korea,9,63,A,54,0,0,1,0,1,,,,,,,,39.0217,58,43.5253,21,China,South Korea,0,39,48.94,22,60.78,CHN-KOR-2003-11-17-001,1,,,,,,,,,,,,
 2003-11-19,Thailand,South Korea,8,64,A,56,0,0,1,0,1,,,,,,,,35.4628,92,44.7998,20,Thailand,South Korea,0,59,43.98,22,60.78,THA-KOR-2003-11-19-001,1,,,,,,,,,,,,
-2003-11-20,France,New Zealand,13,40,A,27,1,1,1,0,1,,,,2003 Rugby World Cup,,,,61.3049,4,64.2674,3,France,New Zealand,0,4,84.66,3,88.17,FRA-NZL-2003-11-20-001,1,,,,,,,,,,,,
-2003-11-22,Australia,England,17,20,A,3,0,1,1,0,1,,,,2003 Rugby World Cup,,,,64.6375,3,68.2876,1,Australia,England,0,2,88.44,1,92.13,AUS-ENG-2003-11-22-001,1,1,0,4,0,0,0,1,0,4,1,0,0
+2003-11-20,France,New Zealand,13,40,A,27,1,1,1,0,1,Telstra Stadium,Sydney,Australia,2003 Rugby World Cup,Official International,,62712,61.3049,4,64.2674,3,France,New Zealand,0,4,84.66,3,88.17,FRA-NZL-2003-11-20-001,1,1,1,1,1,0,0,6,5,0,0,0,0
+2003-11-22,Australia,England,17,20,A,3,0,1,1,0,1,Telstra Stadium,Sydney,Australia,2003 Rugby World Cup,Final,,82957,64.6375,3,68.2876,1,Australia,England,0,2,88.44,1,92.13,AUS-ENG-2003-11-22-001,1,1,0,4,0,0,0,1,0,4,1,0,0
 2003-12-20,Zambia,Cameroon,13,17,A,4,0,0,1,0,1,,,,,,,,42.2795,28,41.7563,32,Zambia,Cameroon,0,60,43.82,78,38.97,ZMB-CMR-2003-12-20-001,1,,,,,,,,,,,,
 2004-02-14,Wales,Scotland,23,10,H,13,0,0,1,0,1,Millennium Stadium,Cardiff,Wales,2004 Six Nations Championship,Official International,,,55.2007,8,54.2846,9,Wales,Scotland,0,8,76.92,9,76.36,WAL-SCO-2004-02-14-001,1,,,,,,,,,,,,
 2004-02-14,Russia,Spain,36,6,H,30,0,0,1,0,1,,,,,,,,43.1246,23,36.6862,81,Russia,Spain,0,23,60.2,30,54.28,RUS-ESP-2004-02-14-001,1,,,,,,,,,,,,
