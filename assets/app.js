@@ -17,6 +17,21 @@ if (!D || window.__dataFailed) {
   return;
 }
 
+// These deferred dependencies render on the first refresh. A failed request
+// must leave the recovery controls in charge, before exposing any filters.
+if (typeof window.renderRankingRecords !== "function" ||
+    !window.RugbyInsights || typeof window.RugbyInsights.render !== "function" ||
+    !window.FilterCharts || typeof window.FilterCharts.render !== "function") {
+  if (typeof window.RUGBY_RELEASE_ERROR === "function") {
+    window.RUGBY_RELEASE_ERROR(false);
+  } else {
+    document.getElementById("loading").hidden = true;
+    document.getElementById("dataerror").hidden = false;
+  }
+  return;
+}
+
+
 var F = {};
 D.fields.forEach(function (name, i) { F[name] = i; });
 var ROWS = D.rows;

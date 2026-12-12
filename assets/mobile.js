@@ -19,7 +19,8 @@
       var details=add(parent,make('details','mobile-group'));add(details,make('summary','',title));nodes.forEach(function(n){move(n,details);});return details;
     }
     var filters=$('#filters'), toggle=$('#filtertoggle');
-    if(filters&&toggle){
+    // A failed archive load leaves the recovery screen active.
+    if(filters&&toggle&&window.__ARCHIVE){
       var dialog=add(document.body,make('dialog','mobile-filters'));
       dialog.setAttribute('aria-label','Filter matches');move(filters,dialog);
       var head=filters.querySelector('.filters-head'), body=add(filters,make('div','mobile-filter-fields'));

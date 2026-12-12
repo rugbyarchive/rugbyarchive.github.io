@@ -4,8 +4,10 @@ const assert = require('node:assert/strict');
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   try {
     for (const width of [390, 1440]) {
-      for (const asset of ['data/archive-data.js', 'assets/app.js']) {
+      for (const asset of ['data/archive-data.js', 'assets/app.js', 'assets/insights.js', 'assets/filter-charts.js', 'assets/ranking-records.js']) {
         const page = await browser.newPage({ viewport: { width, height: 900 } });
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(error.message));
         await page.route('**/' + asset + '*', async (route) => {
           const response = await route.fetch();
           await route.fulfill({ response, headers: { ...response.headers(), 'cache-control': 'max-age=600' }, body: 'window.MIXED_RELEASE_EXECUTED=true;\n' + await response.text() });
@@ -14,12 +16,15 @@ const assert = require('node:assert/strict');
         await page.locator('#release-error').waitFor();
         assert.equal(await page.evaluate(() => window.MIXED_RELEASE_EXECUTED), undefined);
         assert(await page.locator('#app').isHidden());
+        assert.equal(await page.evaluate(() => typeof window.__ARCHIVE), 'undefined', asset);
+        assert.deepEqual(errors, [], asset);
         await page.unroute('**/' + asset + '*');
         await page.getByRole('button', { name: 'Refresh page', exact: true }).click();
         await page.waitForFunction(() => window.__ARCHIVE && !document.querySelector('#app').hidden);
         assert.equal(new URL(page.url()).hash, '#team=France');
         assert(new URL(page.url()).searchParams.has('reload'));
         assert.equal(await page.locator('#release-error').count(), 0);
+        assert.deepEqual(errors, [], asset);
         await page.close();
       }
       const page = await browser.newPage({ viewport: { width, height: 900 } });
