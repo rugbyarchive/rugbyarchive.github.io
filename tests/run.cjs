@@ -56,6 +56,7 @@ const path = require('node:path');
       'rwc-2007-quarters-source-review',
       'rwc-2007-pools-source-review',
       'rwc-2003-source-review',
+      'six-nations-2012-13',
       'awarded-draw',
       'match-identity',
       'test-reconciliation',
