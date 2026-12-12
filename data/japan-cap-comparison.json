@@ -6,9 +6,9 @@
   "cutoff": "2026-11-28",
   "scope": "JRFU cap-awarding fixtures. These include non-national opposition and are not a mutual-Test list. Candidate links and unmatched entries are review questions, not changes to archive facts.",
   "counts": {
-    "exact": 332,
+    "exact": 333,
     "label_candidate": 9,
-    "date_candidate": 6,
+    "date_candidate": 5,
     "unmatched": 66,
     "source_entries": 413,
     "archive_records": 350,
@@ -3504,10 +3504,10 @@
         155,
         3
       ],
-      "status": "date_candidate",
+      "status": "exact",
       "archive": {
         "match_id": "JPN-TPE-2002-07-07-001",
-        "date": "2002-07-07",
+        "date": "2002-07-06",
         "opponent": "Chinese Taipei",
         "score": [
           155,
@@ -3515,8 +3515,8 @@
         ],
         "full_intl": 1
       },
-      "note": "The JRFU register and its match report both give 6 July 2002 at the National Stadium in Japan. The archive has 7 July. This date conflict remains open.",
-      "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht501780",
+      "note": "",
+      "explanation_source": null,
       "score_difference_explained": false
     },
     {
