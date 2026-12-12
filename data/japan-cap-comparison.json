@@ -7,15 +7,15 @@
   "scope": "JRFU cap-awarding fixtures. These include non-national opposition and are not a mutual-Test list. Candidate links and unmatched entries are review questions, not changes to archive facts.",
   "counts": {
     "exact": 332,
-    "label_candidate": 7,
+    "label_candidate": 9,
     "date_candidate": 6,
-    "unmatched": 68,
+    "unmatched": 66,
     "source_entries": 413,
-    "archive_records": 348,
+    "archive_records": 350,
     "archive_full_international": 329,
     "archive_only": 3,
     "unmatched_pre2000": 66,
-    "unmatched_modern": 2,
+    "unmatched_modern": 0,
     "explained_score_differences": 1
   },
   "records": [
@@ -3711,9 +3711,18 @@
         10,
         37
       ],
-      "status": "unmatched",
-      "archive": null,
-      "note": "Half-time (Japan first) 10–11. Japan awarded caps. The JRFU reports that England did not.",
+      "status": "label_candidate",
+      "archive": {
+        "match_id": "JPN-ENGA-2003-07-03-001",
+        "date": "2003-07-03",
+        "opponent": "England A",
+        "score": [
+          10,
+          37
+        ],
+        "full_intl": 0
+      },
+      "note": "Half-time (Japan first) 10–11. Japan awarded caps. The JRFU reports that England did not. The IRB yearbook lists England A. This fixture carries no rating change. The English museum record says Japan Select XV. The archive provisionally follows Japan’s cap register and the yearbook.",
       "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht501870",
       "score_difference_explained": false,
       "cap_source": "https://www.rugby-japan.jp/news/40315"
@@ -3726,9 +3735,18 @@
         20,
         55
       ],
-      "status": "unmatched",
-      "archive": null,
-      "note": "Half-time (Japan first) 10–24. Japan awarded caps. The JRFU reports that England did not.",
+      "status": "label_candidate",
+      "archive": {
+        "match_id": "JPN-ENGA-2003-07-06-001",
+        "date": "2003-07-06",
+        "opponent": "England A",
+        "score": [
+          20,
+          55
+        ],
+        "full_intl": 0
+      },
+      "note": "Half-time (Japan first) 10–24. Japan awarded caps. The JRFU reports that England did not. The IRB yearbook lists England A. This fixture carries no rating change.",
       "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht501880",
       "score_difference_explained": false,
       "cap_source": "https://www.rugby-japan.jp/news/40315"

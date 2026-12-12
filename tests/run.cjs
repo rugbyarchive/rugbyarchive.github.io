@@ -58,6 +58,7 @@ const path = require('node:path');
       'match-identity',
       'test-reconciliation',
       'japan-cap-reconciliation',
+      'japan-england-a',
       'japan-pacific',
       'japan-australia-a',
       'record-order',
