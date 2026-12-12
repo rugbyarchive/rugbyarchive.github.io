@@ -6,16 +6,16 @@
   "cutoff": "2026-11-28",
   "scope": "JRFU cap-awarding fixtures. These include non-national opposition and are not a mutual-Test list. Candidate links and unmatched entries are review questions, not changes to archive facts.",
   "counts": {
-    "exact": 328,
+    "exact": 332,
     "label_candidate": 7,
     "date_candidate": 6,
-    "unmatched": 72,
+    "unmatched": 68,
     "source_entries": 413,
-    "archive_records": 344,
+    "archive_records": 348,
     "archive_full_international": 329,
     "archive_only": 3,
     "unmatched_pre2000": 66,
-    "unmatched_modern": 6,
+    "unmatched_modern": 2,
     "explained_score_differences": 1
   },
   "records": [
@@ -4339,9 +4339,18 @@
         8,
         38
       ],
-      "status": "unmatched",
-      "archive": null,
-      "note": "Half-time (Japan first) 3–19.",
+      "status": "exact",
+      "archive": {
+        "match_id": "JAB-JPN-2006-06-24-001",
+        "date": "2006-06-24",
+        "opponent": "Junior All Blacks",
+        "score": [
+          8,
+          38
+        ],
+        "full_intl": 0
+      },
+      "note": "Half-time (Japan first) 3–19. Japan awarded caps against the Junior All Blacks. This is a non-Test in the archive.",
       "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht502150",
       "score_difference_explained": false
     },
@@ -4560,9 +4569,18 @@
         3,
         51
       ],
-      "status": "unmatched",
-      "archive": null,
-      "note": "Half-time (Japan first) 3–10.",
+      "status": "exact",
+      "archive": {
+        "match_id": "JPN-JAB-2007-06-24-001",
+        "date": "2007-06-24",
+        "opponent": "Junior All Blacks",
+        "score": [
+          3,
+          51
+        ],
+        "full_intl": 0
+      },
+      "note": "Half-time (Japan first) 3–10. Japan awarded caps against the Junior All Blacks. This is a non-Test in the archive.",
       "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht502250",
       "score_difference_explained": false
     },
@@ -4850,9 +4868,18 @@
         22,
         65
       ],
-      "status": "unmatched",
-      "archive": null,
-      "note": "Half-time (Japan first) 22–17.",
+      "status": "exact",
+      "archive": {
+        "match_id": "MAOR-JPN-2008-06-28-001",
+        "date": "2008-06-28",
+        "opponent": "Maori All Blacks",
+        "score": [
+          22,
+          65
+        ],
+        "full_intl": 0
+      },
+      "note": "Half-time (Japan first) 22–17. Japan awarded caps against New Zealand Māori, now the Māori All Blacks. This is a non-Test in the archive.",
       "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht502380",
       "score_difference_explained": false
     },
@@ -5048,9 +5075,18 @@
         21,
         52
       ],
-      "status": "unmatched",
-      "archive": null,
-      "note": "Half-time (Japan first) 0–40.",
+      "status": "exact",
+      "archive": {
+        "match_id": "JPN-JAB-2009-06-23-001",
+        "date": "2009-06-23",
+        "opponent": "Junior All Blacks",
+        "score": [
+          21,
+          52
+        ],
+        "full_intl": 0
+      },
+      "note": "Half-time (Japan first) 0–40. Japan awarded caps against the Junior All Blacks. This is a non-Test in the archive.",
       "explanation_source": "https://adeac.jp/jrfu/texthtml/d100010/mp000010-100010/ht502470",
       "score_difference_explained": false
     },
