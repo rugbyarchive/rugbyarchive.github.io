@@ -43,9 +43,15 @@ const assert = require('node:assert/strict');
     await p.waitForFunction(
       () => window.__ARCHIVE && __ARCHIVE.linkedRow() >= 0,
     );
-    const heights = await p
-      .locator('.drawer .match-evidence a')
-      .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+    // Linking the row and fetching its sources are separate asynchronous steps.
+    const evidenceLinks = p
+      .locator('.drawer:visible')
+      .filter({hasText:'Match ID: RSA-FRA-2026-11-29-001.'})
+      .locator('.match-evidence a');
+    await evidenceLinks.first().waitFor({state:'visible'});
+    const heights = await evidenceLinks.evaluateAll((els) =>
+      els.map((e) => e.getBoundingClientRect().height),
+    );
     assert(heights.length && heights.every((h) => h >= 24));
     await p.goto(url + 'head-to-head.html');
     await p.waitForFunction(() => window.__H2H);

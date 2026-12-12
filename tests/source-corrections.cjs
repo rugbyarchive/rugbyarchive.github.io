@@ -21,11 +21,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   const population=await p.evaluate(()=>Object.entries(RUGBY_MATCH_EVIDENCE).filter(([id,e])=>(e.notes||[]).some(n=>n.startsWith('Source correction (11 December 2026):'))).map(([id,e])=>({id,notes:e.notes})));
   assert.equal(population.length,56);assert.equal(new Set(population.map(x=>x.id)).size,56);
   assert.equal(population.filter(x=>x.notes.some(n=>n.startsWith('Earlier extraction notes'))).length,18);
-  assert.equal(population.filter(x=>x.notes.some(n=>n.startsWith('A valid source'))).length,13);
-  assert.equal(population.filter(x=>x.notes.some(n=>n.startsWith('Subsequent source review'))).length,29);
+  assert.equal(population.filter(x=>x.notes.some(n=>n.startsWith('A valid source'))).length,7);
+  assert.equal(population.filter(x=>x.notes.some(n=>n.startsWith('Subsequent source review'))).length,35);
   await p.goto(process.env.SITE_URL+'about.html');await p.locator('#source-attribution-correction').waitFor();
-  assert.match(await p.locator('#source-attribution-correction').innerText(),/29 of these matches/);
+  assert.match(await p.locator('#source-attribution-correction').innerText(),/35 of these matches/);
   assert.deepEqual(errors,[]);await p.close();
  }
- console.log('PASS source follow-up:56 withdrawals preserved,29 directly supported ledgers,13 unresolved-origin notes,18 unlocalized yearbook attributions retained,all6 local kickoffs and source links,390/1440,no overflow or errors.');
+ console.log('PASS source follow-up:56 withdrawals preserved,35 directly supported ledgers,7 unresolved-origin notes,18 unlocalized yearbook attributions retained,all6 local kickoffs and source links,390/1440,no overflow or errors.');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
