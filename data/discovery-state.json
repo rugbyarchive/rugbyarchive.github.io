@@ -1,22 +1,22 @@
 {
   "index.html": {
-    "sha256": "69d2ed1d729376f918eee2c556fbe5abef0a47300cd4e33e712711fc6a888971",
+    "sha256": "3146ef78df649256a2a466bc050c66f3487e8115d91f95a73b2ee83394648dc7",
     "lastmod": "2026-12-14"
   },
   "about.html": {
-    "sha256": "c436d8357b8af58d1b3550736299dab8f12792b9c909a6ad0cd9d114df20c9a2",
+    "sha256": "4d8f45feff01047d005d911609787e26c5f0b2d392cbb3b16e05654ec7664618",
     "lastmod": "2026-12-14"
   },
   "head-to-head.html": {
-    "sha256": "1a3e70408da26e182ed9ee11ec42acc54c2f22a09ed7dac40655949aecb91a71",
+    "sha256": "bccee77236512d5cc07e81e21a47515563844d4f13afe2ab2e4fe6b149c41d97",
     "lastmod": "2026-12-14"
   },
   "rankings.html": {
-    "sha256": "309cbbe5117218712038d8d2fcdac6b750b32f7ce10318d8dd0e0abc5f922e79",
+    "sha256": "b67caca16f7ae6e6005f1144cce74ed53d74bc7a3631d30b72952bb133b60e7a",
     "lastmod": "2026-12-14"
   },
   "scoring.html": {
-    "sha256": "5ce07ffe23d23d449967497cb402c8714b15cf4786907e5c36b5f30eeaeeebe1",
+    "sha256": "02af37586fe7750737e08e593e059679938e69ee63feb28195d49573ca9f770b",
     "lastmod": "2026-12-14"
   },
   "discover.html": {
@@ -112,7 +112,7 @@
     "lastmod": "2026-12-14"
   },
   "rivalry/australia-south-africa.html": {
-    "sha256": "896d1b82ba4438146c4d4c567c867a75f97a5174e9a265345634174c93cac979",
+    "sha256": "71463c9c6b3599f227c4936c65e522e885b74ba91e79c8363df141fca610e7fd",
     "lastmod": "2026-12-14"
   }
 }
