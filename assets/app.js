@@ -1082,9 +1082,9 @@ function drawerHTML(i) {
         ? '<span class="na">the date is ambiguous, so no weekday is claimed</span>'
         : DAYS[DOW[i]]) +
     (evidence && evidence.kickoff_local ? dd("Scheduled kick-off", esc(evidence.kickoff_local) + " (local)") : "") +
-    dd("Attendance", c.crowd != null ? fmtNum(c.crowd)
-        : (evidence && evidence.attendance_text ? esc(evidence.attendance_text) : awarded ? NA("An awarded or walkover match was never played")
-                   : null)) +
+    dd("Attendance", evidence && evidence.attendance_text ? esc(evidence.attendance_text)
+        : c.crowd != null ? fmtNum(c.crowd)
+        : awarded ? NA("An awarded or walkover match was never played") : null) +
     dd("Match type", c.type ? esc(c.type) : null) +
     "</dl>";
 
