@@ -885,25 +885,74 @@ var reviewByMatch = {
     title: "Home side under review",
     note: "World Rugby lists Scotland first in this semi-final at Murrayfield in Edinburgh. This archive counts England as the home side. Both records give England a 9–6 win. The home designation matters for venue filters and reconstructed rankings.",
     source: "7db10f64-83d6-4934-9abc-0a24717900f7"
+  },
+  "MAS-RSA-1981-09-19-001": {
+    current: ["Midwest All Stars", "South Africa", 12, 46, null, "Racine", "USA"],
+    title: "Possible duplicate under review",
+    note: "South Africa’s 46–12 win in Racine appears twice, under Midwest All Stars and Midwest RU, USA. World Rugby and the match report describe one game. Both entries still count in archive totals. Neither affects the rankings.",
+    source: "dd55db3d-223a-4759-9764-0a7dab232491",
+    related: "MIDWE-RSA-1981-09-19-001",
+    report: "https://www.washingtonpost.com/archive/politics/1981/09/20/springboks-elude-foes-play-1st-match-in-us/ffa1b7e4-367b-45ca-8840-907c670d84d3/"
+  },
+  "MIDWE-RSA-1981-09-19-001": {
+    current: ["Midwest RU, USA", "South Africa", 12, 46, null, null, null],
+    title: "Possible duplicate under review",
+    note: "South Africa’s 46–12 win in Racine appears twice, under Midwest RU, USA and Midwest All Stars. World Rugby and the match report describe one game. Both entries still count in archive totals. Neither affects the rankings.",
+    source: "dd55db3d-223a-4759-9764-0a7dab232491",
+    related: "MAS-RSA-1981-09-19-001",
+    report: "https://www.washingtonpost.com/archive/politics/1981/09/20/springboks-elude-foes-play-1st-match-in-us/ffa1b7e4-367b-45ca-8840-907c670d84d3/"
+  },
+  "EAS-RSA-1981-09-22-001": {
+    current: ["Eastern All Stars", "South Africa", 0, 41, null, "Albany", "USA"],
+    title: "Possible duplicate under review",
+    note: "South Africa’s 41–0 win in Albany appears twice, under Eastern All Stars and Eastern RU, USA. World Rugby and the match report describe one game. Both entries still count in archive totals. Neither affects the rankings.",
+    source: "9d84d943-35e9-436f-814d-0c6f73b57405",
+    related: "EASTER-RSA-1981-09-22-001",
+    report: "https://www.washingtonpost.com/archive/politics/1981/09/23/springboks-beat-us-all-star-team-as-anti-apartheid-protesters-march/a306ad3e-2de2-4d86-8c36-d65d366f888d/"
+  },
+  "EASTER-RSA-1981-09-22-001": {
+    current: ["Eastern RU, USA", "South Africa", 0, 41, null, null, null],
+    title: "Possible duplicate under review",
+    note: "South Africa’s 41–0 win in Albany appears twice, under Eastern RU, USA and Eastern All Stars. World Rugby and the match report describe one game. Both entries still count in archive totals. Neither affects the rankings.",
+    source: "9d84d943-35e9-436f-814d-0c6f73b57405",
+    related: "EAS-RSA-1981-09-22-001",
+    report: "https://www.washingtonpost.com/archive/politics/1981/09/23/springboks-beat-us-all-star-team-as-anti-apartheid-protesters-march/a306ad3e-2de2-4d86-8c36-d65d366f888d/"
   }
 };
 
-function matchReview(r) {
-  var id = r[F.match_id], item = reviewByMatch[id];
-  if (!item || !item.current || r[F.neutral] || r[F.date] !== id.slice(-14, -4)) return null;
+// Check both records. A later correction, merge or alias retires the warning.
+function reviewMatchesRow(r, id, item) {
+  if (!r || !item || !item.current || r[F.match_id] !== id || r[F.neutral] ||
+      r[F.date] !== id.slice(-14, -4) || (item.related && r[F.eligible])) return false;
   var c = context(r);
   var values = [homeName(r), awayName(r), r[F.home_score], r[F.away_score], c.stadium, c.city, c.country];
-  return values.every(function (value, i) { return value === item.current[i]; }) ? item : null;
+  return values.every(function (value, i) { return value === item.current[i]; });
+}
+
+function matchReview(r) {
+  var id = r[F.match_id], item = reviewByMatch[id];
+  if (!item || !reviewMatchesRow(r, id, item)) return null;
+  if (item.related) {
+    var other = reviewByMatch[item.related];
+    if (!other || other.related !== id ||
+        !reviewMatchesRow(ROWS[rowForExcel(item.related)], item.related, other)) return null;
+  }
+  return item;
 }
 
 function reviewHTML(r) {
   var item = matchReview(r);
   if (!item) return "";
   var key = encodeURIComponent(item.source);
+  var related = item.related ? '<li><a href="index.html#match=' + encodeURIComponent(item.related) +
+    '">Compare with ' + esc(reviewByMatch[item.related].current[0]) + '</a></li>' : '';
+  var report = item.report ? '<li><a href="' + esc(item.report) +
+    '" target="_blank" rel="noopener noreferrer">Washington Post match report</a></li>' : '';
   return '<section class="dgroup wide match-review"><h4>' + esc(item.title) + '</h4>' +
-    '<p class="dnote">' + esc(item.note) + '</p><ul class="dnotes">' +
+    '<p class="dnote">' + esc(item.note) + '</p><ul class="dnotes">' + related +
     '<li><a href="https://www.world.rugby/beta/en/match/' + key + '" target="_blank" rel="noopener noreferrer">World Rugby match page</a></li>' +
-    '<li><a href="https://api.wr-rims-prod.pulselive.com/rugby/v3/match/' + key + '" target="_blank" rel="noopener noreferrer">World Rugby score and venue data</a></li></ul></section>';
+    '<li><a href="https://api.wr-rims-prod.pulselive.com/rugby/v3/match/' + key + '" target="_blank" rel="noopener noreferrer">' +
+    (item.related ? 'World Rugby score and teams' : 'World Rugby score and venue data') + '</a></li>' + report + '</ul></section>';
 }
 
 
