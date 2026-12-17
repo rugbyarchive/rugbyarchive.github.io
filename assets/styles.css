@@ -5209,3 +5209,35 @@ html[data-theme='light'] .brand-logo {
 .h2h #oppbody .trow { height:auto; min-height:30px; }
 
 .h2h.meetings-enlarged #meetbody .trow { height:auto; min-height:30px; }
+
+/* Space adjacent disclosures without shrinking existing mobile targets. */
+@media (min-width: 701px) {
+  main.about details:not(.quiet-detail) > summary {
+    min-height: 36px;
+    padding-block: 7px;
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+}
+.fx.open .c-status .st-rank { color: var(--t-team); }
+
+/* Stacked citations and error reports are separate actions in the match drawer. */
+.drawer [data-reference-panel] a,
+.drawer .report-link {
+  display: inline-block;
+  max-width: 100%;
+  min-height: 28px;
+  min-width: 28px;
+  line-height: 1.6;
+  padding-block: 4px;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .drawer [data-reference-panel] a,
+  .drawer .report-link,
+  .drawer .match-evidence a {
+    min-height: 44px;
+    padding-block: 11px;
+  }
+}
