@@ -234,6 +234,8 @@ function applyFilters() {
   S.compI = S.comp ? LK.competition.indexOf(S.comp) : -1;
   if (S.teamI === undefined) S.teamI = -1;
   if (S.oppI === undefined) S.oppI = -1;
+  // Playing at belongs to a selected team. The neutral venue filter is independent.
+  if (S.teamI < 0) S.side = "any";
 
   var n = 0;
   for (var i = 0; i < N; i++) if (passes(i)) idx[n++] = i;
@@ -1332,6 +1334,45 @@ function measureOpen() {
   return moved;
 }
 
+// The viewport can move thousands of matches while focus stays on a control.
+// Keep that match and its Tab neighbours at their real positions. Never render
+// the intervening gap or duplicate a row already inside the painted range.
+function focusedMatchPosition() {
+  var el = document.activeElement;
+  if (!el || !bodyEl.contains(el)) return -1;
+  var detail = el.closest(".drawer");
+  var row = el.closest(".trow[data-i]");
+  var index = detail ? +detail.id.slice(4) : row ? +row.dataset.i : -1;
+  return index < 0 ? -1 : view.indexOf(index);
+}
+function keepKeyboardRows(position, first, end, yTop) {
+  if (position < 0) return;
+  var start = Math.max(0, position - 1), stop = Math.min(view.length, position + 2);
+  if (start >= first && stop <= end) return;
+  var before = start < first;
+  if (before) stop = Math.min(stop, first);
+  else start = Math.max(start, end);
+  var group = document.createElement("div"), html = "";
+  var fragment = document.createDocumentFragment();
+  fragment.appendChild(group);
+  for (var k = start; k < stop; k++) html += rowHTML(view[k], k);
+  group.innerHTML = html;
+  window.RUGBY_TABLE(head, group, view.length + openAt.length,
+    start + openAt.filter(function (k) { return k < start; }).length,
+    'Matches matching the current filters');
+  var cursor = start;
+  Array.from(group.children).forEach(function (el) {
+    var detail = el.classList.contains("detail-table-row");
+    var pos = detail ? cursor - 1 : cursor++;
+    el.style.position = "absolute";
+    el.style.top = (yOf(pos) - yTop + (detail ? rowHeight(view[pos]) : 0)) + "px";
+    el.style.left = el.style.right = "0";
+  });
+  var nodes = Array.from(group.children);
+  if (before) bodyEl.prepend.apply(bodyEl, nodes);
+  else bodyEl.append.apply(bodyEl, nodes);
+}
+
 function paintOnce() {
   var top = wrap.scrollTop;
   /* BOTH BOUNDS ARE IN PIXELS, AND BOTH ARE MEASURED FROM THE SCROLL
@@ -1354,6 +1395,7 @@ function paintOnce() {
   }
   bodyEl.style.transform = "translateY(" + yTop + "px)";
   var refocus = grabFocus();
+  var focusedPosition = focusedMatchPosition();
   bodyEl.innerHTML = html;
   if (rowGeometryObserver) {
     observeRowGeometry();
@@ -1361,6 +1403,7 @@ function paintOnce() {
   window.RUGBY_TABLE(head, bodyEl, view.length + openAt.length,
     first + openAt.filter(function (k) { return k < first; }).length,
     'Matches matching the current filters');
+  keepKeyboardRows(focusedPosition, first, k, yTop);
   restoreFocus(refocus);
   syncHeadScroll();
 }
@@ -1755,6 +1798,9 @@ function renderAnalysis(a) {
     sideWrap.classList.toggle("disabled", !live);
     [].forEach.call(sideWrap.querySelectorAll("#f-side button"), function (btn) {
       btn.disabled = !live;
+      var pressed = btn.dataset.v === S.side;
+      btn.classList.toggle("on", pressed);
+      btn.setAttribute("aria-pressed", String(pressed));
     });
     document.getElementById("side-label").textContent =
       live ? team + " playing at" : "Playing at";
