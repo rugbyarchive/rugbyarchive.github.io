@@ -5221,6 +5221,9 @@ html[data-theme='light'] .brand-logo {
 }
 .fx.open .c-status .st-rank { color: var(--t-team); }
 
+/* Unavailable sources keep their original address as plain text. */
+[data-reference-panel] .dnotes li { overflow-wrap: anywhere; }
+
 /* Stacked citations and error reports are separate actions in the match drawer. */
 .drawer [data-reference-panel] a,
 .drawer .report-link {

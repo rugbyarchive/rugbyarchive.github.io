@@ -18,5 +18,14 @@
     catch (_) { return source.label || 'Source'; }
     return source.label ? source.label + ' — ' + host : host;
   }
-  window.RUGBY_SAFE={escape:escape,sourceURL:sourceURL,dateMarker:dateMarker,sourceLabel:sourceLabel};
+  // Keep the original citation in both views when its destination has gone away.
+  var linkNotices = {
+    "https://nationschampionshiprugby.com/en/match-centre/france-vs-fiji/291597": "Original match page now redirects to the competition homepage.",
+    "https://www.rugbypass.com/live/switzerland-vs-tunisia/": "Original match listing is no longer available.",
+    "https://nationschampionshiprugby.com/en/news/explained-how-does-nations-championship-finals-weekend-work": "Original schedule now redirects to the competition homepage."
+  };
+  function sourceNotice(url) {
+    return Object.prototype.hasOwnProperty.call(linkNotices, url) ? linkNotices[url] : '';
+  }
+  window.RUGBY_SAFE={sourceNotice:sourceNotice,escape:escape,sourceURL:sourceURL,dateMarker:dateMarker,sourceLabel:sourceLabel};
 })();

@@ -47,7 +47,11 @@
       var links = ((data.links || {})[mid] || []).filter(function (url) {
         try { var u = new URL(url); return u.protocol === 'https:' && !u.username && !u.password; } catch (_) { return false; }
       });
-      if (links.length) list += '<h5>Recorded web links</h5><p>These links were recorded in earlier research. They have not been reopened for this release and may be unavailable or disagree with the record. Their presence does not verify any particular field.</p><ul class="dnotes">' + links.map(function (url) { return '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url) + '</a></li>'; }).join('') + '</ul>';
+      if (links.length) list += '<h5>Recorded web links</h5><p>Some links have not been reopened since the original research. Pages can move or change. Check the match notes for the evidence behind each result.</p><ul class="dnotes">' + links.map(function (url) {
+        var notice = window.RUGBY_SAFE.sourceNotice(url);
+        if (notice) return '<li>' + esc(url) + ' · ' + esc(notice) + '</li>';
+        return '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url) + '</a></li>';
+      }).join('') + '</ul>';
 
     }
     return '<button type="button" class="linkbtn" aria-expanded="' + !!state.open + '" data-recorded-references="' + esc(mid) + '">' + (state.error ? 'Retry references' : state.open ? 'Hide recorded references' : 'Show recorded references') + '</button><div class="dnote" role="status"' + (state.open ? '' : ' hidden') + '>' + (message ? '<p>' + esc(message) + '</p>' : '') + list + '</div>';

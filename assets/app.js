@@ -1214,6 +1214,8 @@ function drawerHTML(i) {
     var sourceLinks = (evidence.sources || []).filter(function (source) {
       return /^https?:\/\//i.test(source.url);
     }).map(function (source) {
+      var notice = window.RUGBY_SAFE.sourceNotice(source.url);
+      if (notice) return '<li>' + esc(window.RUGBY_SAFE.sourceLabel(source)) + '. ' + esc(notice) + '</li>';
       return '<li><a href="' + esc(source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(window.RUGBY_SAFE.sourceLabel(source)) + '</a></li>';
     }).join("");
     evidenceHTML = '<section class="dgroup wide match-evidence"><h4>Sources and uncertainty</h4><ul class="dnotes">' +
