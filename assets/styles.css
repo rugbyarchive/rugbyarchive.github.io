@@ -5241,3 +5241,60 @@ html[data-theme='light'] .brand-logo {
     padding-block: 11px;
   }
 }
+
+/* Retain underlines and readable theme colours on the separate, lazy-loaded citations. */
+.drawer [data-reference-panel] a,
+.drawer [data-reference-panel] a:visited {
+  color: var(--t-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Print only the rendered rows, without the empty virtual scrolling space. */
+@media print {
+  @page { size: landscape; margin: 10mm; }
+  html, body {
+    color-scheme: light !important;
+    background: white !important;
+    color: #111 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  body, body:has(> main#app) { display: block !important; }
+  body :is(main, .print-guidance, .tool-heading, .results, .tmbody, .scbody,
+           .tablewrap, .tablebody, #allopp, #rivalry) {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body :is(#app, .results, .scbody, .tmbody, .tablewrap, .tablebody):not([hidden]) {
+    display: block !important;
+  }
+  body *, body *::before, body *::after {
+    color: #111 !important;
+    background-color: transparent !important;
+    border-color: #aaa !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  body .topbar, body .skip-link, body .themeswitch,
+  body .tableguide:not([open]), body details > summary::after,
+  #filters, .filterbar, .tablespacer, .tablebar-right, .export-help,
+  .tip, .skip-results, .jump-results, button[aria-controls="filters"] {
+    display: none !important;
+  }
+  .tablebody, .tablehead, .tablebody > *, .tablewrap, .tool-heading {
+    position: static !important;
+    transform: none !important;
+  }
+  .tablebody > *, .tablehead, .print-guidance, .card {
+    break-inside: avoid;
+  }
+  .tablehead { break-after: avoid; }
+  .tablewrap { min-width: 0 !important; }
+  .tablebody { width: 100% !important; }
+  .print-guidance { padding: 6pt; margin-bottom: 6pt; }
+  .print-guidance, .print-guidance * { color: #111 !important; }
+  .fg { print-color-adjust: exact; }
+  a { text-decoration: underline; }
+}

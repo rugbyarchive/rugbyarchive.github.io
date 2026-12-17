@@ -240,6 +240,30 @@ function applyFilters() {
   var n = 0;
   for (var i = 0; i < N; i++) if (passes(i)) idx[n++] = i;
   idxLen = n;
+  updateCoverage();
+}
+
+// Count the whole selection, including rows outside the rendered window.
+// Zero is a recorded crowd. A location at city level is not a stadium.
+function updateCoverage() {
+  var grounds = 0, competitions = 0, crowds = 0;
+  for (var j = 0; j < idxLen; j++) {
+    var row = ROWS[idx[j]];
+    if (row[F.stadium] != null) grounds++;
+    if (row[F.competition] != null) competitions++;
+    if (row[F.attendance] != null) crowds++;
+  }
+  function show(key, label, count) {
+    var labelNode = document.getElementById(key + "-availability");
+    if (!labelNode) return;
+    var message = idxLen
+      ? label + " recorded for " + fmtNum(count) + " of " + fmtNum(idxLen) + (idxLen === 1 ? " match." : " matches.")
+      : "No matches in this selection.";
+    if (labelNode.textContent !== message) labelNode.textContent = message;
+  }
+  show("stadium", "Stadium", grounds);
+  show("competition", "Competition", competitions);
+  show("attendance", "Attendance", crowds);
 }
 
 // ------------------------------------------------------------------- sort
