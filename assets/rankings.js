@@ -164,9 +164,13 @@ function drawHead() {
   headEl.style.gridTemplateColumns = gridCols();
   headEl.innerHTML = c.map(function (x) {
     var on = S.sort === x.key;
-    return '<button type="button" aria-label="Sort by ' + x.label + '" data-key="' + x.key + '" class="' + x.cls +
+    var label = x.key === 'rank' ? 'Rank' : x.label;
+    return '<button type="button" title="Sort by ' + label + '" data-key="' + x.key + '"' +
+      (x.key === 'rank' ? ' aria-label="Rank"' : '') +
+      (on ? ' data-direction="' + (S.dir > 0 ? 'ascending' : 'descending') + '"' : '') +
+      ' class="' + x.cls +
       (on ? " sorted" : "") + '">' + x.label +
-      (on ? ' <span class="arrow">' + (S.dir > 0 ? "▲" : "▼") + "</span>" : "") +
+      (on ? ' <span class="arrow" aria-hidden="true">' + (S.dir > 0 ? "▲" : "▼") + "</span>" : "") +
       "</button>";
   }).join("");
   if (focusedKey) {

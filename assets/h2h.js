@@ -122,7 +122,7 @@ function renderComparison(){
   function displayDates(value){return String(value).replace(/\b\d{4}-\d{2}-\d{2}\b/g,fmtDate);}
   var profiles=[eraProfile('a'),eraProfile('b')];
   function average(s,k){return s.played?(s[k]/s.played).toFixed(1):'—';}
-  function match(record){if(!record)return '—';var r=ROWS[record.i];return r[F.date]+' · '+homeName(r)+' '+r[F.home_score]+'–'+r[F.away_score]+' '+awayName(r);}
+  function match(record){if(!record)return '—';var r=ROWS[record.i];return annotatedDate(r)+' · '+homeName(r)+' '+r[F.home_score]+'–'+r[F.away_score]+' '+awayName(r);}
   function ratio(a,b){return b?a/b:null;}
   function rate(s,key){var c=s.context[key];return c.n?pct(c.w,c.n)+' · '+c.w+'/'+c.n+' wins':'Unavailable · 0 matches';}
   var metrics=[
@@ -140,9 +140,9 @@ function renderComparison(){
     ['Average losing margin',function(s){return s.lost?(s.lm/s.lost).toFixed(1)+' · '+s.lost+' losses':'—';},function(s){return ratio(s.lm,s.lost);},-1],
     ['Total points scored',function(s){return num(s.pf);},function(s){return s.played?s.pf:null;},1],
     ['Total points conceded',function(s){return num(s.pa);},function(s){return s.played?s.pa:null;},-1],
-    ['Longest winning run',function(s){return s.played?s.wStreak+' matches'+(s.wSpan?' · '+s.wSpan.join(' to '):''):'—';},function(s){return s.played?s.wStreak:null;},1],
-    ['Longest unbeaten run',function(s){return s.played?s.uStreak+' matches'+(s.uSpan?' · '+s.uSpan.join(' to '):''):'—';},function(s){return s.played?s.uStreak:null;},1],
-    ['Longest losing run',function(s){return s.played?s.lStreak+' matches'+(s.lSpan?' · '+s.lSpan.join(' to '):''):'—';},function(s){return s.played?s.lStreak:null;},-1],
+    ['Longest winning run',function(s){return s.played?s.wStreak+' matches'+(s.wSpan?' · '+s.wDates.join(' to '):''):'—';},function(s){return s.played?s.wStreak:null;},1],
+    ['Longest unbeaten run',function(s){return s.played?s.uStreak+' matches'+(s.uSpan?' · '+s.uDates.join(' to '):''):'—';},function(s){return s.played?s.uStreak:null;},1],
+    ['Longest losing run',function(s){return s.played?s.lStreak+' matches'+(s.lSpan?' · '+s.lDates.join(' to '):''):'—';},function(s){return s.played?s.lStreak:null;},-1],
     ['Biggest win',function(s){return match(s.big);},function(s){return s.big?s.big.d:null;},1],
     ['Biggest defeat',function(s){return match(s.bigAgainst);},function(s){return s.bigAgainst?s.bigAgainst.d:null;},-1],
     ['Average opponent rank · archive',function(s){return s.ranks.archive;}],
@@ -225,6 +225,9 @@ function meetings(ai, bi) {
 }
 
 /* Every stat we show, all from one perspective: team `ai`. */
+function annotatedDate(r) {
+  return r[F.date] + (r[F.date_guessed] ? ' (date uncertain)' : '');
+}
 function analyse(list, ai) {
   var st = { played: list.length, won: 0, drawn: 0, lost: 0, pf: 0, pa: 0,
              restated: 0, big: null, bigAgainst: null, highest: null,
@@ -252,9 +255,9 @@ function analyse(list, ai) {
     w = res === "W" ? w + 1 : 0; if (res === "W" && w === 1) wS = r[F.date];
     l = res === "L" ? l + 1 : 0; if (res === "L" && l === 1) lS = r[F.date];
     u = res !== "L" ? u + 1 : 0; if (res !== "L" && u === 1) uS = r[F.date];
-    if (w > st.wStreak) { st.wStreak = w; st.wSpan = [wS, r[F.date]]; }
-    if (l > st.lStreak) { st.lStreak = l; st.lSpan = [lS, r[F.date]]; }
-    if (u > st.uStreak) { st.uStreak = u; st.uSpan = [uS, r[F.date]]; }
+    if (w > st.wStreak) { st.wStreak = w; st.wSpan = [wS, r[F.date]]; st.wDates = [annotatedDate(ROWS[list[k - w + 1]]), annotatedDate(r)]; }
+    if (l > st.lStreak) { st.lStreak = l; st.lSpan = [lS, r[F.date]]; st.lDates = [annotatedDate(ROWS[list[k - l + 1]]), annotatedDate(r)]; }
+    if (u > st.uStreak) { st.uStreak = u; st.uSpan = [uS, r[F.date]]; st.uDates = [annotatedDate(ROWS[list[k - u + 1]]), annotatedDate(r)]; }
 
     if (prev) {
       var days = (Date.parse(r[F.date]) - Date.parse(prev)) / 86400000;
@@ -549,7 +552,7 @@ function splitTable(groups, ai, chronological) {
     var st = analyse(groups[k], ai);
     return { k: k, st: st, first: Math.min.apply(null, groups[k].map(function(i){return yearOf(ROWS[i]);})) };
   }).sort(function (a, b) { return chronological ? a.first - b.first : b.st.played - a.st.played; });
-  return '<table class="mini"><thead><tr><th></th><th>P</th><th>W</th>' +
+  return '<table class="mini"><thead><tr><th scope="col">' + (chronological ? 'Era' : 'Venue') + '</th><th>P</th><th>W</th>' +
     "<th>D</th><th>L</th><th>Win%</th></tr></thead><tbody>" +
     rows.map(function (r) {
       return "<tr><td>" + esc(r.k) + "</td><td>" + r.st.played + "</td><td>" +
@@ -783,6 +786,8 @@ function renderAllOpponents() {
   oppRows = Object.keys(by).map(function (o) {
     var st = analyse(by[o], ai);
     return { opp: TEAMS[o], st: st,
+             firstUncertain: !!ROWS[by[o][0]][F.date_guessed],
+             lastUncertain: !!ROWS[by[o][by[o].length - 1]][F.date_guessed],
              first: ROWS[by[o][0]][F.date], last: ROWS[by[o][by[o].length - 1]][F.date] };
   }).sort(function (x, y) {
     var a=opponentSortValue(x,oppSort),b=opponentSortValue(y,oppSort);
@@ -812,8 +817,11 @@ function renderAllOpponents() {
   head.innerHTML = ["Opponent", "P", "W", "D", "L", "Win%", "For", "Against",
                     "First met", "Last met"]
     .map(function (l, i) {
-      var active=i===oppSort,dir=active?(oppDirection===1?'ascending':'descending'):'not sorted';
-      return '<button type="button" data-opp-sort="'+i+'" class="'+(i>0&&i<8?'num':'')+(active?' sorted':'')+'" aria-label="Sort by '+l+'; '+dir+'" title="Sort by '+l+'">'+l+(active?(oppDirection===1?' ▲':' ▼'):'')+'</button>';
+      var active = i === oppSort, dir = oppDirection === 1 ? 'ascending' : 'descending';
+      var label = ['Opponent','Played','Won','Drawn','Lost','Win percentage','Points for','Points against','First met','Last met'][i];
+      return '<button type="button" data-opp-sort="'+i+'" class="'+(i>0&&i<8?'num':'')+(active?' sorted':'')+'"'+
+        (active ? ' data-direction="'+dir+'"' : '')+' title="Sort by '+label+'">'+l+
+        (active ? '<span aria-hidden="true">'+(oppDirection===1?' ▲':' ▼')+'</span>' : '')+'</button>';
     }).join("");
   if (opponentPhone) {
     head.innerHTML = '<label>Sort opponents<select id="mobile-opp-sort">'+
@@ -1068,7 +1076,7 @@ function exportCSV() {
     out.push(["Date", "Home", "Home Score", "Away Score", "Away",
               "Result (" + S.a + ")", "Margin", "Restated?", "Competition",
               "Stadium", "Neutral", "World Cup", "Home rank before",
-              "Away rank before", "Match ID"].map(q).join(","));
+              "Away rank before", "Date uncertain", "Match ID"].map(q).join(","));
     meetList.forEach(function (i, k) {
       var r = ROWS[i], s = meetSt.seq[k], sc = scores(i);
       out.push([r[F.date], homeName(r), sc[0], sc[1], awayName(r),
@@ -1078,18 +1086,18 @@ function exportCSV() {
         r[F.neutral] ? "TRUE" : "FALSE", r[F.world_cup] ? "TRUE" : "FALSE",
         r[F.home_rank_before] === null ? "" : r[F.home_rank_before],
         r[F.away_rank_before] === null ? "" : r[F.away_rank_before],
-        r[F.match_id]].map(q).join(","));
+        r[F.date_guessed] ? "TRUE" : "FALSE", r[F.match_id]].map(q).join(","));
     });
   } else {
     out.push(["Team", S.a].map(q).join(","));
     out.push("");
     out.push(["Opponent", "Played", "Won", "Drawn", "Lost", "Win %",
               "Points for", "Points against", "First met",
-              "Last met"].map(q).join(","));
+              "Last met", "First date uncertain", "Last date uncertain"].map(q).join(","));
     oppRows.forEach(function (x) {
       out.push([x.opp, x.st.played, x.st.won, x.st.drawn, x.st.lost,
         pct(x.st.won, x.st.played), x.st.pf, x.st.pa, x.first,
-        x.last].map(q).join(","));
+        x.last, x.firstUncertain ? "TRUE" : "FALSE", x.lastUncertain ? "TRUE" : "FALSE"].map(q).join(","));
     });
   }
   window.RUGBY_CSV.download(out, "head-to-head" + (S.a ? "-" + S.a : "") +

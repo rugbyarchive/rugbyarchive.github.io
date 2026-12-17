@@ -711,17 +711,11 @@ function drawHead() {
     if (c.nosort || !c.key) {
       return '<div class="' + c.cls + '" role="columnheader">' + label + "</div>";
     }
-    /* aria-sort IS ONLY HONOURED ON role="columnheader". It used to sit on the
-       <button> inside the cell, where no screen reader reads it, so the sort
-       state was announced to nobody. Every sortable column now declares its
-       state, "none" included - a reader needs to know which columns COULD be
-       sorted, not only which one is. */
     return '<div class="' + c.cls + (on ? " sorted" : "") + '"' +
-      ' role="columnheader" aria-sort="' +
-      (on ? (S.dir < 0 ? "descending" : "ascending") : "none") + '">' +
+      ' role="columnheader"' + (on ? ' aria-sort="' +
+      (S.dir < 0 ? "descending" : "ascending") + '"' : '') + '>' +
       '<button type="button" class="sortbtn" data-key="' + c.key + '"' +
       ' title="' + esc(c.tip || ("Sort by " + c.label)) + '"' +
-      ' aria-label="' + esc(c.tip || ("Sort by " + c.label)) + '"' +
       ">" + label +
       (on ? ' <span class="arrow" aria-hidden="true">' +
             (S.dir < 0 ? "▼" : "▲") + "</span>" : "") +
@@ -2591,7 +2585,7 @@ function exportCSV() {
               "Sides",
               "Home rank before",
               "Home rating before", "Away rank before", "Away rating before"]
-             .concat(bdHead, ["Match ID"]);
+             .concat(bdHead, ["Date uncertain", "Match ID"]);
   var q = window.RUGBY_CSV.quote;
   var out = [head.map(q).join(",")];
   for (var k = 0; k < view.length; k++) {
@@ -2622,7 +2616,7 @@ function exportCSV() {
       window.RUGBY_CSV.rating(r[F.home_rating_before]),
       r[F.away_rank_before] === null ? "" : r[F.away_rank_before],
       window.RUGBY_CSV.rating(r[F.away_rating_before])]
-      .concat(bd, [r[F.match_id]]).map(q).join(","));
+      .concat(bd, [r[F.date_guessed] ? "TRUE" : "FALSE", r[F.match_id]]).map(q).join(","));
   }
   window.RUGBY_CSV.download(out, "nucks-rugby-archive-filtered.csv", [
     ['Tool', 'Super Filter'],
