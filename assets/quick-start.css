@@ -59,3 +59,18 @@
   .filterbar { position: static; }
   #tablewrap, #match-controls { scroll-margin-top: 8px; }
 }
+
+/* Keep the action outside the scrollable table and its ARIA row group. */
+.tm .tmtable.no-results [data-rugby-table] { display: none; }
+.tm #empty:not([hidden]) {
+  position: static;
+  display: grid;
+  justify-content: center;
+  padding: 16px;
+  place-items: center;
+  align-content: start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.tm #empty .sub { max-width: 48ch; color: var(--muted); }
+.tm #show-idle-teams { min-height: 44px; margin-top: 4px; }

@@ -121,7 +121,13 @@ function valueWords(v) {
   return out.join(" · ");
 }
 
+// Only the two supported transitions use a season or mid-year boundary.
+// Match-specific values come from the published scoring overrides below.
 function eraLabel(fromYear) {
+  if (fromYear === 1949) return '1949–1970/71';
+  if (fromYear === 1971) return '1971/72–1977';
+  if (fromYear === 1978) return '1978–Jun 1992';
+  if (fromYear === 1992) return 'Jul 1992–2016';
   var rows = SC.rows;
   for (var i = 0; i < rows.length; i++) {
     if (rows[i][0] === fromYear) {
@@ -140,10 +146,19 @@ function eraOf(year) {
   return out;
 }
 
+function originalEraYear(r) {
+  return (SC.original_era_years || {})[r[F.match_id]] || +r[F.date].slice(0, 4);
+}
+function matchEraLabel(d) {
+  if (d.year === 1971 && d.eraYear === 1970) return '1970/71 season';
+  if (d.year === 1992 && d.eraYear === 1991) return 'Jan–Jun 1992';
+  return eraOf(d.eraYear);
+}
+
 /* Everything we know about one restatable match. */
 function detail(i) {
   var r = ROWS[i], b = BREAK[i], y = +r[F.date].slice(0, 4);
-  var eraYear = (SC.original_era_years || {})[r[F.match_id]] || y;
+  var eraYear = originalEraYear(r);
   var tv = valuesFor(S.target);
   var bh = b.slice(0, HALF), ba = b.slice(HALF);
   var nh = pointsFrom(bh, tv), na = pointsFrom(ba, tv);
@@ -184,7 +199,7 @@ var COLS = [
   { l: "Era", c: "" }, { l: "Adds up?", c: "" }
 ];
 var GRID = "140px minmax(84px,1fr) 76px minmax(84px,1fr) 92px 58px 150px 150px " +
-           "minmax(92px,0.85fr) 82px";
+           "minmax(132px,0.85fr) 82px";
 var ROW_H = 30, scoringGeometryObserver, scoringWatchKey = "";
 var cardOffsets = null, cardKey = "", viewRevision = 0;
 var fullGrid = GRID, fullGridKey = "";
@@ -259,7 +274,7 @@ function scoringRowHTML(d) {
       '<div class="num">' + (d.swing || "–") + "</div>" +
       '<div class="bd">' + d.b.slice(0, HALF).join("/") + "</div>" +
       '<div class="bd">' + d.b.slice(HALF).join("/") + "</div>" +
-      "<div>" + esc(eraOf(d.eraYear)) + "</div>" +
+      "<div>" + esc(matchEraLabel(d)) + "</div>" +
       "<div>" + (d.reconciles
         ? '<span class="ok">yes</span>'
         : '<span class="no" title="' + (d.goals
@@ -411,12 +426,12 @@ function renderReference() {
 
   var cov = {};
   ALL.forEach(function (i) {
-    var e = eraOf(+ROWS[i][F.date].slice(0, 4));
+    var e = eraOf(originalEraYear(ROWS[i]));
     cov[e] = (cov[e] || 0) + 1;
   });
   var total = {};
   for (var i = 0; i < ROWS.length; i++) {
-    var e = eraOf(+ROWS[i][F.date].slice(0, 4));
+    var e = eraOf(originalEraYear(ROWS[i]));
     total[e] = (total[e] || 0) + 1;
   }
   var order = ["Goals era (to " + SC.goals_era_ends + ")"].concat(

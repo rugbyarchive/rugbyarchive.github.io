@@ -350,6 +350,9 @@ function refresh() {
   sortRows();
 
   // ---- headline cards
+  var calendarYear = dayToDate(S.day).getUTCFullYear();
+  var wartime = (calendarYear >= 1914 && calendarYear <= 1920) ||
+    (calendarYear >= 1939 && calendarYear <= 1946);
   var top1 = now.order.length ? rows0(now, now.order[0]) : null;
   if (top1) {
     setText("k-no1", nameAt(top1.team, S.day));
@@ -361,9 +364,14 @@ function refresh() {
           + "rated higher but has not played in four years")));
   } else {
     setText("k-no1", "—");
-    setText("k-no1-sub", "no matches played yet");
+    setText("k-no1-sub", now.counted > 0
+      ? "All teams idle for over four years"
+      : "No matches played yet");
   }
-  if(S.dormant==='hide'&&top1)setText('k-no1-sub',top1.rating.toFixed(2)+' points · highest-rated active side');
+  if (S.dormant === 'hide' && top1) {
+    setText('k-no1-sub', top1.rating.toFixed(2) + ' points · highest-rated active side' +
+      (wartime ? ' · wartime inactivity affects this ranking' : ''));
+  }
   setText("k-teams", numberFormatter.format(now.order.length));
   setText("k-teams-sub", S.dormant === "hide" ? "active within four years; positions renumbered" : "all reconstructed ranking entries");
   setText("k-matches", numberFormatter.format(now.counted));
@@ -404,15 +412,14 @@ function refresh() {
     '. '+(S.dormant==='hide'?'Idle sides hidden after four years (archive policy, not a specified World Rugby cutoff). Active positions are renumbered. ':'')+'Matchday Δ is the cumulative change on the latest matchday to affect ratings, up to this step. Matches follow archive order; kickoff order may be unknown.';
   var note = document.getElementById('rulenote');
   note.textContent += ' Match-detail ranks always include idle sides and precede each match in archive order; this table shows the selected date or step.';
-  var calendarYear = dayToDate(S.day).getUTCFullYear();
-  if ((calendarYear >= 1914 && calendarYear <= 1920) || (calendarYear >= 1939 && calendarYear <= 1946)) {
+  if (wartime) {
     note.textContent += ' Wartime interruption: the four-year inactivity filter can remove highly rated sides, produce unusual leaders or leave no active teams. A displayed leader is not a claim of wartime sporting supremacy. Choose Show all to inspect retained ratings.';
   }
   syncTimeline(now.cursor-1);
 
   drawHead();
   spacer.style.height = (rows.length * ROW_H) + "px";
-  updateEmptyState(now.order.length > 0);
+  updateEmptyState(now.order.length > 0, now.counted > 0);
   paint();
   setText("perf", (performance.now() - t0).toFixed(1) + " ms");
 }
@@ -586,8 +593,13 @@ function sourceControls(){
   document.getElementById('sliderticks').innerHTML='';
   document.querySelectorAll('#jumps button').forEach(function(el){el.hidden=isoToDay(el.dataset.d)<b[0];});
 }
-function updateEmptyState(hasTeams) {
+function updateEmptyState(hasTeams, hasHistory) {
+  // The activity filter runs before the text search. If it removed the whole
+  // table, changing a search alone cannot bring back a single side.
+  var allIdle = S.source === 'archive' && hasHistory && !hasTeams && S.dormant === 'hide';
+  document.getElementById('show-idle-teams').hidden = !allIdle;
   emptyEl.hidden = rows.length > 0;
+  emptyEl.parentElement.classList.toggle("no-results", !rows.length);
   if (rows.length) return;
   var title, detail;
   if (S.find && hasTeams) {
@@ -596,9 +608,9 @@ function updateEmptyState(hasTeams) {
   } else if (S.source === 'world') {
     title = 'No published ranking table is available for this date.';
     detail = 'Choose a later date or the latest available snapshot.';
-  } else if (hasTeams && S.dormant === 'hide') {
+  } else if (allIdle) {
     title = 'No active teams on this date.';
-    detail = 'No recorded matches fall within the four-year activity window. Choose Show all to include idle teams.';
+    detail = 'Every team’s last counted match was over four years ago. Their ratings are still available.';
   } else {
     title = 'No team has played yet on this date.';
     detail = 'The first international was 27 March 1871.';
@@ -737,6 +749,10 @@ function init() {
   }
   document.getElementById('f-source').addEventListener('click',function(e){var button=e.target.closest('button');if(button)chooseSource(button.dataset.v);});
   seg("f-dormant", "dormant");
+  document.getElementById('show-idle-teams').addEventListener('click', function () {
+    document.querySelector('#f-dormant [data-v="show"]').click();
+    document.getElementById('tablewrap').focus({ preventScroll: true });
+  });
   seg("speed", "speed");
 
   document.getElementById("f-find").addEventListener("input", function () {
