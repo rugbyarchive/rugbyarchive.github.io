@@ -76,11 +76,7 @@ for (var _g = 0; _g < HALF; _g++) {
 }
 if (!GOAL_IX.length) GOAL_IX = [1, 3];
 
-function pointsFrom(c, v) {
-  var total = 0, n = Math.min(c.length, v.length);
-  for (var i = 0; i < n; i++) total += c[i] * v[i];
-  return total;
-}
+var pointsFrom = window.RUGBY_POINTS;
 /* A team index from a name that may be EITHER the ranked identity ("Russia")
    or a name that side used earlier ("Soviet Union"). A deep link carrying the
    era name used to return -1, which every caller reads as "no filter" - so the
@@ -161,7 +157,7 @@ function detail(i) {
   var eraYear = originalEraYear(r);
   var tv = valuesFor(S.target);
   var bh = b.slice(0, HALF), ba = b.slice(HALF);
-  var nh = pointsFrom(bh, tv), na = pointsFrom(ba, tv);
+  var nh = pointsFrom(bh, tv, r[F.match_id], 0), na = pointsFrom(ba, tv, r[F.match_id], 1);
   var goals = y <= SC.goals_era_ends;
   var eh = goals ? goalsFrom(bh) : pointsFrom(bh, valuesFor(eraYear));
   var ea = goals ? goalsFrom(ba) : pointsFrom(ba, valuesFor(eraYear));
@@ -478,7 +474,7 @@ function init() {
     "enough detail are excluded from this view but remain in the match archive. Early records mix scoring conventions that remain under review; the cutoff is a comparison policy, not a universal law-change date. " +
     "As further research fills in scoring details, more matches will become available for comparison. " +
     "Restated scores apply a different era’s point values to the recorded scoring " +
-    "events; they do not predict how the teams would have played under different laws.";
+    "events. A seven-point penalty try already includes the conversion. We exclude the kick when the record links it to that try.";
 
   document.getElementById("f-target").innerHTML = SC.rows.slice().reverse()
     .map(function (r) {
@@ -576,7 +572,7 @@ function exportCSV() {
       .map(q).join(","));
   });
   window.RUGBY_CSV.download(out, "scores-restated-" + S.target + ".csv", [
-    ['Tool', 'Score Normalisation'], ['Team', S.team || 'All teams'],
+    ['Tool', 'Score Normalisation'], ['Penalty tries', 'A seven-point award includes the conversion. A linked kick counts only once.'], ['Team', S.team || 'All teams'],
     ['Selection', {all:'All comparable matches',flip:'Results that change winner',bad:'Own-era scores requiring review'}[S.show]]
   ]);
 }

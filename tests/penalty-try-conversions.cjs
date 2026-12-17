@@ -1,0 +1,44 @@
+const {chromium} = require('playwright');
+const assert = require('node:assert/strict');
+(async () => {
+  const browser = await chromium.launch({channel:'msedge',headless:true});
+  try {
+    for (const width of [1440,390]) {
+      const p = await browser.newPage({viewport:{width,height:880}});
+      const errors=[];
+      p.on('pageerror',e=>errors.push(e.message));
+      await p.route(/cloudflareinsights|formspree/,r=>r.abort());
+      await p.goto(process.env.SITE_URL+'index.html');
+      await p.waitForFunction(()=>!!window.__ARCHIVE);
+      const result=await p.evaluate(()=>{
+        const d=window.RUGBY_DATA, mid=d.fields.indexOf('match_id');
+        const i=d.rows.findIndex(r=>r[mid]==='ENG-FJI-2015-09-18-001');
+        const t=document.createElement('div');
+        t.innerHTML=window.__ARCHIVE.matchDetail(i).html;
+        // Flag any new historical penalty try with potentially linked kicks for evidence review.
+        const linked=Object.keys(d.breakdowns).filter(j=>{
+          const r=d.rows[j], v=d.breakdowns[j];
+          return (d.scoring.original_era_years[r[mid]]||+r[0].slice(0,4))<2017 &&
+            ((v[5]&&v[1])||(v[11]&&v[7]));
+        }).map(j=>d.rows[j][mid]);
+        const rule=d.scoring.rows.at(-1).slice(1);
+        return [d.breakdowns[i],t.querySelector('.restate .tot').textContent,t.querySelectorAll('.bad').length,linked,
+          window.RUGBY_POINTS([2,2,0,0,0,1],rule,'unrelated',0),
+          window.RUGBY_POINTS([2,2,0,0,0,1],rule,d.rows[i][mid],1)];
+      });
+      assert.deepEqual(result,[[3,3,3,0,0,1,1,0,2,0,0,0],'35 – 11',0,['ENG-FJI-2015-09-18-001'],21,21]);
+      await p.goto(process.env.SITE_URL+'scoring.html');
+      await p.waitForFunction(()=>!!window.__SC);
+      for (const [target,home,away] of [[2017,35,11],[1992,35,11],[1971,31,10]]) {
+        const actual=await p.evaluate(target=>{
+          window.__SC.set({target,show:'all'});
+          return window.__SC.rows(20000).filter(r=>r[0]==='2015-09-18'&&r[1]==='England');
+        },target);
+        assert.deepEqual(actual,[['2015-09-18','England',35,11,'Fiji',home,away,false]]);
+      }
+      assert.deepEqual(errors,[]);
+      console.log(width,'match detail and 3 scoring eras agree');
+      await p.close();
+    }
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

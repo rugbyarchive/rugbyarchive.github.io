@@ -962,11 +962,7 @@ function valuesFor(year) {
   for (i = 0; i < SC.rows.length; i++) if (year >= SC.rows[i][0]) v = SC.rows[i].slice(1);
   return v;
 }
-function pointsFrom(counts, v) {
-  var t = 0, n = Math.min(counts.length, v.length), i;
-  for (i = 0; i < n; i++) t += counts[i] * v[i];
-  return t;
-}
+var pointsFrom = window.RUGBY_POINTS;
 
 /* ------------------------------------------------------------ the expander
    FOUR LABELLED GROUPS, in the order a reader asks for them:
@@ -1066,8 +1062,8 @@ function scoringBlock(r, i) {
   var rest = checkable
     ? '<tr class="restate"><td>restated under ' + latest[0] + " rules</td>" +
       '<td colspan="' + HALF + '"></td><td class="tot">' +
-      pointsFrom(sides[0].counts, latest.slice(1)) + " – " +
-      pointsFrom(sides[1].counts, latest.slice(1)) + "</td><td></td></tr>"
+      pointsFrom(sides[0].counts, latest.slice(1), r[F.match_id], 0) + " – " +
+      pointsFrom(sides[1].counts, latest.slice(1), r[F.match_id], 1) + "</td><td></td></tr>"
     : "";
   var note = checkable
     ? 'Counted using the ' + eraYear + ' scoring values' +
@@ -2705,6 +2701,9 @@ function exportCSV() {
     ['Result perspective', perspectiveName() || 'Home team'],
     ['Rating precision', 'Two decimal places for exported ratings; calculations retain stored precision']
   ];
+  if (view.some(function (n) { return ROWS[n][F.attendance] != null; })) {
+    details.push(['Crowd figures', 'Attendance may include estimates. See match details for sources and uncertainty.']);
+  }
   if (SC && view.some(function (n) { return ROWS[n][F.date] < (SC.comparison_from || '1891-01-01'); })) {
     details.push(['Early scores', 'Before 1891, recorded figures may represent goals, points or a result marker. See the match details for the scoring unit and disputed results.']);
   }
