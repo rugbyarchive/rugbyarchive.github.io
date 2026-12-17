@@ -28,6 +28,7 @@ var numberFormatter = new Intl.NumberFormat("en-GB");
    clean, which is what he asked for. */
 var OWN = {};
 (D.own_inclusion || []).forEach(function (i) { OWN[i] = 1; });
+var uncertainDates = new Set(D.uncertain_dates || []);
 var M = D.matches;                 // [dayNumber, home, away, hs, as]
 var SETS = D.sets;
 var ORDER = D.order;
@@ -93,7 +94,7 @@ function setKey(mode, lions) {
    each team had played by then. */
 function tableAt(key, day, limit) {
   var set = SETS[key], rows = set.rows, r = set.r;
-  var rating = {}, last = {}, played = {}, counted = 0;
+  var rating = {}, last = {}, lastUncertain = {}, played = {}, counted = 0;
   for (var k = 0; k < rows.length; k++) {
     var m = M[rows[k]];
     if (m[0] > day || (limit !== undefined && k > limit)) break;
@@ -101,6 +102,7 @@ function tableAt(key, day, limit) {
     rating[h] = r[2 * k];
     rating[a] = r[2 * k + 1];
     last[h] = last[a] = m[0];
+    lastUncertain[h] = lastUncertain[a] = uncertainDates.has(rows[k]);
     played[h] = (played[h] || 0) + 1;
     played[a] = (played[a] || 0) + 1;
     counted++;
@@ -111,7 +113,7 @@ function tableAt(key, day, limit) {
   });
   var pos = {};
   for (var i = 0; i < order.length; i++) pos[order[i]] = i + 1;
-  return { rating: rating, pos: pos, order: order, last: last,
+  return { rating: rating, pos: pos, order: order, last: last, lastUncertain: lastUncertain,
            played: played, counted: counted, cursor: k };
 }
 
@@ -212,7 +214,7 @@ function rowHTML(x) {
       "</div>";
   if (S.source !== 'world') h += '<div class="num">' + x.played + "</div>" +
     '<div class="lastp' + (x.dormant ? " dormant" : "") + '">' +
-      shortDate(x.last) + (x.dormant ? ' <span class="tag">idle</span>' : "") +
+      shortDate(x.last) + window.RUGBY_SAFE.dateMarker(x.lastUncertain) + (x.dormant ? ' <span class="tag">idle</span>' : "") +
       "</div>";
   if (S.compare && S.source !== 'world') {
     h += '<div class="num">' + (x.cpos === null ? "–" : x.cpos) + "</div>" +
@@ -328,7 +330,7 @@ function refresh() {
       chg: wasRating === undefined ? null : now.rating[t] - wasRating,
       impact: beforeDay.rating[t] === undefined ? null : now.rating[t] - beforeDay.rating[t],
       rankImpact: beforeDay.pos[t] === undefined ? null : beforeDay.pos[t] - now.pos[t],
-      played: now.played[t] || 0, last: now.last[t],
+      played: now.played[t] || 0, last: now.last[t], lastUncertain: now.lastUncertain[t],
       dormant: (S.day - now.last[t]) > DORMANT_DAYS,
       cpos: cmp ? (cmp.pos[t] === undefined ? null : cmp.pos[t]) : null,
       cdiff: cmp ? (cmp.pos[t] === undefined ? null : now.pos[t] - cmp.pos[t])
@@ -899,6 +901,8 @@ function exportCSV() {
   var key = setKey(S.mode, S.lions);
   var columns = cols(), head = columns.map(function(c){return c.label;});
   var q = window.RUGBY_CSV.quote;
+  var includeDateFlag = Array.isArray(D.uncertain_dates) && columns.some(function (c) { return c.key === "last"; });
+  if (includeDateFlag) head.push("Last played date uncertain");
   var out = ["As at," + q(dayToISO(S.day)),
              "Source," + (S.source === 'world' ? 'World Rugby published snapshots' : 'Archive reconstruction'),
              "Rule set," + q(S.source === 'world' ? 'World Rugby published' : SETS[key].label),
@@ -908,6 +912,7 @@ function exportCSV() {
              "", head.map(q).join(",")];
   rows.forEach(function (x) {
     var line = columns.map(function(c){return c.key==='team'?x.name:c.key==='last'?dayToISO(x.last):['rating','impact','chg'].indexOf(c.key)!==-1?window.RUGBY_CSV.rating(x[c.key]):x[c.key];});
+    if (includeDateFlag) line.push(x.lastUncertain ? "TRUE" : "FALSE");
     out.push(line.map(q).join(","));
   });
   window.RUGBY_CSV.download(out, "rankings-" + S.source + '-' + dayToISO(S.day) + "-" + key + ".csv", [
