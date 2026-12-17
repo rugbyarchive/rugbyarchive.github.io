@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
     await p.route(/cloudflareinsights|formspree/, (r) => r.abort());
     await p.goto(base + 'index.html');
     await p.waitForFunction(() => window.__ARCHIVE);
+      await p.locator('#expand-filter-groups').click();
     const all = await p.evaluate(() => __ARCHIVE.stats().played);
     for (const day of ['6', '0', '2']) {
       await p.locator('#f-dow [data-v="' + day + '"]').click();

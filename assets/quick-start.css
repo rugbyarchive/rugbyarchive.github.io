@@ -1,0 +1,61 @@
+/* Compact initial filters. All five native disclosures remain independently usable. */
+.filters .filter-group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 12px;
+}
+.filters .filter-group-actions .linkbtn { min-height: 44px; }
+.filters .filter-group > summary { min-height: 44px; padding-block: 10px; }
+#f-side-wrap.disabled { display: none; }
+@media (max-width: 700px) {
+  .topbar .brand {
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+  }
+  .topbar .brand .mobile-menu:not([open]) { grid-column: 2; grid-row: 1; }
+  .topbar .brand .mobile-menu[open] { grid-column: 1/-1; grid-row: 2; }
+  .topbar .brand #themeswitch { grid-column: 1/-1; grid-row: auto; }
+  .topbar .brand .site-brand .brand-logo { width: min(160px, 42vw); flex-basis: auto; }
+  .tool-heading { padding-block: 8px; }
+  .tool-heading p, .filterbar .fcount, #match-keyboard-help {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    margin: 0;
+  }
+  .filterbar { flex-wrap: wrap; gap: 6px; padding: 6px 10px; }
+  .filterbar .ghostbtn { min-height: 44px; padding: 8px; }
+  #filtertoggle[data-count]::after { content: " (" attr(data-count) ")"; }
+  #tablewrap, #match-controls { scroll-margin-top: 68px; }
+  .filterbar .jump-matches { color: var(--t-accent); }
+  .filterbar:has(#statstoggle[aria-expanded="true"]) { position: static; }
+  .results:has(#tablewrap :focus-visible, #tablewrap:focus-visible) #match-keyboard-help {
+    position: static; width: auto; height: auto; clip-path: none; white-space: normal;
+  }
+  .mobile-filter-fields .mobile-filter-note { margin-block: 4px; }
+  .mobile-filter-fields .filter-group { padding-block: 4px; }
+  .mobile-filter-fields .filter-group[open] > summary { margin-bottom: 4px; }
+  .mobile-rank-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 8px;
+    padding: 8px 14px;
+  }
+  .mobile-rank-tools .mobile-team-search { min-width: 0; flex: 1 1 140px; padding: 0; }
+  .mobile-rank-tools .ghostbtn { min-height: 44px; padding: 8px; max-width: 100%; }
+  .mobile-rank-tools #f-find { width: 100%; min-width: 0; }
+  .tmcontext #rulenote { margin: 0; padding: 10px 14px; }
+}
+@media (max-width: 360px) {
+  .filterbar .ghostbtn { font-size: 12px; padding-inline: 6px; }
+}
+@media (max-width: 700px) and (max-height: 520px) {
+  .filterbar { position: static; }
+  #tablewrap, #match-controls { scroll-margin-top: 8px; }
+}

@@ -14,6 +14,7 @@ const assert = require('node:assert/strict');
     await p.route(/cloudflareinsights|formspree/, (r) => r.abort());
     await p.goto(url + 'index.html');
     await p.waitForFunction(() => window.__ARCHIVE);
+    await p.locator('#expand-filter-groups').click();
     await p.locator('#f-year-from').fill('2000');
     const good = await p.evaluate(() => location.href);
     await p.locator('#f-year-to').fill('1990');

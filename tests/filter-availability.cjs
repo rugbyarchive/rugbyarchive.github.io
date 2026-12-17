@@ -9,6 +9,7 @@ const { createHash } = require('node:crypto');
       await p.goto(process.env.SITE_URL + 'index.html');
       await p.waitForFunction(() => window.__ARCHIVE);
       if (width < 701) await p.locator('#filtertoggle').click();
+      await p.locator('#expand-filter-groups').click();
       assert.equal(await p.locator('#f-side button:disabled').count(), 4);
       assert.equal(
         await p.locator('#f-mclass [data-v="4"]').isVisible(),

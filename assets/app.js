@@ -1746,6 +1746,17 @@ var DEFAULTS = {dateFrom:"",dateTo:"", rankSource: "archive", neutralFilter: "an
                  marginMin: null, marginMax: null, oppRankMin: null,
                  oppRankMax: null };
 
+// Respect a shared link even when the visitor prefers the compact panel.
+// Normal filtering must not reopen a group the reader has just collapsed.
+var filterLayoutKey = 'rugby.filterLayout.v1';
+function restoreFilterLayout() {
+  var all = false;
+  try { all = localStorage.getItem(filterLayoutKey) === 'all'; } catch (e) {}
+  document.querySelectorAll('[data-filter-group]').forEach(function (group) {
+    var active = group.querySelector('.filter-group-count').textContent;
+    group.open = all || group.dataset.filterGroup === 'who' || Boolean(active);
+  });
+}
 function renderChips() {
   var list = activeFilters();
   var groupKeys = {
@@ -1839,6 +1850,12 @@ function renderAnalysis(a) {
   /* Phone only: the filter panel is collapsed by default there, so the count
      has to be visible on the bar or an active filter becomes invisible and
      the row count looks wrong. */
+  var trigger = document.getElementById("filtertoggle");
+  if (trigger) {
+    trigger.setAttribute("aria-describedby", "filtercount");
+    if (bits.length) trigger.dataset.count = bits.length;
+    else delete trigger.dataset.count;
+  }
   var fc = document.getElementById("filtercount");
   if (fc) {
     fc.textContent = bits.length
@@ -2040,6 +2057,7 @@ function countPresent(field) {
 function init() {
   ['collapse', 'expand'].forEach(function (action) {
     document.getElementById(action + '-filter-groups').addEventListener('click', function () {
+      try { localStorage.setItem(filterLayoutKey, action === 'expand' ? 'all' : 'compact'); } catch (e) {}
       document.querySelectorAll('[data-filter-group]').forEach(function (group) {
         group.open = action === 'expand';
       });
@@ -2244,6 +2262,17 @@ function init() {
     observeRowGeometry();
   }
   wrap.addEventListener("scroll", paint, { passive: true });
+  // Rapid Tab repeats can reach the edge of the rendered rows before the
+  // browser delivers its queued scroll event. Supply the next real row now.
+  // Leave Tab to the browser, including at both ends of the filtered list.
+  wrap.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab" || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+    var row = e.target.closest(".trow, .detail-table-row");
+    if (!row || row.parentNode !== bodyEl) return;
+    if (e.shiftKey ? row.previousElementSibling : row.nextElementSibling) return;
+    var pos = focusedMatchPosition();
+    if (pos >= 0 && (e.shiftKey ? pos > 0 : pos + 1 < view.length)) paint();
+  });
   document.addEventListener('rugby-reference-change', paint);
   /* Re-read the row height before repainting: crossing the phone breakpoint
      changes it, and painting on stale numbers is how a virtual table tears. */
@@ -2376,6 +2405,7 @@ function init() {
   readHash();
   syncControls();
   refresh();
+  restoreFilterLayout();
 
   document.getElementById("loading").hidden = true;
   document.getElementById("app").hidden = false;
@@ -2564,6 +2594,7 @@ window.addEventListener("hashchange", function () {
   if (!readHash(raw)) { writeHash(); return; }
   syncControls();
   refresh();
+  restoreFilterLayout();
   openLinkedMatch(raw);
 });
 

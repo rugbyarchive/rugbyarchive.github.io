@@ -18,6 +18,7 @@ const assert = require('node:assert/strict');
       await p.waitForFunction(() => window.__ARCHIVE);
       assert.equal(await p.locator('#location-coverage-note').count(), 1);
       if (width < 701) await p.locator('#filtertoggle').click();
+      await p.locator('#expand-filter-groups').click();
       for (const id of ['f-country', 'f-city', 'f-venue'])
         assert.equal(
           await p.locator('#' + id).getAttribute('aria-describedby'),

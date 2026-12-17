@@ -24,15 +24,34 @@
       var dialog=add(document.body,make('dialog','mobile-filters'));
       dialog.setAttribute('aria-label','Filter matches');move(filters,dialog);
       var head=filters.querySelector('.filters-head'), body=add(filters,make('div','mobile-filter-fields'));
+      // Use the existing link, with its focus and hash handling, even when Stats is closed.
+      var matchesLink = $('[data-jump-results]');
+      move(matchesLink, $('.filterbar'));
+      function goToMatches() { matchesLink.click(); }
+      on(document, 'click', function (e) {
+        if (e.target.closest('[data-jump-results]') && document.activeElement === $('#tablewrap')) {
+          jump($('#tablewrap'));
+        }
+      });
+      move($('.filter-group-actions'),body);
       add(body,make('p','mobile-filter-note','Results update as you choose. Close keeps your selections.'));
       Array.from(filters.querySelectorAll(':scope > .fgroup')).forEach(function(n){move(n,body);});
       var footer=add(filters,make('div','mobile-filter-footer'));
       function closed(){document.body.classList.remove('filters-open','mobile-modal-open');toggle.setAttribute('aria-expanded','false');toggle.textContent='Filters';toggle.focus({preventScroll:true});}
-      function close(results){dialog.close();closed();if(results)jump($('.results > .tablebar'));}
+      function close(results) {
+        dialog.close();
+        closed();
+        if (!results) return;
+        if ($('#tablewrap').getClientRects().length && $('#tablebody .trow')) goToMatches();
+        else { $('#match-controls').focus({preventScroll:true}); jump($('#match-controls')); }
+      }
       var closeButton=add(head,button('Close',function(){close(false);}));
       closeButton.setAttribute('aria-label','Close filters and keep selections');
       var view=add(footer,button('View results',function(){close(true);}));view.classList.add('mobile-primary');
-      function count(){view.textContent='View '+($('#rowcount')?.textContent||'matching')+' matches';}
+      function count() {
+        var n = $('#rowcount')?.textContent || 'matching';
+        view.textContent = 'View ' + n + (n === '1' ? ' match' : ' matches');
+      }
       var ob=new MutationObserver(count);ob.observe($('#rowcount'),{childList:true,subtree:true,characterData:true});undo.push(function(){ob.disconnect();});count();
       toggle.addEventListener('click',function(e){e.stopImmediatePropagation();document.body.classList.add('filters-open','mobile-modal-open');toggle.setAttribute('aria-expanded','true');dialog.showModal();closeButton.focus();},{capture:true,signal:stop.signal});
       on(dialog,'cancel',function(e){e.preventDefault();close(false);});
@@ -93,8 +112,46 @@
       var back=add(rivalry,button('Back to comparison',function(){jump($('.h2h .pickbar'));}));$('#meethead').before(back);
       var hint=add(rivalry,make('p','mobile-table-hint','Open a match for venue, statistics and sources. Home and away follow the listed fixture.'));$('#meethead').before(hint);
     }
+    var context = $('#tmcontext'), rules = $('#rulenote');
+    if (context && rules) {
+      var summaryLabel = context.querySelector('summary');
+      var oldLabel = summaryLabel.textContent;
+      summaryLabel.textContent = 'Ranking notes, matches and stats';
+      undo.push(function () { summaryLabel.textContent = oldLabel; });
+      move(rules, context);
+      summaryLabel.after(rules);
+      // Surface exceptional dates even when explanatory notes are folded.
+      var warning = add(context.parentNode, make('p', 'rulenote'));
+      warning.setAttribute('role', 'status');
+      context.before(warning);
+      function showWarning() {
+        var message = rules.textContent.match(/(?:Wartime interruption|Warning):.*/);
+        warning.textContent = message ? message[0] : '';
+        warning.hidden = !message || context.open;
+      }
+      var watch = new MutationObserver(showWarning);
+      watch.observe(rules, {childList:true, characterData:true, subtree:true});
+      on(context, 'toggle', showWarning);
+      undo.push(function () { watch.disconnect(); });
+      showWarning();
+    }
     var search=$('.tmoptions #f-find');
-    if(search){var row=add($('#app'),make('label','mobile-team-search'));$('.tmoptions').before(row);add(row,make('span','','Find a team'));move(search,row);var optionsTitle=$('.tmoptions > summary'),oldTitle=optionsTitle.textContent;optionsTitle.textContent='Ranking options and export';undo.push(function(){optionsTitle.textContent=oldTitle;});}
+    if (search) {
+      var line = add($('#app'), make('div', 'mobile-rank-tools'));
+      $('.tmoptions').before(line);
+      var row = add(line, make('label', 'mobile-team-search'));
+      add(row, make('span', '', 'Find a team'));
+      move(search, row);
+      var goRanks = add(line, button('View rankings', function () {
+        var table = $('#tablewrap');
+        table.focus({preventScroll:true});
+        jump(table);
+      }));
+      goRanks.setAttribute('aria-controls','tablewrap');
+      var optionsTitle = $('.tmoptions > summary'), oldTitle = optionsTitle.textContent;
+      optionsTitle.textContent = 'Ranking options and export';
+      undo.push(function () { optionsTitle.textContent = oldTitle; });
+    }
     var sc=$('main.sc');
     if(sc){
       var intro=$('.sc .intro');if(intro){var copy=Array.from(intro.children);add(intro,make('p','','Compare recorded scores under another era’s points system. Complete scoring breakdowns only.'));group(intro,copy,'How this works and limitations');}

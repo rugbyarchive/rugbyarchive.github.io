@@ -6,7 +6,26 @@ for(const width of [390,1440]){
  assert((await p.locator('#match-keyboard-help').innerText()).includes('Escape'));
  assert.equal(await p.locator('#tablewrap').getAttribute('aria-describedby'),'match-keyboard-help');
  await p.locator('.skip-link').first().focus();await p.keyboard.press('Enter');
+ // Delay the scroll event to reproduce key repeat outpacing a frame.
+ await p.evaluate(()=>{
+   window.__visited = [];
+   window.__holdScroll = e => { if(e.target.id==='tablewrap')e.stopImmediatePropagation(); };
+   document.addEventListener('scroll',window.__holdScroll,true);
+   document.addEventListener('focusin',e=>{
+     const id=e.target.id;
+     if(window.__visited.at(-1)!==id)window.__visited.push(id);
+   });
+ });
  for(let i=0;i<(width===1440?120:10);i++)await p.keyboard.press('Tab');
+ const visits=await p.evaluate(()=>{
+   document.removeEventListener('scroll',window.__holdScroll,true);
+   return window.__visited;
+ });
+ assert(visits.every(id=>id.startsWith('exp-')),'Unexpected departure from matches '+visits.slice(-6));
+ assert.equal(new Set(visits).size,width===1440?120:10);
+ await p.keyboard.press('Shift+Tab');
+ assert.equal(await p.evaluate(()=>document.activeElement.id),visits.at(-2));
+ await p.keyboard.press('Tab');
  assert(await p.evaluate(()=>!!document.activeElement.closest('#tablewrap')));
  const before=p.url();const count=await p.locator('#rowcount').innerText();
  await p.keyboard.press('Escape');assert.equal(await p.evaluate(()=>document.activeElement.id),'match-controls');

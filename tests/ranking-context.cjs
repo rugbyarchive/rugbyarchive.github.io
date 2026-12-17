@@ -35,10 +35,11 @@ const assert = require('node:assert/strict');
       await p.evaluate(() => __ARCHIVE.matchDetail(0).html),
       /pre-match ranks include idle sides/,
     );
-    assert.match(
-      await p.locator('button[data-key=margin]').getAttribute('aria-label'),
-      /score/i,
-    );
+    // The accessible name comes from the visible text. Confirm it on the
+    // actual sort control and check that the sort criterion remains clear.
+    const score = p.getByRole('button', {name: /^Score$/i}).and(p.locator('button[data-key=margin]'));
+    assert.equal(await score.count(), 1);
+    assert.match(await score.getAttribute('title'), /winning margin/i);
     await p.goto(url + 'index.html#match=RSA-FRA-2026-11-29-001');
     await p.waitForFunction(
       () => window.__ARCHIVE && __ARCHIVE.linkedRow() >= 0,

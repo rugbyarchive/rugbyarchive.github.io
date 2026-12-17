@@ -29,6 +29,7 @@
 <script src="assets/theme.js?v=17ddb5f92c9146c0" integrity="sha256-F921+SyRRsCbb9o/vZBSAa/X7I4kj2idP1njNRKJeKA= sha256-BJrwsV2q+jenRMH32ZPU3ZafB6zwBJIAYJ7zbBCc5gw=" crossorigin="anonymous"></script>
     <link rel="canonical" href="https://rugbyarchive.github.io/" />
     <link rel="stylesheet" href="assets/mobile.css?v=ccd787a4299f7d15" />
+    <link rel="stylesheet" href="assets/quick-start.css?v=032cc2e4eca1a004" />
     <script
       src="assets/table-accessibility.js?v=362db50b6e6110af"
       defer integrity="sha256-Ni21C25hEK9IgjqUIecoUwSEK13mGux++7ERpC9Aqcw= sha256-hX1wGGee8FyiA4y+aNo6JOJXvDwsmGDviaS9vEEmPkA=" crossorigin="anonymous"></script>
@@ -114,7 +115,7 @@
     </header>
     <section class="tool-heading" aria-labelledby="tool-title">
       <h1 id="tool-title">Super Filter</h1>
-      <p>Find recorded rugby matches by team, date, venue and result.</p>
+      <p>Pick a team to see its record, or browse all matches.</p>
     </section>
 
     <noscript
@@ -151,9 +152,12 @@
           <button type="button" id="reset" class="linkbtn">Clear all</button>
         </div>
 
-        <div class="filter-group-actions"><button type="button" class="linkbtn" id="collapse-filter-groups">Collapse groups</button><button type="button" class="linkbtn" id="expand-filter-groups">Expand groups</button></div>
+        <div class="filter-group-actions">
+          <button type="button" class="linkbtn" id="expand-filter-groups">Show all filters</button>
+          <button type="button" class="linkbtn" id="collapse-filter-groups">Collapse all</button>
+        </div>
         <details class="fgroup filter-group" data-filter-group="who" open>
-          <summary>Who <span class="filter-group-count"></span></summary>
+          <summary>Which team? <span class="filter-group-count"></span></summary>
           <label class="f">
             <span>Team</span>
             <select id="f-team" aria-describedby="team-count-note"></select>
@@ -181,7 +185,7 @@
           <p class="note" id="team-count-note">Numbers beside team names count all archive matches, before other filters.</p>
         </details>
 
-        <details class="fgroup filter-group" data-filter-group="when" open>
+        <details class="fgroup filter-group" data-filter-group="when">
           <summary>When <span class="filter-group-count"></span></summary>
           <div class="f rangerow">
             <span>Years</span>
@@ -334,7 +338,7 @@
           </div>
         </details>
 
-        <details class="fgroup filter-group" data-filter-group="where" open>
+        <details class="fgroup filter-group" data-filter-group="where">
           <summary>Matches played in <span class="filter-group-count"></span></summary>
 <p class="note" id="location-coverage-note">Location filters only return matches with that location recorded. Missing venue details do not mean a match was not played there.</p>
           <label class="f">
@@ -351,12 +355,12 @@
           </label>
         </details>
 
-        <details class="fgroup filter-group" data-filter-group="status" open>
+        <details class="fgroup filter-group" data-filter-group="status">
           <!-- NOT called "Match Type": that is the name of a real column in the
            workbook (Official International, Tour Match, Non-Test fixture ...)
            which will get its own filter once it is populated. Two different
            things must not share a name. -->
-          <summary>Competition and status <span class="filter-group-count"></span></summary>
+          <summary>World Cup, competition and status <span class="filter-group-count"></span></summary>
           <label class="f">
             <span>Competition / tour</span>
             <select id="f-comp" aria-describedby="competition-coverage-note"></select>
@@ -438,7 +442,7 @@
           </div>
         </details>
 
-        <details class="fgroup filter-group" data-filter-group="result" open>
+        <details class="fgroup filter-group" data-filter-group="result">
           <summary>The result <span class="filter-group-count"></span></summary>
           <div class="f">
             <span id="result-label">Result</span>
@@ -839,9 +843,9 @@
     <script src="assets/record-order.js?v=b75a08df9da8d87f" defer integrity="sha256-t1oI352o2H87krWyP3x38Ei84o6RA2Kb73QphZdXvZI= sha256-ftmcYpsL8xkjGwylxD/d5924rzzBhrwD/Uo280Fxb1U=" crossorigin="anonymous"></script>
     <script src="assets/csv-export.js?v=2b5561c4977c9ae7" defer integrity="sha256-K1VhxJd8mudNV3RFB7R2ooC5DeSq+CGOrk19IlbkGmg= sha256-j+oxVntxZlGBZtTwgYkYnkmB3MQ7g9xWN3RP3A8I83U=" crossorigin="anonymous"></script>
     <script src="assets/team-search.js?v=2252cd1e15f70065" defer integrity="sha256-IlLNHhX3AGXHk67hhj2efGjMu40FS+G3UMyB7SLOoX8= sha256-LlF/mv98G+fvJyGJcMBnhY4pkDOR9R+SwJIARMIbDL8=" crossorigin="anonymous"></script>
-    <script src="assets/app.js?v=09a1c114184c23d0" defer integrity="sha256-CaHBFBhMI9CVrTIJpD/2cKT6MGD2ba5xL+aDYKiG+H4= sha256-5nivlanhZd9NA3tpzABr+BD3wHt0BK9jpQ/G7tsCrJY=" crossorigin="anonymous"></script>
+    <script src="assets/app.js?v=7fdb157bfe4d3d14" defer integrity="sha256-f9sVe/5NPRR6qpnqRX2Q2noq42rVfBmiba6Mb+zPSKs= sha256-EsZNscIdD2yFe3V3B/s8+3cYOj/cqRbIFFaO6uezzuo=" crossorigin="anonymous"></script>
     <script src="assets/analytics.js?v=a8221e265d10dc6f" defer integrity="sha256-qCIeJl0Q3G+l80k70DWg3EgGsKnr1Dhi41kA53sgGdo= sha256-8FAWG51ZBIdywVBVk9JDO2UJVL9OG+bOgbf+lBSrDCI=" crossorigin="anonymous"></script>
-    <script src="assets/mobile.js?v=e5c9f50668b6da81" defer integrity="sha256-5cn1Bmi22oE0jH1J3oM4ylaarxAgahphC4fvIGN0mgs= sha256-auGnZxseeyWlV5dV+p+SM82b38JP9OFCs9NFKI02vdo=" crossorigin="anonymous"></script>
+    <script src="assets/mobile.js?v=54f701dd33897025" defer integrity="sha256-VPcB3TOJcCX8vYcE6wzYLoCzwWx1eiNjE8HNyDnbkNA= sha256-r+JS1MH8yTe+FiYUL5GjV0heHp4dc138TGVcWcyd1xw=" crossorigin="anonymous"></script>
   <script src="assets/share-view.js?v=65ed83aab402b0a9" defer integrity="sha256-Ze2DqrQCsKnaZV9bTopLH53UyuKclkxp2HOjsvxx6jE= sha256-E6sMgS9f3hLKYIOnqAYcfvJYY7XfZj6tMFnRZ9SHojc=" crossorigin="anonymous"></script>
   </body>
 </html>
