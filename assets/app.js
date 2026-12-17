@@ -853,6 +853,60 @@ function sideCell(cls, name, won, alignEnd) {
          (alignEnd ? nm + fg : fg + nm) + "</div>";
 }
 
+/* The comparison is valid only while the archive still holds these values.
+   Keep historical changes in the data pipeline. Remove resolved entries. */
+var reviewByMatch = {
+  "AUS-NZL-1929-07-06-001": {
+    current: ["Australia", "New Zealand", 8, 9, "Exhibition Ground", "Sydney", "Australia"],
+    title: "Result and ground under review",
+    note: "World Rugby records Australia beating New Zealand 9–8 at the Sydney Cricket Ground. This archive still counts an 8–9 loss for Australia at the Exhibition Ground. The difference affects totals and reconstructed rankings.",
+    source: "df7d2055-0de1-42b4-85b2-1bbf329d04ba"
+  },
+  "SCO-FRA-1984-03-17-001": {
+    current: ["Scotland", "France", 21, 12, "Parc des Princes", "Paris", "France"],
+    title: "Ground under review",
+    note: "World Rugby places Scotland’s 21–12 win at Murrayfield in Edinburgh. This archive still lists the Parc des Princes in Paris. The sources agree on the score.",
+    source: "766e3aad-06b7-473e-8ba5-2343b0e9e551"
+  },
+  "SCO-IRE-1997-03-01-001": {
+    current: ["Scotland", "Ireland", 38, 10, "Lansdowne Road", "Dublin", "Ireland"],
+    title: "Ground under review",
+    note: "World Rugby places Scotland’s 38–10 win at Murrayfield in Edinburgh. This archive still lists Lansdowne Road in Dublin. The sources agree on the score.",
+    source: "fc387e5a-b3f8-434f-8fa6-cbfe67ff50cd"
+  },
+  "ENG-FRA-1991-10-19-001": {
+    current: ["England", "France", 19, 10, "Parc des Princes", "Paris", "France"],
+    title: "Home side under review",
+    note: "World Rugby lists France first in this quarter-final in Paris. This archive counts England as the home side. Both records give England a 19–10 win. The home designation matters for venue filters and reconstructed rankings.",
+    source: "73bea859-6d86-442e-b0fa-742505b43b5c"
+  },
+  "ENG-SCO-1991-10-26-001": {
+    current: ["England", "Scotland", 9, 6, null, null, null],
+    title: "Home side under review",
+    note: "World Rugby lists Scotland first in this semi-final at Murrayfield in Edinburgh. This archive counts England as the home side. Both records give England a 9–6 win. The home designation matters for venue filters and reconstructed rankings.",
+    source: "7db10f64-83d6-4934-9abc-0a24717900f7"
+  }
+};
+
+function matchReview(r) {
+  var id = r[F.match_id], item = reviewByMatch[id];
+  if (!item || !item.current || r[F.neutral] || r[F.date] !== id.slice(-14, -4)) return null;
+  var c = context(r);
+  var values = [homeName(r), awayName(r), r[F.home_score], r[F.away_score], c.stadium, c.city, c.country];
+  return values.every(function (value, i) { return value === item.current[i]; }) ? item : null;
+}
+
+function reviewHTML(r) {
+  var item = matchReview(r);
+  if (!item) return "";
+  var key = encodeURIComponent(item.source);
+  return '<section class="dgroup wide match-review"><h4>' + esc(item.title) + '</h4>' +
+    '<p class="dnote">' + esc(item.note) + '</p><ul class="dnotes">' +
+    '<li><a href="https://www.world.rugby/beta/en/match/' + key + '" target="_blank" rel="noopener noreferrer">World Rugby match page</a></li>' +
+    '<li><a href="https://api.wr-rims-prod.pulselive.com/rugby/v3/match/' + key + '" target="_blank" rel="noopener noreferrer">World Rugby score and venue data</a></li></ul></section>';
+}
+
+
 function rowHTML(i, k) {
   var r = ROWS[i];
   var hs = r[F.home_score], as = r[F.away_score];
@@ -860,8 +914,10 @@ function rowHTML(i, k) {
   var hw = hs > as, aw = as > hs;
   var isOpen = !!open[i];
   var c = context(r);
+  var review = matchReview(r);
   var cells = '<div role="cell" class="c-date"><time datetime="' + r[F.date] + '">' +
-              rowDate(r[F.date]) + "</time>" + window.RUGBY_SAFE.dateMarker(r[F.date_guessed]) + "</div>";
+              rowDate(r[F.date]) + "</time>" + window.RUGBY_SAFE.dateMarker(r[F.date_guessed]) +
+              (review ? '<strong class="review-flag" aria-hidden="true" title="' + esc(review.title) + '">!</strong>' : '') + "</div>";
 
   if (teamView()) {
     var mine = r[F.home] === S.teamI;
@@ -898,7 +954,8 @@ function rowHTML(i, k) {
       ' id="exp-' + esc(r[F.match_id]) + '"' +
       ' aria-expanded="' + isOpen + '" aria-controls="det-' + i + '"' +
       ' aria-label="Show match details for ' + esc(hn) + " versus " +
-      esc(an) + " on " + rowDate(r[F.date]) + '">' +
+      esc(an) + " on " + rowDate(r[F.date]) +
+      (review ? '. ' + esc(review.title) : '') + '">' +
       '<span aria-hidden="true">' + (isOpen ? "−" : "+") + "</span></button></div>";
 
   if (OPT.rank) {
@@ -1245,7 +1302,7 @@ function drawerHTML(i) {
 
   var link = location.pathname + linkHashFor(i);
   return '<div class="drawer" id="det-' + i + '" role="region"' +
-    ' aria-label="Match details">' +
+    ' aria-label="Match details">' + reviewHTML(r) +
     '<section class="dgroup"><h4>Match context</h4>' + ctx + "</section>" +
     '<section class="dgroup"><h4>This archive&rsquo;s ranking at kickoff</h4>' +
       rank + "</section>" +
@@ -2707,6 +2764,12 @@ function exportCSV() {
   if (SC && view.some(function (n) { return ROWS[n][F.date] < (SC.comparison_from || '1891-01-01'); })) {
     details.push(['Early scores', 'Before 1891, recorded figures may represent goals, points or a result marker. See the match details for the scoring unit and disputed results.']);
   }
+  var reviews = [];
+  view.forEach(function (n) {
+    var r = ROWS[n], issue = matchReview(r);
+    if (issue) reviews.push(r[F.match_id] + ' (' + issue.title + ')');
+  });
+  if (reviews.length) details.push(['Records under review', reviews.join('; ') + '. See match details for the sources.']);
   window.RUGBY_CSV.download(out, "nucks-rugby-archive-filtered.csv", details);
 }
 

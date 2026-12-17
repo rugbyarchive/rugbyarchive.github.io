@@ -4909,7 +4909,9 @@ html[data-theme='light'] {
 
 /* Source citations must not inherit the browser's dark-blue default. */
 .match-evidence a,
-.match-evidence a:visited {
+.match-evidence a:visited,
+.match-review a,
+.match-review a:visited {
   color: var(--t-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -5248,7 +5250,8 @@ html[data-theme='light'] .brand-logo {
 @media (max-width: 700px), (pointer: coarse) {
   .drawer [data-reference-panel] a,
   .drawer .report-link,
-  .drawer .match-evidence a {
+  .drawer .match-evidence a,
+  .drawer .match-review a {
     min-height: 44px;
     padding-block: 11px;
   }
