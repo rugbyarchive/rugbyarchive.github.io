@@ -64,10 +64,11 @@
     var script = event.target;
     if (script && script.tagName === 'SCRIPT' && script.integrity) {
       var source = new URL(script.dataset.releaseUrl || script.src, document.baseURI);
-      // The rankings page handles this optional file inline with a pinned retry.
-      // Required scripts and other optional downloads still use release recovery.
-      if (script.dataset.optional === 'true' && source.origin === location.origin &&
-          source.pathname === '/data/rankings-official.js' && document.getElementById('official-status')) return;
+      // These optional tables have their own inline retry with pinned integrity.
+      if (script.dataset.optional === 'true' && source.origin === location.origin) {
+        if (source.pathname === '/data/rankings-official.js' && document.getElementById('official-status')) return;
+        if (source.pathname === '/data/ranking-records.js' && document.getElementById('ranking-records-data')) return;
+      }
       if (source.origin === location.origin) failedResources[source.href] = true;
       window.RUGBY_RELEASE_ERROR(script.dataset.optional === 'true', script.dataset.releaseUrl || script.src);
     }

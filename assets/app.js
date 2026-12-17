@@ -989,10 +989,34 @@ function NA(why) {
   return '<span class="na" title="' + esc(why || "") + '">not applicable</span>';
 }
 
+/* Match-specific readings from the 1882 and 1883 record notes. Fall back
+   to the open question if the result or any recorded event count changes. */
+var earlyScoreReadings = {
+  "WAL-NOEN-1882-01-14-001": ["1,1,1,0,0,0,0,0,1,1,0,0,0,0", "Result disputed", "The archive shows 1–1. Both sides have one recorded try, but only North of England has a conversion. The try counts are level and the goals are unequal. We cannot confirm the scoring unit or the draw."],
+  "ENG-SCO-1882-03-04-001": ["0,1,0,0,0,0,0,0,2,0,0,0,0,0", "Result marker", "Neither team scored a goal. Scotland won on two unconverted tries. The 1 marks the winner."],
+  "SCO-IRE-1882-02-18-001": ["1,0,2,0,0,0,0,0,0,0,0,0,0,0", "Result marker", "Neither team scored a goal. Scotland won on two unconverted tries. The 1 marks the winner."],
+  "SCO-ENG-1883-03-03-001": ["0,1,1,0,0,0,0,0,2,0,0,0,0,0", "Result marker", "Neither team scored a goal. England won by two tries to one. The 1 marks the winner."],
+  "IRE-ENG-1882-02-06-001": ["0,0,2,0,0,0,0,0,2,0,0,0,0,0", "Goals", "Each team scored two unconverted tries. The 0–0 records the goals, and the tries were level too."],
+  "IRE-WAL-1882-01-28-001": ["0,2,1,0,0,0,0,0,4,2,0,0,0,0", "Goals", "Wales converted two of four tries. Ireland’s one try was unconverted. The score gives the goals."],
+  "WAL-ENG-1882-12-16-001": ["0,2,0,0,0,0,0,0,4,2,0,0,0,0", "Goals", "England converted two of four tries. The score gives the goals."],
+  "SCO-WAL-1883-01-08-001": ["3,1,3,3,0,0,0,0,1,1,0,0,0,0", "Goals", "Scotland converted three tries and Wales converted one. The score gives the goals."],
+  "ENG-IRE-1883-02-05-001": ["1,0,4,1,0,0,0,0,1,0,0,0,0,0", "Goals", "England converted one of four tries and Ireland’s try was unconverted. The score gives the goals."],
+  "IRE-SCO-1883-02-17-001": ["0,1,0,0,0,0,0,0,2,1,0,0,0,0", "Goals", "Scotland scored two tries and converted one. The score gives the goals."]
+};
+function earlyScoreNote(row, counts) {
+  if (!SC || row[F.date] >= (SC.comparison_from || '1891-01-01')) return '';
+  var reading = earlyScoreReadings[row[F.match_id]];
+  var signature = [row[F.home_score], row[F.away_score]].concat(counts || []).join(',');
+  var fields = reading && reading[0] === signature ? reading.slice(1) :
+    ['Scoring unit under review', 'The recorded score is preserved as supplied. Early records can show goals, points or a marker for the winning side.'];
+  return '<p class="dnote early-score-note"><strong>' + esc(fields[0]) +
+    '.</strong> ' + esc(fields[1]) + '</p>';
+}
+
 function scoringBlock(r, i) {
-  var b = BREAK[i];
+  var b = BREAK[i], earlyNote = earlyScoreNote(r, b);
   if (!b || !SC) {
-    return '<section class="dgroup"><h4>Scoring breakdown</h4>' +
+    return '<section class="dgroup"><h4>Scoring breakdown</h4>' + earlyNote +
       '<p class="none">No try-and-kick breakdown is recorded for this match, ' +
       'so its score cannot be restated in another era\'s points. ' +
       fmtNum(Object.keys(BREAK).length) + ' of the ' + fmtNum(D.rows.length) +
@@ -1008,7 +1032,7 @@ function scoringBlock(r, i) {
   ];
   var head = "<tr><th>Side</th>" + BD_HEAD.slice(0, HALF).map(function (h) {
     return "<th>" + h + "</th>";
-  }).join("") + "<th>Total</th>" +
+  }).join("") + (earlyNote ? "<th>Score</th>" : "<th>Total</th>") +
     (checkable ? "<th>Adds up?</th>" : "") + "</tr>";
   /* A GOAL FROM A MARK IS THE ONE FIGURE THAT MAY BE ABSENT rather than nil on
      an otherwise complete breakdown, and printing "·" for it said "none were
@@ -1050,7 +1074,7 @@ function scoringBlock(r, i) {
       (eraYear !== y ? ' applicable to this match' : '') + '. A "·" is a zero, not a gap.'
     : (SC.comparison_note || 'Early scoring conventions remain under review; this record is not checked or restated.') +
       ' A "·" is a zero, not a gap.';
-  return '<section class="dgroup wide"><h4>Scoring breakdown</h4>' +
+  return '<section class="dgroup wide"><h4>Scoring breakdown</h4>' + earlyNote +
     '<div class="dscroll"><table>' + head + body + rest + "</table></div>" +
     '<p class="dnote">' + note + "</p></section>";
 }
@@ -2675,12 +2699,16 @@ function exportCSV() {
       window.RUGBY_CSV.rating(r[F.away_rating_before])]
       .concat(bd, [r[F.date_guessed] ? "TRUE" : "FALSE", r[F.match_id]]).map(q).join(","));
   }
-  window.RUGBY_CSV.download(out, "nucks-rugby-archive-filtered.csv", [
+  var details = [
     ['Tool', 'Super Filter'],
     ['Filters', activeFilters().map(function (f) { return f.label; }).join('; ') || 'All recorded matches'],
     ['Result perspective', perspectiveName() || 'Home team'],
     ['Rating precision', 'Two decimal places for exported ratings; calculations retain stored precision']
-  ]);
+  ];
+  if (SC && view.some(function (n) { return ROWS[n][F.date] < (SC.comparison_from || '1891-01-01'); })) {
+    details.push(['Early scores', 'Before 1891, recorded figures may represent goals, points or a result marker. See the match details for the scoring unit and disputed results.']);
+  }
+  window.RUGBY_CSV.download(out, "nucks-rugby-archive-filtered.csv", details);
 }
 
 // expose a tiny hook so the build can be tested from outside the page

@@ -1,22 +1,22 @@
 {
   "index.html": {
-    "sha256": "71c45f2484e39308319ce519852c566b63accf0209ced99ffb1fb14b77159602",
+    "sha256": "5c681235adc07d538b1ab2e532166a9818eda200db3aad30ff2fa0bac9d4e325",
     "lastmod": "2026-12-17"
   },
   "about.html": {
-    "sha256": "8d914d373f14d40901858e23a9610a2667d84c66b9290e2ed35a3d26ca5eb3e0",
+    "sha256": "7162817655f8d637ec978a65465dc394ebac618d5791942c21ba4d2fdfa79e5a",
     "lastmod": "2026-12-17"
   },
   "head-to-head.html": {
-    "sha256": "9cc02db4f4fc274613ccdadf07b0d54f23e6454da2863cb5892382e938eda77d",
+    "sha256": "fb04a5c97cf0aa5ed52520b2c0581af81e20237d62b3926d3b2963f7efed49ae",
     "lastmod": "2026-12-17"
   },
   "rankings.html": {
-    "sha256": "b2ee44a58980fcc51f00bf516eb629d9e1178994d90b9760f33e2620ab17cf36",
+    "sha256": "799971a2e8c32d0a618f258816c490d3b38cc5c0da3ae44241c9b7c5d194c1d3",
     "lastmod": "2026-12-17"
   },
   "scoring.html": {
-    "sha256": "dd5b08dd6abaf73d68333d957a4b532af956244456bbadcf595a37f527126467",
+    "sha256": "2d2bc527b192a52424bb94c53013539cc305a4de530c61792745071c80371913",
     "lastmod": "2026-12-17"
   },
   "discover.html": {

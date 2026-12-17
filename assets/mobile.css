@@ -154,3 +154,9 @@
  .h2h.meetings-enlarged .mobile-meeting-side small{display:block;width:auto}
  .h2h.meetings-enlarged .mobile-meeting>a{white-space:normal;overflow-wrap:anywhere;height:auto;text-align:center}
 }
+
+/* Keep the recorded score visible beside the early try and kick counts. */
+@media (max-width: 380px) {
+  .mobile-match-content .drawer .early-score-note + .dscroll th { letter-spacing: normal; }
+  .mobile-match-content .drawer .early-score-note + .dscroll td:first-child { overflow-wrap: anywhere; }
+}
