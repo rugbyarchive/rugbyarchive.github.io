@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const anchor =
-    document.getElementById('export') || document.getElementById('today');
+    document.querySelector('.export-help') || document.getElementById('export') || document.getElementById('today');
   if (!anchor) return;
   const button = document.createElement('button');
   button.type = 'button';

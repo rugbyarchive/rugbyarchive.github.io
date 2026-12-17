@@ -5069,11 +5069,20 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 /* CSV is the complete print route for virtualised result tables. */
 .export-help {
   display: inline-flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
   min-height: 44px;
   padding: 4px 8px;
   font: 12px/1.4 var(--mono);
   color: var(--t-team);
+}
+.export-help #export-reuse {
+  font-weight: 600;
 }
 .print-guidance { display: none; }
 @media print {

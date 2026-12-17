@@ -59,7 +59,7 @@
       var cards=$('.analysis .cards');if(cards){var extras=Array.from(cards.children).slice(4);if(extras.length)group(cards,extras,'Records, streaks and rankings');}
       var analysis=$('#analysis');if(analysis)add(analysis,button('Back to matches',function(){if(document.body.classList.contains('stats-open'))$('#statstoggle').click();jump($('.results > .tablebar'));}));
       var actions=$('.results > .tablebar .tablebar-right');
-      if(actions)group(actions,[$('#expandall'),$('#export')].filter(Boolean),'More actions');
+      if(actions)group(actions,[$('#expandall'),$('#export'),actions.querySelector('.export-help')].filter(Boolean),'More actions');
       /* Render the same sourced details independently of the virtual list.
          Opening a phone panel never inserts/measures a drawer in that list. */
       var panel=add(document.body,make('dialog','mobile-match'));
