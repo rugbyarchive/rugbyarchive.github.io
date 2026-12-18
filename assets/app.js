@@ -859,8 +859,17 @@ function statusText(r) {
                             : "Not a full international")) +
     " · " + (r[F.eligible] ? "this result moved both world ratings"
                            : "no rating moved") +
-    (r[F.neutral] ? " · played at a neutral ground, so Home and Away are the "
+    (medellinHostReview(r) ? " · Colombia hosted this game. The neutral designation is under review" :
+     r[F.neutral] ? " · played at a neutral ground, so Home and Away are the "
                     + "fixture as listed" : "") + " " + statusBasis(r);
+}
+
+function medellinHostReview(r) {
+  if (!r || r[F.match_id] !== 'VEN-COL-2024-09-29-001' || !r[F.neutral] ||
+      r[F.date] !== '2024-09-29' || r[F.home_score] !== 5 || r[F.away_score] !== 50) return false;
+  var c = context(r);
+  return homeName(r) === 'Venezuela' && awayName(r) === 'Colombia' &&
+    c.country === 'Colombia' && c.city === 'Medellin' && c.stadium === 'Estadio Cincuentenario';
 }
 
 function statusChips(r) {
@@ -884,7 +893,9 @@ function statusChips(r) {
           + "excluded from the archive ranking calculation."
         : "No rating moved: the rankings only change when both sides are "
           + "countries.") + '">No rating change</span>';
-  if (r[F.neutral]) {
+  if (medellinHostReview(r)) {
+    out += '<span class="st st-neutral" title="Colombia hosted this game. The neutral designation is under review.">Neutral?</span>';
+  } else if (r[F.neutral]) {
     out += '<span class="st st-neutral" title="Played at a neutral ground, so ' +
            'the Home and Away columns are fixture ordering only">Neutral</span>';
   }
@@ -1601,7 +1612,9 @@ function drawerHTML(i) {
           + "is excluded from the archive ranking calculation."
         : "no rating moved. A match changes the rankings only when both sides "
           + "are countries.")));
-  if (r[F.neutral]) {
+  if (medellinHostReview(r)) {
+    notes.push("The current reconstruction gives neither team home advantage, although Colombia hosted the game.");
+  } else if (r[F.neutral]) {
     notes.push("Played at a neutral ground, so Home and Away here are the " +
       "fixture as listed and carry no home advantage.");
   }
@@ -3090,6 +3103,17 @@ function exportCSV() {
   function selectedCrowd(id, expected) {
     var i = rowForExcel(id);
     return i >= 0 && view.indexOf(i) >= 0 && ROWS[i][F.attendance] === expected;
+  }
+  if (selectedCrowd('CHL-BRA-2024-10-06-001', null)) {
+    var pintana = ROWS[rowForExcel('CHL-BRA-2024-10-06-001')];
+    if (pintana[F.date] === '2024-10-06' && context(pintana).stadium === 'Estadio Municipal de La Pintana' &&
+        homeName(pintana) === 'Chile' && awayName(pintana) === 'Brazil') {
+      details.push(['La Pintana crowd', 'Chile v Brazil on 6 October 2024. Vilas Radio reported more than 10,000 spectators. Emol lists a 5,000 capacity. The attendance is disputed.']);
+    }
+  }
+  var medellin = rowForExcel('VEN-COL-2024-09-29-001');
+  if (medellin >= 0 && view.indexOf(medellin) >= 0 && medellinHostReview(ROWS[medellin])) {
+    details.push(['Medellín venue', 'Colombia hosted Venezuela on 29 September 2024. The archive treats the match as neutral. This is under review.']);
   }
   if (selectedCrowd('ESP-URY-2024-11-09-001', 3800)) {
     details.push(['Madrid crowd', 'Spain v Uruguay on 9 November 2024 drew an estimated 3,800 spectators.']);
