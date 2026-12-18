@@ -101,6 +101,19 @@ const assert = require('node:assert/strict');
       await p.click('#previous');
       assert.equal(await p.inputValue('#datebox'), '2022-11-20');
     }
+    // The first World Rugby matchday has four fixtures but no preceding matchday.
+    await p.fill('#datebox', '2003-10-06');
+    await p.dispatchEvent('#datebox', 'change');
+    assert(await p.isDisabled('#previous'));
+    await p.click('#next');
+    assert.equal(await p.inputValue('#datebox'), '2003-10-08');
+    assert(await p.isDisabled('#previous'));
+    await p.selectOption('#step-unit', 'match');
+    assert(await p.isEnabled('#previous'));
+    await p.click('#previous');
+    assert.match(await p.textContent('#step-status'), /After match 3 of 4/);
+    await p.selectOption('#step-unit', 'day');
+    assert(await p.isDisabled('#previous'));
     await p.goto(url + 'rankings.html?latest=1#source=world');
     await p.waitForFunction(() => window.__TM?.state().source === 'world');
     const world = await p.evaluate(() => __TM.top(10));

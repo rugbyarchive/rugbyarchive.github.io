@@ -654,7 +654,9 @@ function syncTimeline(index){
   setText('step-status', status);
   var previous = document.getElementById('previous'), next = document.getElementById('next');
   var focused = document.activeElement;
-  previous.disabled = calendarUnit() ? S.day <= bounds()[0] : index <= 0 && !between;
+  // A matchday can contain several fixtures. Only match mode can go back within the day.
+  var previousIndex = S.unit === 'day' ? first : index;
+  previous.disabled = calendarUnit() ? S.day <= bounds()[0] : previousIndex <= 0 && !between;
   next.disabled = calendarUnit() ? S.day >= bounds()[1] : index >= days.length - 1;
   // At either boundary, disabling a focused control would drop focus to the page body.
   if ((focused === previous || focused === next) && focused.disabled) {
