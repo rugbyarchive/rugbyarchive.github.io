@@ -921,9 +921,31 @@ var reviewByMatch = {
 };
 
 // Check both records. A later correction, merge or alias retires the warning.
+// The related France records provide context only. Do not flag them in totals or exports.
+var franceTourLinks = Object.create(null);
+[["NORTHL-BISL-1993-06-08-001", "NORTHL-FRA-1994-06-09-001", ["Northland", "British Lions", 23, 28, null, "Whangarei", "New Zealand"],
+  ["Northland", "France", 23, 28, null, "Whangarei", "New Zealand"], "The Lions’ 1993 results list no such fixture. The France tour record shows Northland 23–28 France in Whangarei on 9 June 1994. The first yearbook lists 8 June. We use the date in the later match report. Both entries still count in archive totals. Neither affects the rankings.", "9 June 1994"],
+  ["NHRB-BISL-1993-06-11-001", "NHRB-FRA-1994-06-12-001", ["North Harbour", "British Lions", 27, 23, null, "Auckland", "New Zealand"],
+  ["North Harbour", "France", 27, 23, null, "Auckland", "New Zealand"], "The Lions’ 1993 results list no such fixture. The France tour record shows North Harbour 27–23 France in Auckland on 12 June 1994. The first yearbook lists 11 June. We use the date in the later match report. Both entries still count in archive totals. Neither affects the rankings.", "12 June 1994"],
+  ["WRBU-BISL-1993-06-15-001", "WRBU-FRA-1994-06-15-001", ["Wairarapa-Bush", "British Lions", 9, 53, null, "Masterton", "New Zealand"],
+  ["Wairarapa-Bush", "France", 9, 53, null, "Masterton", "New Zealand"], "The Lions’ 1993 results list no such fixture. The France tour record shows Wairarapa-Bush 9–53 France in Masterton on 15 June 1994. Both entries still count in archive totals. Neither affects the rankings.", "15 June 1994"],
+  ["NZLX-BISL-1993-06-18-001", "NZLX-FRA-1994-06-18-001", ["New Zealand XV", "British Lions", 25, 33, null, "Wanganui", "New Zealand"],
+  ["New Zealand XV", "France", 25, 33, null, "Wanganui", "New Zealand"], "The Lions’ 1993 results list no such fixture. The France tour record shows New Zealand XV 25–33 France in Wanganui on 18 June 1994. Both entries still count in archive totals. Neither affects the rankings.", "18 June 1994"],
+  ["NELS-BISL-1993-06-22-001", "NELS-FRA-1994-06-22-001", ["Nelson-Bays", "British Lions", 18, 46, null, "Nelson", "New Zealand"],
+  ["Nelson-Bays", "France", 18, 46, null, "Nelson", "New Zealand"], "The Lions’ 1993 results list no such fixture. The France tour record shows Nelson-Bays 18–46 France in Nelson on 22 June 1994. Both entries still count in archive totals. Neither affects the rankings.", "22 June 1994"],
+  ["HSBA-BISL-1993-06-29-001", "HSBA-FRA-1994-06-29-001", ["Hawke's Bay", "British Lions", 30, 25, null, "Napier", "New Zealand"],
+  ["Hawke's Bay", "France", 30, 25, null, "Napier", "New Zealand"], "The Lions’ 1993 results list no such fixture. The France tour record shows Hawke's Bay 30–25 France in Napier on 29 June 1994. Both entries still count in archive totals. Neither affects the rankings.", "29 June 1994"]].forEach(function (pair) {
+  var id = pair[0], france = pair[1];
+  reviewByMatch[id] = {
+    title: "Tour attribution under review", current: pair[2], note: pair[4],
+    comparison: france, dateLabel: pair[5], expected: {current: pair[3], comparison: id}
+  };
+  franceTourLinks[france] = id;
+});
+
 function reviewMatchesRow(r, id, item) {
   if (!r || !item || !item.current || r[F.match_id] !== id || r[F.neutral] ||
-      r[F.date] !== id.slice(-14, -4) || (item.related && r[F.eligible])) return false;
+      r[F.date] !== id.slice(-14, -4) || ((item.related || item.comparison) && r[F.eligible])) return false;
   var c = context(r);
   var values = [homeName(r), awayName(r), r[F.home_score], r[F.away_score], c.stadium, c.city, c.country];
   return values.every(function (value, i) { return value === item.current[i]; });
@@ -932,6 +954,7 @@ function reviewMatchesRow(r, id, item) {
 function matchReview(r) {
   var id = r[F.match_id], item = reviewByMatch[id];
   if (!item || !reviewMatchesRow(r, id, item)) return null;
+  if (item.comparison && !reviewMatchesRow(ROWS[rowForExcel(item.comparison)], item.comparison, item.expected)) return null;
   if (item.related) {
     var other = reviewByMatch[item.related];
     if (!other || other.related !== id ||
@@ -941,8 +964,25 @@ function matchReview(r) {
 }
 
 function reviewHTML(r) {
+  var reviewId = franceTourLinks[r[F.match_id]];
+  if (reviewId) {
+    var linked = ROWS[rowForExcel(reviewId)];
+    if (!linked || !matchReview(linked)) return "";
+    return '<section class="dgroup wide tour-context"><h4>Related tour record</h4>' +
+      '<p class="dnote">The archive also lists this result under the Lions in 1993. That entry is under review.</p>' +
+      '<ul class="dnotes"><li><a href="index.html#match=' + encodeURIComponent(reviewId) +
+      '">See the disputed Lions entry</a></li></ul></section>';
+  }
   var item = matchReview(r);
   if (!item) return "";
+  if (item.comparison) {
+    return '<section class="dgroup wide match-review"><h4>' + esc(item.title) + '</h4>' +
+      '<p class="dnote">' + esc(item.note) + '</p><ul class="dnotes"><li><a href="index.html#match=' +
+      encodeURIComponent(item.comparison) + '">Compare with France on ' + esc(item.dateLabel) + '</a></li>' +
+      '<li><a href="https://www.lionsrugby.com/en/history/historic-results/historic-results-1993" target="_blank" rel="noopener noreferrer">Lions results for 1993</a></li>' +
+      '<li><a href="https://ferugby.es/wp-content/uploads/2020/03/Bolet%C3%ADn-0-02-10-1994.pdf#page=15" target="_blank" rel="noopener noreferrer">Spanish federation bulletin, France tour (PDF, page 15)</a></li></ul>' +
+      '<p class="dnote">Rothmans Rugby Union Yearbook 1994–95, pages 21 and 76, and 1995–96, pages 70–73.</p></section>';
+  }
   var key = encodeURIComponent(item.source);
   var related = item.related ? '<li><a href="index.html#match=' + encodeURIComponent(item.related) +
     '">Compare with ' + esc(reviewByMatch[item.related].current[0]) + '</a></li>' : '';
