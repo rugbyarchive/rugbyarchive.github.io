@@ -18,7 +18,18 @@ for(const width of [320,1440]) for(const theme of ['terminal','light']) {
  const archive=await p.evaluate(()=>__TM.view().map(x=>[x.id,x.rank]));const a=new Map(archive);
  const paired=world.filter(x=>a.has(x[0]));assert.equal(paired.length,100);assert.equal(archive.length,130);
  assert.equal(world.filter(x=>x[1]<=20&&a.has(x[0])&&Math.abs(a.get(x[0])-x[1])<=1).length,20);
- assert.equal(paired.reduce((n,x)=>n+Math.abs(a.get(x[0])-x[1]),0)/paired.length,10.6);
+ const dated = csv.trim().split(/\r?\n/).slice(1);
+ const teamNames = await p.evaluate(() => window.RUGBY_RANKINGS.teams);
+ const total = paired.reduce((n,x)=>n+Math.abs(a.get(x[0])-x[1]),0);
+ assert.equal((total/paired.length).toFixed(1),'10.6');
+ assert.equal(dated.length,world.length);
+ for (const [i,[id,rank]] of world.entries()) {
+   const active=a.get(id);
+   const name=teamNames[id];
+   const field=/[",\r\n]/.test(name)?'"'+name.replace(/"/g,'""')+'"':name;
+   const gap=active==null?'':Math.abs(active-rank);
+   assert.equal(dated[i],['2026-11-30',field,rank,active??'',gap].join(','));
+ }
  await p.close();
 }
 console.log('PASS ranking comparison: stated cohort and arithmetic match dated tables; CSV114teams; native disclosure, links and320/1440 layout in both themes');

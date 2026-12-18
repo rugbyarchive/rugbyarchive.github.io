@@ -928,6 +928,11 @@ function init() {
   window.addEventListener('hashchange', function () {
     readRankingLink();
   });
+  // Rejected links are replaced with the current URL. Back and Forward
+  // can then move between identical fragments without a hashchange.
+  window.addEventListener('popstate', function () {
+    if (rejectedViewUrl === location.href) rankingLinkNotice('');
+  });
   rankingLinksReady=true;sourceControls();refresh();
   document.getElementById("loading").hidden = true;
   document.getElementById("app").hidden = false;
@@ -938,7 +943,9 @@ function init() {
    Parse the complete link before changing state, including real calendar dates. */
 // Rankings share state is validated before changing the view.
 var rankingLinksReady=false,rankingLinkBusy=false;
+var rejectedViewUrl = null;
 function rankingLinkNotice(message){
+ rejectedViewUrl = null;
  var el=document.getElementById('ranking-link-notice');
  if(!el){el=document.createElement('p');el.id='ranking-link-notice';el.className='rulenote';el.setAttribute('role','alert');document.querySelector('.tool-heading').after(el);}
  el.textContent=message;el.hidden=!message;
@@ -952,6 +959,7 @@ function rejectRankingLink(message) {
   document.getElementById('official-status').hidden = true;
   rankingLinkNotice(message);
   writeRankingLink();
+  rejectedViewUrl = location.href;
   return false;
 }
 function writeRankingLink(push){

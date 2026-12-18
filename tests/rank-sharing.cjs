@@ -86,6 +86,16 @@ const assert = require('node:assert/strict');
     assert.equal(p.url(), retained);
     await p.evaluate(() => document.getElementById('copy-view-link').click());
     assert.equal(await p.evaluate(() => window.copiedViewLink), retained);
+    // History can now contain two consecutive copies of the retained URL.
+    // The rejection belongs to the attempted navigation only.
+    await p.goBack();
+    await p.locator('#ranking-link-notice').waitFor({ state: 'hidden' });
+    assert.equal(p.url(), retained);
+    assert.deepEqual(await p.evaluate(() => __TM.top(12)), old);
+    await p.goForward();
+    assert.equal(p.url(), retained);
+    assert.deepEqual(await p.evaluate(() => __TM.top(12)), old);
+    assert.equal(await p.locator('#ranking-link-notice').isVisible(), false);
     // A delayed snapshot must not overwrite a later rejected link.
     let release;
     const pending = new Promise((resolve) => { release = resolve; });
