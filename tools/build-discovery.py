@@ -34,18 +34,45 @@ def current_reviews(site, data):
                        check=True,capture_output=True,encoding='utf-8',timeout=60)
  return json.loads(result.stdout)
 
-def review_panel(rows, fields, lookups, reviews):
- def name(row,side):
+def review_link(row, fields, lookups, reviews):
+ def name(side):
   era=row[fields[side+'_as']]
   return lookups['team_era'][era] if era is not None else lookups['teams'][row[fields[side]]]
- links=[]
- for row in rows:
+ key=row[fields['match_id']]
+ teams=html.escape(name('home')+' v '+name('away'))
+ link='index.html#match='+quote(key,safe='')
+ label=teams+', '+date_markup(row[fields['date']])
+ return f'<a href="{link}">{label}</a> · {html.escape(reviews[key])}'
+
+def build_ranking_reviews(site, data, fields, reviews):
+ # Bind the archive's current-value checks to this release's compact replay.
+ # With zero-based steps, an eligible fixture can count without exchanging points.
+ core=json.loads((site/'data/rankings-core.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
+ order=core['sets']['official_no_lions']['rows']
+ if order != [i for i,r in enumerate(data['rows']) if r[fields['eligible']]]:
+  raise ValueError('Ranking eligibility and archive order differ')
+ items=[]
+ epoch=date.fromisoformat(core['epoch'])
+ for step,index in enumerate(order):
+  row=data['rows'][index]
   key=row[fields['match_id']]
   if key not in reviews: continue
-  teams=html.escape(name(row,'home')+' v '+name(row,'away'))
-  link='index.html#match='+quote(key,safe='')
-  label=teams+', '+date_markup(row[fields['date']])
-  links.append(f'<li><a href="{link}">{label}</a> · {html.escape(reviews[key])}</li>')
+  expected=[(date.fromisoformat(row[fields['date']])-epoch).days]
+  expected += [row[fields[k]] for k in ('home','away','home_score','away_score')]
+  if core['matches'][index]!=expected or any(core['teams'][k]!=data['lookups']['teams'][k] for k in expected[1:3]):
+   raise ValueError('Ranking step differs from the reviewed match '+key)
+  link=review_link(row,fields,data['lookups'],reviews)
+  items.append(f'<li data-step="{step}">{link}</li>')
+ page=site/'rankings.html'
+ text=page.read_text(encoding='utf-8')
+ section='\n'.join(reversed(items))
+ updated,n=re.subn(r'(<ul id="ranking-review-list">).*?(</ul>)',
+                   lambda m:m[1]+section+m[2],text,flags=re.S)
+ if n!=1: raise ValueError('Missing ranking review list')
+ if text!=updated: page.write_text(updated,encoding='utf-8',newline='\n')
+
+def review_panel(rows, fields, lookups, reviews):
+ links=['<li>'+review_link(r,fields,lookups,reviews)+'</li>' for r in rows if r[fields['match_id']] in reviews]
  if not links: return ''
  count='1 match' if len(links)==1 else f'{len(links)} matches'
  return ('<details class="discovery-reviews">'
@@ -69,6 +96,7 @@ def build(site):
  specs=[('team/'+name.lower().replace(' ','-')+'.html',name,None) for name in selected_teams]
  specs += [('rivalry/japan-fiji.html','Japan','Fiji'),('rivalry/france-new-zealand.html','France','New Zealand'),('rivalry/australia-south-africa.html','Australia','South Africa')]
  reviews=current_reviews(site,data)
+ build_ranking_reviews(site,data,f,reviews)
  pages=[]
  for filename,a,b in specs:
   ai=teams.index(a);bi=teams.index(b) if b else None

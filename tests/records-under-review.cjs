@@ -244,6 +244,46 @@ const cases = [
     }
     await reader.close();
     console.log('PASS team and rivalry disclosures with JavaScript off');
+    const replay=await browser.newPage({viewport:{width:390,height:850},acceptDownloads:true});
+    replay.on('pageerror',e=>errors.push(e.message));
+    await replay.route(/cloudflareinsights|formspree/,r=>r.abort());
+    await replay.goto(base+'rankings.html#source=archive&date=1999-10-31');
+    await replay.waitForFunction(()=>!!window.__TM);
+    const region=replay.locator('#ranking-reviews');
+    const reviewKeys=()=>region.locator('li:not([hidden]) a').evaluateAll(links=>links.map(a=>a.hash.slice(7)));
+    assert(await region.isVisible());
+    await region.locator('summary').focus();
+    await replay.keyboard.press('Enter');
+    assert((await reviewKeys()).includes('FRA-NZL-1999-10-31-001'));
+    const rankingLink=await region.locator('a:visible').first().evaluate(a=>{
+          const luminance=rgb=>rgb.match(/\d+/g).slice(0,3).reduce((total,n,i)=>{
+            const c=Number(n)/255;
+            return total+[0.2126,0.7152,0.0722][i]*(c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4);
+          },0);
+          let p=a;
+          while(p&&getComputedStyle(p).backgroundColor.endsWith(', 0)'))p=p.parentElement;
+          const [lo,hi]=[luminance(getComputedStyle(a).color),luminance(getComputedStyle(p).backgroundColor)].sort((x,y)=>x-y);
+          return {contrast:(hi+0.05)/(lo+0.05),height:a.getBoundingClientRect().height};
+    });
+    assert(rankingLink.contrast>=4.5 && rankingLink.height>=44, JSON.stringify(rankingLink));
+    for (const [date,find,expected] of [
+      ['1929-07-05','',[]], ['1929-07-06','',['AUS-NZL-1929-07-06-001']],
+      ['1999-10-31','France',['FRA-NZL-1999-10-31-001','ENG-FRA-1991-10-19-001','SCO-FRA-1984-03-17-001']],
+      ['1999-10-31','No side by this name',[]],
+      ['1994-05-18','Portugal',['PRT-WAL-1994-05-18-001']]
+    ]) {
+      await replay.evaluate(({date,find})=>__TM.set({date,find}),{date,find});
+      assert.equal(await region.isVisible(),!!expected.length);
+      assert.deepEqual(await reviewKeys(),expected);
+      const dl=replay.waitForEvent('download');
+      await replay.locator('#export').evaluate(el=>el.click());
+      const csv=require('node:fs').readFileSync(await(await dl).path(),'utf8');
+      const note=csv.split(/\r?\n/).find(s=>s.startsWith('Records under review,'));
+      assert.equal(!!note,!!expected.length);
+      assert.deepEqual((note||'').match(/[A-Z0-9]+-[A-Z0-9]+-\d{4}-\d\d-\d\d-\d{3}/g)||[],expected);
+    }
+    await replay.close();
+    console.log('PASS ranking disclosure and export scope');
     assert.deepEqual(errors,[]);
     console.log('PASS export notices match the selected records');
   } finally {await browser.close();}

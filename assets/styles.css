@@ -3267,7 +3267,26 @@ main.about {
   font-size: clamp(27px, 4vw, 42px);
   color: var(--t-score);
 }
-.about .discovery-reviews {
+#ranking-reviews {
+  margin: 0;
+  border-block-end: 1px solid var(--line);
+}
+#ranking-reviews a {
+  color: var(--t-accent);
+  text-underline-offset: 0.18em;
+}
+@media (max-width: 700px) {
+  #ranking-reviews a {
+    min-height: 44px;
+    padding-block: 11px;
+    line-height: 1.5;
+  }
+}
+#ranking-review-note {
+  margin: 6px 14px 8px;
+  font-size: 0.94em;
+}
+.discovery-reviews {
   color: var(--ink);
   background: var(--panel);
   border-inline-start: 3px solid var(--t-accent);
@@ -3275,21 +3294,21 @@ main.about {
   overflow-wrap: anywhere;
   margin-block: 16px;
 }
-.about .discovery-reviews > summary {
+.discovery-reviews > summary {
   cursor: pointer;
   padding: 11px 14px;
   font-weight: 600;
 }
-.about .discovery-reviews > summary:focus-visible {
+.discovery-reviews > summary:focus-visible {
   outline: 2px solid var(--t-accent);
   outline-offset: 2px;
 }
-.about .discovery-reviews ul {
+.discovery-reviews ul {
   margin: 0;
   padding: 0 14px 12px 32px;
 }
-.about .discovery-reviews li + li { margin-block-start: 6px; }
-.about .discovery-reviews a {
+.discovery-reviews li + li { margin-block-start: 6px; }
+.discovery-reviews a {
   display: inline-block;
   max-width: 100%;
   padding-block: 6px;

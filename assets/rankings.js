@@ -307,9 +307,37 @@ function activeTable(table, day) {
   out.order=table.order.filter(function(t){return day-table.last[t]<=DORMANT_DAYS;});
   out.order.forEach(function(t,i){pos[t]=i+1;});out.pos=pos;return out;
 }
+// The replay cursor is one past the last counted match. The latest points
+// change may be earlier, so it cannot tell us which reviews to include.
+var reviewBox = document.getElementById("ranking-reviews");
+var reviewEntries = Array.from(reviewBox.querySelectorAll("li[data-step]"));
+var selectedReviews = [];
+function showRankingReviews(cursor) {
+  var teamIds = S.find ? new Set(rows.map(function (row) { return row.id; })) : null;
+  var included = SETS[setKey(S.mode, S.lions)].rows;
+  selectedReviews = reviewEntries.filter(function (entry) {
+    var step = Number(entry.dataset.step), match = M[included[step]];
+    var show = step < cursor && rows.length > 0 &&
+      (!teamIds || teamIds.has(match[1]) || teamIds.has(match[2]));
+    if (entry.hidden === show) entry.hidden = !show;
+    return show;
+  });
+  var count = selectedReviews.length;
+  if (!count) reviewBox.open = false;
+  reviewBox.hidden = !count;
+  if (!count) return;
+  var summary = reviewBox.querySelector("summary");
+  var label = count + (count === 1 ? " match" : " matches") + " under review";
+  if (summary.textContent !== label) summary.textContent = label;
+  var note = document.getElementById("ranking-review-note");
+  var text = (teamIds ? "These matches involve teams in your search. " : "") +
+    "The replay includes these matches up to this step. A match can count even when ratings stay the same.";
+  if (note.textContent !== text) note.textContent = text;
+}
+
 function refresh() {
   writeRankingLink();
-  if (S.source === 'world') { refreshOfficial(); return; }
+  if (S.source === 'world') { showRankingReviews(0); refreshOfficial(); return; }
   var t0 = performance.now();
   var key = setKey(S.mode, S.lions);
   var now = tableAt(key, S.day, S.cursor === null ? undefined : S.cursor);
@@ -415,6 +443,7 @@ function refresh() {
   if (wartime) {
     note.textContent += ' Wartime interruption: the four-year inactivity filter can remove highly rated sides, produce unusual leaders or leave no active teams. A displayed leader is not a claim of wartime sporting supremacy. Choose Show all to inspect retained ratings.';
   }
+  showRankingReviews(now.cursor);
   syncTimeline(now.cursor-1);
 
   drawHead();
@@ -931,12 +960,20 @@ function exportCSV() {
     if (includeDateFlag) line.push(x.lastUncertain ? "TRUE" : "FALSE");
     out.push(line.map(q).join(","));
   });
+  var reviewMetadata = [];
+  if (S.source === 'archive' && selectedReviews.length) {
+    var notices = selectedReviews.map(function (entry) {
+      return entry.querySelector("a").hash.slice("#match=".length) + " " + entry.textContent.trim();
+    });
+    var scope = S.find ? "Matches involving teams in this search through this step. " : "Matches through this step. ";
+    reviewMetadata.push(["Records under review", scope + notices.join(" | ")]);
+  }
   window.RUGBY_CSV.download(out, "rankings-" + S.source + '-' + dayToISO(S.day) + "-" + key + ".csv", [
     ['Tool', 'Rankings Time Machine'],
     ['Team search', S.find || 'All teams'],
     ['Sort', (columns.filter(function(c){return c.key === S.sort;})[0] || {label:'Rank'}).label + (S.dir === 1 ? ' ascending' : ' descending')],
     ['Rating precision', 'Two decimal places for exported ratings and point changes; calculations retain stored precision']
-  ]);
+  ].concat(reviewMetadata));
 }
 
 // test hook, same idea as the Super Filter's

@@ -2845,6 +2845,9 @@ function exportCSV() {
   if (medellin >= 0 && view.indexOf(medellin) >= 0 && medellinHostReview(ROWS[medellin])) {
     details.push(['Medellín venue', 'Colombia hosted Venezuela on 29 September 2024. The archive treats the match as neutral. This is under review.']);
   }
+  if (selectedCrowd('GEO-NZXV-2024-11-10-001', 14000)) {
+    details.push(['Montpellier crowd', 'Georgia v All Blacks XV on 10 November 2024. RugbyPass and Midi Olympique reported 14,000 spectators. The figure may be rounded.']);
+  }
   if (selectedCrowd('MNE-KOS-2024-04-14-001', 500)) {
     details.push(['Bar crowd', 'Montenegro v Kosovo on 14 April 2024. The match sheet lists 500 spectators. Women’s sevens was advertised at the same ground that morning. The count may cover both events.']);
   }
