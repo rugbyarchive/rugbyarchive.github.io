@@ -59,10 +59,42 @@ const assert = require('node:assert/strict');
     ])
       assert.equal(after.state[k], before.state[k], k);
     assert.deepEqual(after.view, before.view);
+    const retained = p.url();
     const old = await p.evaluate(() => __TM.top(12));
     await p.evaluate(() => (location.hash = 'source=world&date=2026-02-30'));
     await p.locator('#ranking-link-notice').waitFor({ state: 'visible' });
     assert.deepEqual(await p.evaluate(() => __TM.top(12)), old);
+    assert.equal(p.url(), retained);
+    await p.evaluate(() => document.getElementById('copy-view-link').click());
+    assert.equal(await p.evaluate(() => window.copiedViewLink), retained);
+    // A delayed snapshot must not overwrite a later rejected link.
+    let release;
+    const pending = new Promise((resolve) => { release = resolve; });
+    const official = /rankings-official\.js/;
+    await p.route(official, async (route) => {
+      await pending;
+      await route.continue();
+    });
+    const loading = p.waitForRequest(official);
+    await p.evaluate(() => (location.hash = 'source=world&date=2020-10-05&find=Italy'));
+    await loading;
+    await p.evaluate(() => (location.hash = 'source=world&date=2020-02-30'));
+    await p.waitForFunction((saved) => location.href === saved, retained);
+    release();
+    await p.waitForFunction(() => window.RUGBY_OFFICIAL?.snapshots);
+    await p.unroute(official);
+    assert.equal(await p.evaluate(() => __TM.state().source), 'archive');
+    assert.deepEqual(await p.evaluate(() => __TM.top(12)), old);
+    await p.click('#f-source button[data-v="world"]');
+    await p.waitForFunction(() => __TM.state().source === 'world');
+    const worldURL = p.url();
+    await p.goBack();
+    await p.waitForFunction(() => __TM.state().source === 'archive');
+    assert.equal(p.url(), retained);
+    assert.deepEqual(await p.evaluate(() => __TM.top(12)), old);
+    await p.goForward();
+    await p.waitForFunction(() => __TM.state().source === 'world');
+    assert.equal(p.url(), worldURL);
     await p.goto(url + 'rankings.html#source=world');
     await p.waitForFunction(
       () => window.__TM && __TM.state().source === 'world',
@@ -163,7 +195,7 @@ const assert = require('node:assert/strict');
       );
     }
     console.log(
-      'PASS rankings sharing: date/source/filter/sort and same-day match step round-trip; latest official default and reload; invalid calendar link preserves view with alert; four copy controls and clipboard-denial fallback',
+      'PASS rankings sharing: date/source/filter/sort and same-day match step round-trip; latest official default and reload; invalid calendar link preserves view and share URL, including during a delayed source request; Back and Forward restore the chosen view; four copy controls and clipboard-denial fallback',
     );
   } finally {
     if (b) await b.close();
