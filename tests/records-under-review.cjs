@@ -30,8 +30,14 @@ const cases = [
       for (const [id,kind,venue,score,key,peer,report,lions] of cases) {
         await page.goto(base+'index.html#match='+id);
         const root = page.locator(width<700?'dialog.mobile-match[open]':'.drawer').first();
-        const review = root.locator('.match-review');
+        // Hash changes can leave the previous drawer visible until routing
+        // completes. The evidence response can then replace its contents.
+        const href=peer?'index.html#match='+peer:'https://www.world.rugby/beta/en/match/'+key;
+        const review=root.locator('.match-review').filter({has:page.locator('a[href="'+href+'"]')});
         await review.waitFor({state:'visible',timeout:14000});
+        await page.waitForFunction(()=>!!window.RUGBY_MATCH_EVIDENCE && !document.querySelector('.match-evidence [role="status"]'));
+        await page.evaluate(()=>document.fonts.ready);
+        await review.waitFor({state:'visible'});
         assert.equal(await review.locator('h4').textContent(),kind+' under review');
         const note=await review.innerText();
         assert(note.includes(venue)&&note.includes(score),id+' '+note);
@@ -67,6 +73,7 @@ const cases = [
         }
       }
       await page.goto(base+'index.html#match=CRI-PER-2024-07-28-001');
+      await page.locator('.match-review').first().waitFor({state:'hidden'});
       await page.locator((width<700?'dialog.mobile-match[open]':'.drawer')+' .match-evidence').first().waitFor();
       assert.equal(await page.locator('.match-review').count(),0);
       console.log('PASS',width,'fifteen reviews and unaffected control');
@@ -100,6 +107,37 @@ const cases = [
     assert(detail.every(x=>x[1]===false));
     assert.deepEqual(detail.filter(x=>x[2]).map(x=>x[0]).sort(),cases.filter(x=>x[7]).map(x=>x[5]).sort());
     console.log('PASS 13 Lions and 10 France controls');
+    // A coverage note describes a gap in the archive. It must never add
+    // a fixture, flag a recorded match or survive a change of team or date.
+    const notice=p.locator('#selection-coverage');
+    for (const [query,target] of [
+      [{team:'South America',opp:'South Africa'},'south-america-series'],
+      [{team:'USA',opp:'France'},'antwerp-final'],
+      [{team:'New Zealand',yearFrom:1992,yearTo:1992},'test-count-reconciliation']
+    ]) {
+      const count = await p.evaluate(filter=>{
+        window.__ARCHIVE.reset();
+        return window.__ARCHIVE.setFilters(filter).count;
+      },query);
+      assert.equal(await notice.isVisible(),true,target);
+      assert.equal(await notice.locator('a').getAttribute('href'),'about.html#'+target);
+      const unit=count===1?'match':'matches';
+      assert.equal(await p.locator('#result-unit').textContent(),unit);
+      assert.equal(await p.locator('#export').textContent(),'Export '+count+' filtered '+unit);
+      if (count===1) assert.match(await p.locator('#pctall').textContent(), /<0\.1%/);
+      const pending=p.waitForEvent('download');
+      await p.locator('#export').click();
+      const lines=fs.readFileSync(await (await pending).path(),'utf8').split(/\r?\n/);
+      assert.equal(lines.filter(x=>x.includes('Archive coverage')&&x.includes('about.html#'+target)).length,1);
+      assert.equal(lines.filter(x=>/^"?\d{4}-\d\d-\d\d/.test(x)).length,count);
+    }
+    for (const query of [{},{team:'New Zealand'},{team:'France',opp:'Ireland'},
+      {team:'South Africa',yearFrom:1981,yearTo:1981},{team:'USA',opp:'France',dateFrom:'1920-10-01'}]) {
+      await p.evaluate(filter=>{window.__ARCHIVE.reset();window.__ARCHIVE.setFilters(filter);},query);
+      assert.equal(await notice.isVisible(),false,JSON.stringify(query));
+    }
+    console.log('PASS coverage notes for three selections and filtered downloads, five controls');
+
     assert.deepEqual(errors,[]);
     console.log('PASS export notices match the selected records');
   } finally {await browser.close();}
