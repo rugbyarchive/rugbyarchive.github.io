@@ -184,6 +184,31 @@ const cases = [
     assert.equal(await related.locator('a').count(),0);
     console.log('PASS related team links, filtered downloads and reset');
 
+    // The review must follow the actual comparison. Revisit this fixture when
+    // the result is adjudicated and the archive's temporary warning retires.
+    const sydney = 'AUS-NZL-1929-07-06-001';
+    await p.goto(base+'head-to-head.html#a=Australia&b=New%20Zealand&meetFrom=1929-07-06&meetTo=1929-07-06');
+    const box = p.locator('#comparison-reviews');
+    await box.locator('summary').click();
+    assert.equal(await box.locator('a').getAttribute('href'),'index.html#match='+sydney);
+    assert((await box.innerText()).includes('World Rugby gives Australia a 9–8 win'));
+    assert.equal(await p.locator('#m-total').innerText(),'1');
+    const first = p.waitForEvent('download');
+    await p.locator('#export').click();
+    const saved = fs.readFileSync(await (await first).path(),'utf8');
+    assert(saved.split(/\r?\n/).some(x=>x.startsWith('Records under review,')&&x.includes(sydney)&&x.includes('8–9 loss')));
+    await p.evaluate(()=>window.__H2H.set({meetFrom:'2021-01-01',meetTo:'2024-12-31'}));
+    assert.equal(await box.isVisible(),false);
+    const other = p.waitForEvent('download');
+    await p.locator('#export').click();
+    const recent = fs.readFileSync(await (await other).path(),'utf8');
+    assert(!recent.includes(sydney));
+    await p.evaluate(()=>window.__H2H.set({mode:'compare',testsOnly:true,aFrom:'1929-01-01',aTo:'1929-12-31',bFrom:'1929-01-01',bTo:'1929-12-31'}));
+    assert.equal(await box.locator('a').count(),1);
+    assert.equal(await box.locator('a').getAttribute('href'),'index.html#match='+sydney);
+    console.log('PASS Head to Head review scope, changed period, deduplication and CSV');
+
+
 
     assert.deepEqual(errors,[]);
     console.log('PASS export notices match the selected records');

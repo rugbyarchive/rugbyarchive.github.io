@@ -5316,6 +5316,7 @@ html[data-theme='light'] .brand-logo {
 
 /* Historical coverage applies to the team and dates, even with no results. */
 #related-teams,
+#comparison-reviews,
 #selection-coverage {
   flex: 0 0 auto;
   margin: 0;
@@ -5334,7 +5335,16 @@ html[data-theme='light'] .brand-logo {
 @media (max-width: 700px) {
   #related-teams a { padding-block: 6px; }
 }
+#comparison-reviews {
+  max-height: 28vh;
+  overflow: auto;
+}
+#comparison-reviews summary { cursor: pointer; padding: 4px 0; font-weight: 600; }
+#comparison-reviews ul { margin: 6px 0; padding-inline-start: 1.3em; }
+#comparison-reviews li + li { margin-block-start: 6px; }
+#comparison-reviews a { display: inline-block; max-width: 100%; padding-block: 4px; }
 #related-teams a,
+#comparison-reviews a,
 #selection-coverage a {
   color: var(--t-accent);
   text-decoration: underline;

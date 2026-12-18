@@ -25,7 +25,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="assets/styles.css?v=8e8fc70b3a0ab272" />
+    <link rel="stylesheet" href="assets/styles.css?v=e77910d777318979" />
     <!-- loaded here, not at the foot, so the theme is set before the first paint -->
     <script src="assets/release-guard.js?v=1a98fa857a6ee576"></script>
 <script src="assets/theme.js?v=17ddb5f92c9146c0" integrity="sha256-F921+SyRRsCbb9o/vZBSAa/X7I4kj2idP1njNRKJeKA= sha256-BJrwsV2q+jenRMH32ZPU3ZafB6zwBJIAYJ7zbBCc5gw=" crossorigin="anonymous"></script>
@@ -193,6 +193,10 @@
       </section>
 
       <p class="related-teams" id="related-teams" hidden></p>
+      <details id="comparison-reviews" hidden>
+        <summary>Matches under review</summary>
+        <ul></ul>
+      </details>
       <p class="rulenote" id="basisnote" hidden></p>
 
       <!-- ============================ two-team view ======================== -->
@@ -335,12 +339,13 @@
       </section>
     </main>
 
-    <script src="data/archive-data.js?v=29e4a8496a60b1e5" defer integrity="sha256-KeSoSWpgseWNiHQn6hevH2kj37dZRWwqz2rYy5AOc4A= sha256-1tG0eVnD+SF5lvokoWvF0jytL5EKQEKY7etYbdc6oOE=" crossorigin="anonymous"></script>
+    <script src="data/archive-data.js?v=c0233b240db24994" defer integrity="sha256-wCM7JA2ySZRXRdzkFfB5ZBVXJPiGRyVUapxQNIe2RL4= sha256-7LatmgSl6y0anrZHkDe+ysWwb1q39w4/y/u9B09IqEQ=" crossorigin="anonymous"></script>
     <script src="assets/link-state.js?v=4e3186cda6f9cf3e" defer integrity="sha256-TjGGzab5zz75Xfpl2N92OuZazKSvd/VpucQlz4BSR5s= sha256-6bXXvJsuxrXzWkEz57QWRrjxSfPgQVgZrszJbNVqtdQ=" crossorigin="anonymous"></script>
-    <script src="assets/record-order.js?v=b75a08df9da8d87f" defer integrity="sha256-t1oI352o2H87krWyP3x38Ei84o6RA2Kb73QphZdXvZI= sha256-ftmcYpsL8xkjGwylxD/d5924rzzBhrwD/Uo280Fxb1U=" crossorigin="anonymous"></script>
+    <script src="assets/match-reviews.js?v=538237f1b57d4ed2" defer integrity="sha256-U4I38bV9TtJJcWn/8ZGdT7KVZP9g+5vSf87D4D31syY= sha256-+EEEkGAFe2qTCyWFqHr+BlI2o/8qzrlYFH2Q39hwnVs=" crossorigin="anonymous"></script>
+  <script src="assets/record-order.js?v=b75a08df9da8d87f" defer integrity="sha256-t1oI352o2H87krWyP3x38Ei84o6RA2Kb73QphZdXvZI= sha256-ftmcYpsL8xkjGwylxD/d5924rzzBhrwD/Uo280Fxb1U=" crossorigin="anonymous"></script>
     <script src="assets/csv-export.js?v=2b5561c4977c9ae7" defer integrity="sha256-K1VhxJd8mudNV3RFB7R2ooC5DeSq+CGOrk19IlbkGmg= sha256-j+oxVntxZlGBZtTwgYkYnkmB3MQ7g9xWN3RP3A8I83U=" crossorigin="anonymous"></script>
     <script src="assets/team-search.js?v=07c245449faf25de" defer integrity="sha256-B8JFRJ+vJd4Xar+Gf8+GIVZztWoQXXlUEpwuxe9k/v4= sha256-S1CpZh/pckYhFP9I0RhbxDwDo/mVPj6qtBtc1+TQ1v4=" crossorigin="anonymous"></script>
-    <script src="assets/h2h.js?v=a8e81228b9ef3bf2" defer integrity="sha256-qOgSKLnvO/I7pEG8zj9dUiji+pwgapRisZOfJQ+IkuU= sha256-b2yoe0qxjIcqLHxWrem0o4UPwtpAspddYFucBUvGI7U=" crossorigin="anonymous"></script>
+    <script src="assets/h2h.js?v=8f491e4cbe8458f1" defer integrity="sha256-j0keTL6EWPHYk0h4wMPJAFaSK3kiVdra8C6rZSE2YT0= sha256-ATfMsnHVnyAGKIl0EIBwCWL0e1LVjT1TEPAhmhVDsaM=" crossorigin="anonymous"></script>
     <script src="assets/analytics.js?v=a8221e265d10dc6f" defer integrity="sha256-qCIeJl0Q3G+l80k70DWg3EgGsKnr1Dhi41kA53sgGdo= sha256-8FAWG51ZBIdywVBVk9JDO2UJVL9OG+bOgbf+lBSrDCI=" crossorigin="anonymous"></script>
     <script src="assets/mobile.js?v=0bbd0c34d4c5ecdd" defer integrity="sha256-C70MNNTF7N1fBfD71JqPL+Bjq7jHMIv7fSyM0CKbmLI= sha256-JdfT9PtOE8vc3wX4jY3SabtQJU1J1sfw/mQeQGzmodQ=" crossorigin="anonymous"></script>
   <script src="assets/share-view.js?v=bec2c3b8861088f3" defer integrity="sha256-vsLDuIYQiPOso2bQdJN3WywX1OuHF0XkYnv97CH8ijA= sha256-ISJHOmR+3U/XXdVhQ61WhFSURGxJwbA7O2FZpIhkaOU=" crossorigin="anonymous"></script>

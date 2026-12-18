@@ -12,7 +12,7 @@
 "use strict";
 
 var D = window.RUGBY_DATA;
-if (!D || window.__dataFailed) {
+if (!D || window.__dataFailed || !window.RUGBY_MATCH_REVIEWS) {
   document.getElementById("loading").hidden = true;
   document.getElementById("dataerror").hidden = false;
   return;
@@ -103,6 +103,54 @@ function syncComparison(){
   ['aFrom','aTo','bFrom','bTo'].forEach(function(k){var el=document.getElementById(k);el.value=S[k];el.disabled=S.sameDates&&k[0]==='b';});
   ['sameDates','testsOnly'].forEach(function(k){document.getElementById(k).checked=S[k];});
 }
+var reviewRules = window.RUGBY_MATCH_REVIEWS.bind(D, F, homeName, awayName);
+var exportReviews = [];
+
+// Use the rows already selected by each calculation. A match can occur in
+// both overall profiles. Opponent search narrows the screen, but not the CSV.
+function recordReviews(indices) {
+  var found = new Map();
+  indices.forEach(function (i) {
+    var r = ROWS[i], issue = reviewRules.match(r);
+    if (issue) found.set(r[F.match_id], {row: r, issue: issue});
+  });
+  return Array.from(found.values());
+}
+
+function showReviews(indices, allIndices) {
+  var box = document.getElementById('comparison-reviews');
+  var selected = recordReviews(indices);
+  exportReviews = allIndices ? recordReviews(allIndices) : selected;
+  var key = selected.map(function (x) { return x.row[F.match_id]; }).join(',');
+  if (key === box.dataset.records) return;
+  box.dataset.records = key;
+  box.open = false;
+  box.hidden = !selected.length;
+  var list = box.querySelector('ul');
+  list.replaceChildren();
+  if (!selected.length) return;
+  box.querySelector('summary').textContent = selected.length === 1
+    ? 'These totals include 1 match under review'
+    : 'These totals include ' + selected.length + ' matches under review';
+  selected.forEach(function (x) {
+    var r = x.row, li = document.createElement('li'), link = document.createElement('a');
+    link.href = 'index.html#match=' + encodeURIComponent(r[F.match_id]);
+    link.textContent = homeName(r) + ' v ' + awayName(r) + ', ' + fmtDate(r[F.date]);
+    var detail = x.issue.exportNote || x.issue.title;
+    if (selected.length === 1 && !x.issue.exportNote) detail += '. ' + x.issue.note;
+    li.append(link, document.createTextNode(' · ' + detail));
+    list.appendChild(li);
+  });
+}
+
+function reviewExportNotes() {
+  if (!exportReviews.length) return [];
+  var notes = exportReviews.map(function (x) {
+    return reviewRules.exportNote(x.row, x.issue);
+  });
+  return [['Records under review', notes.join('; ') + '. See match details for the sources.']];
+}
+
 function eraProfile(side){
   var ti=teamIndexOf(S[side]),list=[];
   ROWS.forEach(function(r,i){if((r[F.home]===ti||r[F.away]===ti)&&r[F.date]>=S[side+'From']&&r[F.date]<=S[side+'To']&&(!S.testsOnly||r[F.full_intl]))list.push(i);});
@@ -118,9 +166,10 @@ function eraProfile(side){
 function renderComparison(){
   document.getElementById('rivalry').hidden=true;document.getElementById('allopp').hidden=true;
   var target=document.getElementById('era-comparison');
-  if(['a','b'].some(function(side){return !S[side+'From']||!S[side+'To']||S[side+'From']>S[side+'To'];})){target.innerHTML='<p role="alert">Choose a valid From and To date for each team. From must be on or before To.</p>';comparisonRows=[];document.getElementById('export').disabled=true;return;}
+  if(['a','b'].some(function(side){return !S[side+'From']||!S[side+'To']||S[side+'From']>S[side+'To'];})){target.innerHTML='<p role="alert">Choose a valid From and To date for each team. From must be on or before To.</p>';comparisonRows=[];showReviews([]);document.getElementById('export').disabled=true;return;}
   function displayDates(value){return String(value).replace(/\b\d{4}-\d{2}-\d{2}\b/g,fmtDate);}
   var profiles=[eraProfile('a'),eraProfile('b')];
+  showReviews(profiles.flatMap(function (profile) { return profile.seq.map(function (m) { return m.i; }); }));
   function average(s,k){return s.played?(s[k]/s.played).toFixed(1):'—';}
   function match(record){if(!record)return '—';var r=ROWS[record.i];return annotatedDate(r)+' · '+homeName(r)+' '+r[F.home_score]+'–'+r[F.away_score]+' '+awayName(r);}
   function ratio(a,b){return b?a/b:null;}
@@ -475,6 +524,7 @@ function renderRivalry() {
   var t0 = performance.now();
   var ai = teamIndexOf(S.a), bi = teamIndexOf(S.b);
   var list = meetings(ai, bi);
+  showReviews(list);
   var st = analyse(list, ai);
 
   document.getElementById("a-name").textContent = S.a;
@@ -820,6 +870,10 @@ function renderAllOpponents() {
       return x.opp.toLowerCase().indexOf(q) !== -1;
     });
   }
+  function matchIndices(groups) {
+    return groups.flatMap(function (item) { return item.st.seq.map(function (m) { return m.i; }); });
+  }
+  showReviews(matchIndices(view), S.find ? matchIndices(oppRows) : null);
   document.getElementById("oppcount").textContent = num(view.length);
   var grid = OPPGRID;
   var head = document.getElementById("opphead");
@@ -922,6 +976,7 @@ function refresh() {
   if (S.a && S.b && S.a !== S.b) renderRivalry();
   else if (S.a) renderAllOpponents();
   else {
+    showReviews([]);
     document.getElementById("rivalry").hidden = true;
     document.getElementById("allopp").hidden = false;
     document.getElementById("allopp").hidden = true;
@@ -1118,7 +1173,7 @@ function exportCSV() {
     ['Mode', S.mode === 'compare' && S.b ? 'Compare overall records' : S.b ? 'Meetings' : 'All opponents'],
     ['Meeting dates', S.mode === 'compare' || !S.b ? 'Not applicable; see the record date ranges below' : (S.meetFrom || 'First recorded') + ' to ' + (S.meetTo || 'Latest recorded')],
     ['Opponent search', S.b ? 'Not applicable' : 'Export includes all opponents, regardless of the on-screen search']
-  ].concat(window.RUGBY_RELATED_TEAMS.exportNotes([S.a, S.b], TEAMS)));
+  ].concat(window.RUGBY_RELATED_TEAMS.exportNotes([S.a, S.b], TEAMS), reviewExportNotes()));
 }
 
 window.__H2H = {
