@@ -14,7 +14,7 @@
 var D = window.RUGBY_DATA;
 if (!D || window.__dataFailed || !window.RUGBY_MATCH_REVIEWS) {
   document.getElementById("loading").hidden = true;
-  document.getElementById("dataerror").hidden = false;
+  if (!document.getElementById("release-error")) document.getElementById("dataerror").hidden = false;
   return;
 }
 

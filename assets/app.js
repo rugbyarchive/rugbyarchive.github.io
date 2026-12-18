@@ -13,7 +13,7 @@
 var D = window.RUGBY_DATA;
 if (!D || window.__dataFailed) {
   document.getElementById("loading").hidden = true;
-  document.getElementById("dataerror").hidden = false;
+  if (!document.getElementById("release-error")) document.getElementById("dataerror").hidden = false;
   return;
 }
 
@@ -26,7 +26,7 @@ if (!window.RUGBY_MATCH_REVIEWS || typeof window.renderRankingRecords !== "funct
     window.RUGBY_RELEASE_ERROR(false);
   } else {
     document.getElementById("loading").hidden = true;
-    document.getElementById("dataerror").hidden = false;
+    if (!document.getElementById("release-error")) document.getElementById("dataerror").hidden = false;
   }
   return;
 }
@@ -1638,8 +1638,15 @@ function grabFocus() {
   if (!a) return null;
   var drawer = a.closest && a.closest(".drawer");
   if (drawer) {
-    var targets = Array.from(drawer.querySelectorAll('a,button,input,select,textarea,[tabindex]'));
-    return {drawer:drawer.id, index:targets.indexOf(a)};
+    // Sources can insert several links before the active button while loading.
+    // Remember the control itself so a new link cannot inherit its focus.
+    var control = a.closest('.copylink, [data-recorded-references], a[href]');
+    var bounds = a.getBoundingClientRect(), viewport = wrap.getBoundingClientRect();
+    var visible = bounds.bottom > Math.max(0, viewport.top) && bounds.top < Math.min(innerHeight, viewport.bottom);
+    return { drawer:drawer.id, visible:visible, copy:control && control.matches('.copylink'),
+      references:control && control.hasAttribute('data-recorded-references'),
+      href:control && control.getAttribute('href'),
+      evidence:!!a.closest('.match-evidence'), group:a.closest('[data-reference-panel]') != null };
   }
   if (a.hasAttribute && a.hasAttribute("data-exp")) {
     return '[data-exp="' + a.getAttribute("data-exp") + '"]';
@@ -1654,7 +1661,25 @@ function restoreFocus(sel) {
   var el;
   if (typeof sel === "object") {
     var drawer = document.getElementById(sel.drawer);
-    el = drawer && drawer.querySelectorAll('a,button,input,select,textarea,[tabindex]')[sel.index];
+    if (!drawer) return;
+    if (sel.copy) el = drawer.querySelector('.copylink');
+    else if (sel.references) el = drawer.querySelector('[data-recorded-references]');
+    else if (sel.href) {
+      var scope = drawer.querySelector(sel.group ? '[data-reference-panel]' : '.match-evidence');
+      el = Array.from(((sel.group || sel.evidence) && scope || drawer).querySelectorAll('a[href]'))
+        .find(function (link) { return link.getAttribute('href') === sel.href; });
+    }
+    if (!el && sel.evidence) {
+      el = drawer.querySelector('[data-evidence-retry]') || drawer.querySelector('.match-evidence h4');
+      if (el && el.tagName === 'H4') el.tabIndex = -1;
+    }
+    if (!el) el = drawer.querySelector('.copylink');
+    if (sel.visible && el) {
+      var rect = el.getBoundingClientRect(), limits = wrap.getBoundingClientRect();
+      if (rect.bottom > Math.min(innerHeight, limits.bottom) || rect.top < Math.max(0, limits.top)) {
+        el.scrollIntoView({ block:'nearest', inline:'nearest' });
+      }
+    }
   } else el = document.querySelector(sel);
   if (el) el.focus({ preventScroll: true });
 }

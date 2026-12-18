@@ -45,7 +45,7 @@
   }
   function block() {
     if (!failed) return;
-    ['app', 'loading', 'report-form', 'report-loading'].forEach(function (id) {
+    ['app', 'loading', 'dataerror', 'report-form', 'report-loading'].forEach(function (id) {
       var element = document.getElementById(id); if (element) element.hidden = true;
     });
   }
@@ -68,6 +68,9 @@
       if (script.dataset.optional === 'true' && source.origin === location.origin) {
         if (source.pathname === '/data/rankings-official.js' && document.getElementById('official-status')) return;
         if (source.pathname === '/data/ranking-records.js' && document.getElementById('ranking-records-data')) return;
+        if (source.pathname === '/data/match-evidence.js' && document.getElementById('match-evidence-data')) return;
+        if (source.pathname === '/data/legacy-match-links.js' && document.getElementById('legacy-match-data')) return;
+        if (source.pathname === '/data/recorded-references.js' && document.getElementById('recorded-reference-data')) return;
       }
       if (source.origin === location.origin) failedResources[source.href] = true;
       window.RUGBY_RELEASE_ERROR(script.dataset.optional === 'true', script.dataset.releaseUrl || script.src);

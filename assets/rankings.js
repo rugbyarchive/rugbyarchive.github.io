@@ -14,7 +14,7 @@
 var D = window.RUGBY_RANKINGS;
 if (!D || window.__dataFailed) {
   document.getElementById("loading").hidden = true;
-  document.getElementById("dataerror").hidden = false;
+  if (!document.getElementById("release-error")) document.getElementById("dataerror").hidden = false;
   return;
 }
 

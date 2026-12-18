@@ -90,12 +90,28 @@
         if(!panel.open||activeRow===null)return;
         var scroll=content.scrollTop,focused=document.activeElement;
         var buttons=Array.from(content.querySelectorAll('button,a'));
-        var focusIndex=buttons.indexOf(focused), retry=focused&&focused.hasAttribute('data-evidence-retry');
+        var retry=focused && focused.hasAttribute('data-evidence-retry');
+        var pending=focused && focused.matches('.match-evidence h4');
+        var restore=buttons.indexOf(focused)>=0 || pending;
+        var bounds=restore && focused.getBoundingClientRect(), viewport=content.getBoundingClientRect();
+        var visible=restore && bounds.bottom>viewport.top && bounds.top<viewport.bottom;
         var focusText=focused&&focused.textContent,focusHref=focused&&focused.getAttribute('href');
         var detail=window.__ARCHIVE.matchDetail(activeRow);
         content.innerHTML=detail.html;content.querySelector('.drawer').removeAttribute('id');
         content.scrollTop=scroll;
-        if(focusIndex>=0){var target=retry?content:Array.from(content.querySelectorAll('button,a')).find(function(e){return e.textContent===focusText&&e.getAttribute('href')===focusHref;});if(!target)target=content;if(target)target.focus({preventScroll:true});}
+        if (restore) {
+          var target;
+          if (retry || pending) {
+            target=content.querySelector('[data-evidence-retry]') || content.querySelector('.match-evidence h4');
+            if (target && target.tagName==='H4') target.tabIndex=-1;
+          } else {
+            target=Array.from(content.querySelectorAll('button,a')).find(function(e){
+              return e.textContent===focusText && e.getAttribute('href')===focusHref;
+            });
+          }
+          (target || content).focus({preventScroll:true});
+          if (visible && target) target.scrollIntoView({block:'nearest',inline:'nearest'});
+        }
       });
       on(window,'hashchange',function(){if(window.__ARCHIVE.linkedRow()<0)closeMatch(false);});
       undo.push(function(){closeMatch(false);delete window.__MOBILE_MATCH_OPEN;});

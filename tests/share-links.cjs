@@ -152,16 +152,19 @@ const { pathToFileURL } = require('node:url');
     await q.route(/cloudflareinsights/, (r) => r.abort());
     await q.route('**/data/*', (r) => r.abort());
     await q.goto(base + file + '.html');
-    assert(await q.locator('#dataerror').isVisible());
-    assert(
-      !(await q.locator('#dataerror').innerText()).includes('Update Archive'),
-    );
+    const alert = q.locator('#release-error');
+    assert(await alert.isVisible(), file);
+    assert.equal(await q.locator('#dataerror').isVisible(), false, file);
+    assert.equal(await q.locator('#release-error:visible, #dataerror:visible').count(), 1);
+    assert(!(await alert.innerText()).includes('Update Archive'));
     await q.unroute('**/data/*');
     await Promise.all([
       q.waitForEvent('load'),
-      q.locator('[data-retry]').click(),
+      alert.getByRole('button', {name:'Refresh page'}).click(),
     ]);
     assert(!(await q.locator('#dataerror').isVisible()));
+    assert(!(await alert.isVisible()));
+    assert(await q.locator('#app').isVisible(), file);
     await q.close();
   }
   const r = await page('report');
