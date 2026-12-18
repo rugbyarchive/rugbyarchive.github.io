@@ -79,6 +79,32 @@ def review_panel(rows, fields, lookups, reviews):
          f'<summary>These totals include {count} under review</summary>'
          '<ul>'+''.join(links)+'</ul></details>')
 
+def build_match_notes(site, data, fields, reviews):
+ """Keep archive.csv flat. Join public notes to the same edition by Match ID."""
+ import csv, io
+ src=(site/'data/match-evidence.js').read_text(encoding='utf-8')
+ evidence=json.loads(src.split('=',1)[1].strip().rstrip(';'))
+ output=io.StringIO(newline='')
+ writer=csv.writer(output,lineterminator='\n')
+ writer.writerow(['match_id','date','review','kickoff_local','attendance_note','match_notes','match_url'])
+ seen=set()
+ for row in data['rows']:
+  key=row[fields['match_id']]
+  if key not in reviews and key not in evidence: continue
+  if key in seen: raise ValueError('Duplicate match notes key '+key)
+  seen.add(key)
+  extra=evidence.get(key,{})
+  cells=[key,row[fields['date']],reviews.get(key,''),extra.get('kickoff_local') or '',
+         extra.get('attendance_text') or '',' '.join(extra.get('notes') or []),
+         'https://rugbyarchive.github.io/index.html#match='+quote(key,safe='')]
+  for i,value in enumerate(cells):
+   if value.lstrip().startswith(('=','+','-','@')): cells[i]="'"+value
+  writer.writerow(cells)
+ # Only the currently published IDs can appear. An excluded record may retain
+ # research notes for later decisions without exposing them in the download.
+ target=site/'data/match-notes.csv'
+ target.write_bytes(output.getvalue().encode('utf-8-sig'))
+
 def build(site):
  data=json.loads((site/'data/archive-data.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
  f={n:i for i,n in enumerate(data['fields'])};teams=data['lookups']['teams'];esc=html.escape
@@ -97,6 +123,7 @@ def build(site):
  specs += [('rivalry/japan-fiji.html','Japan','Fiji'),('rivalry/france-new-zealand.html','France','New Zealand'),('rivalry/australia-south-africa.html','Australia','South Africa')]
  reviews=current_reviews(site,data)
  build_ranking_reviews(site,data,f,reviews)
+ build_match_notes(site,data,f,reviews)
  pages=[]
  for filename,a,b in specs:
   ai=teams.index(a);bi=teams.index(b) if b else None

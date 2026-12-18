@@ -45,10 +45,21 @@ const assert = require('node:assert/strict');
         ),
       );
       const downloading = p.waitForEvent('download');
-      await section.locator('a[download]').click();
+      await section.locator('a[download][href="data/archive.csv"]').click();
       const download = await downloading;
       assert.equal(download.suggestedFilename(), 'archive.csv');
       assert.equal(await download.failure(), null);
+      const notes = section.locator('a[download][href="data/match-notes.csv"]');
+      assert.match(await notes.getAttribute('aria-describedby'), /notes-scope/);
+      assert.match(await section.innerText(), /match_id/);
+      const pending = p.waitForEvent('download');
+      await notes.click();
+      const file = await pending;
+      assert.equal(file.suggestedFilename(), 'match-notes.csv');
+      assert.equal(await file.failure(), null);
+      const body = require('node:fs').readFileSync(await file.path(), 'utf8');
+      assert(body.startsWith('\ufeffmatch_id,date,review,kickoff_local,attendance_note,match_notes,match_url'));
+      assert(body.includes('https://rugbyarchive.github.io/index.html#match='));
       await p.close();
     }
     console.log(

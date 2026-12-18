@@ -5031,6 +5031,14 @@ html[data-theme='light'] {
 }
 
 /* About actions must fit narrow phones and enlarged text. */
+#download a[download] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+
 .about .ghostbtn {
   white-space: normal;
   max-width: 100%;

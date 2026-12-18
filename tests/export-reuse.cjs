@@ -35,8 +35,15 @@ const assert=require('node:assert/strict');
             await page.waitForURL('**/about.html#printing');
             assert(await page.locator('#printing #reuse').isVisible());
             assert.match(await page.locator('#printing #reuse').innerText(),/No archive-wide reuse licence.*World Rugby.*Third-party sources/);
-            assert(await page.locator('#download-reuse').evaluate(n=>!!(n.compareDocumentPosition(document.querySelector('#download a[download]'))&Node.DOCUMENT_POSITION_FOLLOWING)));
-            assert.equal(await page.locator('#download a[download]').getAttribute('aria-describedby'),'download-reuse');
+            const downloads = page.locator('#download a[download]');
+            assert.equal(await downloads.count(), 2);
+            for (const [file, context] of [['archive.csv', 'download-context'], ['match-notes.csv', 'notes-scope']]) {
+              const link = page.locator('#download a[href="data/' + file + '"][download]');
+              assert(await link.isVisible());
+              assert.equal(await link.getAttribute('aria-describedby'), 'download-reuse ' + context);
+              assert(await link.evaluate(n => !!(document.querySelector('#download-reuse').compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING)));
+              assert(await link.evaluate(n => n.getBoundingClientRect().height >= 44));
+            }
             assert.match(await page.locator('#feedback').innerText(),/Formspree/);
             assert.equal(await page.locator('#reuse a').getAttribute('href'),'report.html?general=1');
             assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
