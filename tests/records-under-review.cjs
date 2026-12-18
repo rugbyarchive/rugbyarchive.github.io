@@ -210,6 +210,22 @@ const cases = [
 
 
 
+    await p.goto(base+'scoring.html#team=Argentina');
+    await p.waitForFunction(()=>!!window.__SC);
+    const scoringPanel=p.locator('#comparison-reviews');
+    const argentina=['ARG-WSM-1991-10-13-001','ARG-WSM-1995-05-30-001'];
+    assert.deepEqual(await scoringPanel.locator('a').evaluateAll(a=>a.map(v=>v.hash.slice(7)).sort()),argentina);
+    const resultFile=p.waitForEvent('download');
+    await p.locator('#export').click();
+    const fileText=fs.readFileSync(await (await resultFile).path(),'utf8');
+    const reviewLine=fileText.split(/\r?\n/).find(l=>l.startsWith('Records under review,'));
+    assert(reviewLine && argentina.every(k=>reviewLine.includes(k)) && !reviewLine.includes('ENG-FRA-'));
+    await p.evaluate(()=>__SC.set({team:'Italy'}));
+    assert(await scoringPanel.isHidden());
+    const otherFile=p.waitForEvent('download');
+    await p.locator('#export').click();
+    assert(!fs.readFileSync(await (await otherFile).path(),'utf8').includes('Records under review,'));
+    console.log('PASS Score Normalisation review scope, related names and CSV');
     assert.deepEqual(errors,[]);
     console.log('PASS export notices match the selected records');
   } finally {await browser.close();}

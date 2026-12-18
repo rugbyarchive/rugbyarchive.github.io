@@ -200,6 +200,49 @@ var ROW_H = 30, scoringGeometryObserver, scoringWatchKey = "";
 var cardOffsets = null, cardKey = "", viewRevision = 0;
 var fullGrid = GRID, fullGridKey = "";
 
+// Only rows included in this comparison can appear in its review notes.
+var reviewRules = window.RUGBY_MATCH_REVIEWS.bind(D, F, homeName, awayName);
+
+function selectedReviews() {
+  var selected = [];
+  view.forEach(function (d) {
+    var issue = reviewRules.match(d.r);
+    if (issue) selected.push({ row: d.r, issue: issue });
+  });
+  return selected;
+}
+
+function showReviews() {
+  var selected = selectedReviews();
+  var panel = document.getElementById("comparison-reviews");
+  var key = selected.map(function (x) { return x.row[F.match_id]; }).join(",");
+  if (panel.dataset.records === key) return;
+  panel.dataset.records = key;
+  panel.hidden = !selected.length;
+  panel.open = false;
+  var list = panel.querySelector("ul");
+  list.replaceChildren();
+  if (!selected.length) return;
+  panel.querySelector("summary").textContent = "Home advantage under review for " +
+    selected.length + (selected.length === 1 ? " match" : " matches");
+  selected.forEach(function (x) {
+    var r = x.row, item = document.createElement("li"), link = document.createElement("a");
+    link.href = "index.html#match=" + encodeURIComponent(r[F.match_id]);
+    link.textContent = homeName(r) + " v " + awayName(r) + ", " + fmtDate(r[F.date]);
+    item.append(link, document.createTextNode(" · " + x.issue.title));
+    list.appendChild(item);
+  });
+}
+
+function reviewExportNotes() {
+  var notes = selectedReviews().map(function (x) {
+    return reviewRules.exportNote(x.row, x.issue);
+  });
+  if (!notes.length) return [];
+  return [["Records under review", notes.join("; ") +
+    ". The home designation affects reconstructed rankings. It does not change the scoring calculation."]];
+}
+
 function build() {
   viewRevision++;
   var t0 = performance.now();
@@ -235,6 +278,7 @@ function build() {
          "differs from the current reference calculation; this is not proof that the recorded result is wrong") +
     tile("Target system", eraLabel(S.target), valueWords(tv));
 
+  showReviews();
   document.getElementById("rowcount").textContent = num(view.length);
   document.getElementById("empty").hidden = view.length > 0;
   var head = document.getElementById("tablehead");
@@ -574,7 +618,7 @@ function exportCSV() {
   window.RUGBY_CSV.download(out, "scores-restated-" + S.target + ".csv", [
     ['Tool', 'Score Normalisation'], ['Penalty tries', 'A seven-point award includes the conversion. A linked kick counts only once.'], ['Team', S.team || 'All teams'],
     ['Selection', {all:'All comparable matches',flip:'Results that change winner',bad:'Own-era scores requiring review'}[S.show]]
-  ]);
+  ].concat(reviewExportNotes()));
 }
 
 window.__SC = {

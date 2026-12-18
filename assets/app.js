@@ -2845,6 +2845,12 @@ function exportCSV() {
   if (medellin >= 0 && view.indexOf(medellin) >= 0 && medellinHostReview(ROWS[medellin])) {
     details.push(['Medellín venue', 'Colombia hosted Venezuela on 29 September 2024. The archive treats the match as neutral. This is under review.']);
   }
+  if (selectedCrowd('UKR-CZE-2024-03-23-001', 1500)) {
+    details.push(['Havířov crowd', 'Ukraine v Czechia on 23 March 2024. The match sheet lists 1,500. A later youth game was advertised at the same ground. The figure may cover both matches.']);
+  }
+  if (selectedCrowd('CZE-CHE-2024-03-09-001', 600)) {
+    details.push(['Prague crowd', 'Czechia v Switzerland on 9 March 2024. The match sheet lists 600. A later youth game was advertised at the same ground. The figure may cover both matches.']);
+  }
   if (selectedCrowd('CHE-UKR-2024-04-13-001', 2500)) {
     details.push(['Zurich crowd', 'Switzerland v Ukraine on 13 April 2024. The match sheet lists 2,500 spectators and Suisse Rugby reports 2,000. Three games shared the programme. The count may cover more than one match.']);
   }
