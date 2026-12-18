@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory() as folder:
  source.write_text('window.RUGBY_MATCH_EVIDENCE='+json.dumps({match:{'notes':['Extra context.']},'excluded':{'notes':['Excluded.']}})+';',encoding='utf-8')
  initial=check_notes()
  assert initial[match]['match_notes'].startswith('Result marker. ') and initial[match]['match_notes'].endswith(' Extra context.')
- assert initial[other]['review']=='Review active' and 'cannot confirm the scoring unit or the draw' in initial[other]['match_notes']
+ assert initial[other]['review']=='Review active' and 'North of England win by a goal to a try' in initial[other]['match_notes']
  js.unlink()
  must_fail()
  for literal in ['{}','{"bad":["x"]}','{"bad":','{"k":[],"k":[]}']:

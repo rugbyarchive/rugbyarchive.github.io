@@ -2,7 +2,7 @@ const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const cases = [
-  ['WAL-NOEN-1882-01-14-001', /1–1.*North of England.*cannot confirm the scoring unit or the draw/],
+  ['WAL-NOEN-1882-01-14-001', /1–1.*Marshall.*172 and 252.*North of England win by a goal to a try.*numerical score is under review/],
   ['ENG-SCO-1882-03-04-001', /Result marker.*Scotland won on two unconverted tries/],
   ['SCO-WAL-1883-01-08-001', /Goals.*Scotland converted three tries/],
   ['SCO-IRE-1885-03-07-001', /Scoring unit under review/]
@@ -40,7 +40,8 @@ const cases = [
           const csv = fs.readFileSync(await (await pending).path(),'utf8');
           assert.equal(csv.includes('Early scores,'),year===1882);
           assert.equal(csv.split(/\r?\n/).filter(x=>x.startsWith(year+'-')).length,n);
-          if(year===1882) assert(csv.includes('WAL-NOEN-1882-01-14-001'));
+          assert.equal(csv.includes('Disputed result,'),year===1882);
+          if(year===1882) assert.match(csv,/Disputed result,.*WAL-NOEN-1882-01-14-001.*Marshall.*North of England win by a goal to a try/);
         }
       }
       for (const [id,message] of cases) {

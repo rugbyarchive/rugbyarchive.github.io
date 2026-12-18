@@ -1110,7 +1110,7 @@ function NA(why) {
 /* Match-specific readings from the 1882 and 1883 record notes. Fall back
    to the open question if the result or any recorded event count changes. */
 var earlyScoreReadings = {
-  "WAL-NOEN-1882-01-14-001": ["1,1,1,0,0,0,0,0,1,1,0,0,0,0", "Result disputed", "The archive shows 1–1. Both sides have one recorded try, but only North of England has a conversion. The try counts are level and the goals are unequal. We cannot confirm the scoring unit or the draw."],
+  "WAL-NOEN-1882-01-14-001": ["1,1,1,0,0,0,0,0,1,1,0,0,0,0", "Result disputed", "The archive counts 1–1 as a draw. F. Marshall’s Football, The Rugby Union Game (1892, pp. 172 and 252) records a North of England win by a goal to a try. The scoring record shows one try each and only North of England converting. The numerical score is under review."],
   "ENG-SCO-1882-03-04-001": ["0,1,0,0,0,0,0,0,2,0,0,0,0,0", "Result marker", "Neither team scored a goal. Scotland won on two unconverted tries. The 1 marks the winner."],
   "SCO-IRE-1882-02-18-001": ["1,0,2,0,0,0,0,0,0,0,0,0,0,0", "Result marker", "Neither team scored a goal. Scotland won on two unconverted tries. The 1 marks the winner."],
   "SCO-ENG-1883-03-03-001": ["0,1,1,0,0,0,0,0,2,0,0,0,0,0", "Result marker", "Neither team scored a goal. England won by two tries to one. The 1 marks the winner."],
@@ -1121,12 +1121,16 @@ var earlyScoreReadings = {
   "ENG-IRE-1883-02-05-001": ["1,0,4,1,0,0,0,0,1,0,0,0,0,0", "Goals", "England converted one of four tries and Ireland’s try was unconverted. The score gives the goals."],
   "IRE-SCO-1883-02-17-001": ["0,1,0,0,0,0,0,0,2,1,0,0,0,0", "Goals", "Scotland scored two tries and converted one. The score gives the goals."]
 };
-function earlyScoreNote(row, counts) {
+function earlyScoreFields(row, counts) {
   if (!SC || row[F.date] >= (SC.comparison_from || '1891-01-01')) return '';
   var reading = earlyScoreReadings[row[F.match_id]];
   var signature = [row[F.home_score], row[F.away_score]].concat(counts || []).join(',');
-  var fields = reading && reading[0] === signature ? reading.slice(1) :
+  return reading && reading[0] === signature ? reading.slice(1) :
     ['Scoring unit under review', 'The recorded score is preserved as supplied. Early records can show goals, points or a marker for the winning side.'];
+}
+function earlyScoreNote(row, counts) {
+  var fields = earlyScoreFields(row, counts);
+  if (!fields) return '';
   return '<p class="dnote early-score-note"><strong>' + esc(fields[0]) +
     '.</strong> ' + esc(fields[1]) + '</p>';
 }
@@ -2894,6 +2898,12 @@ function exportCSV() {
   view.forEach(function (n) {
     var r = ROWS[n], issue = matchReview(r);
     if (issue) reviews.push(reviewRules.exportNote(r, issue));
+    if (SC && r[F.date] < (SC.comparison_from || '1891-01-01')) {
+      var reading = earlyScoreFields(r, BREAK[n]);
+      if (reading && reading[0] === 'Result disputed') {
+        details.push(['Disputed result', r[F.match_id] + ' — ' + reading[1]]);
+      }
+    }
   });
   if (reviews.length) details.push(['Records under review', reviews.join('; ') + '. See match details for the sources.']);
   window.RUGBY_CSV.download(out, "nucks-rugby-archive-filtered.csv", details);
