@@ -928,6 +928,146 @@ function sideCell(cls, name, won, alignEnd) {
 /* The comparison is valid only while the archive still holds these values.
    Keep historical changes in the data pipeline. Remove resolved entries. */
 var reviewByMatch = {
+  "BMU-GUY-1994-05-15-001": {
+    "current": [
+      "Bermuda",
+      "Guyana",
+      28,
+      3,
+      null,
+      null,
+      null
+    ],
+    "paired": "BMU-MTQ-1994-05-16-001",
+    "peerLabel": "Bermuda v Martinique, 16 May 1994",
+    "pressOnly": true,
+    "title": "Date and opponent under review",
+    "note": "The archive counts two 28–3 Bermuda wins on consecutive days in May 1994. The Royal Gazette reported a 28–3 win over Guyana and a 30–7 win over Martinique in December 1993. It is unclear whether the May entries represent separate games. Both still affect totals and reconstructed rankings.",
+    "extraSources": [
+      [
+        "Royal Gazette, Guyana result, 2 December 1993",
+        "https://www.royalgazette.com/other/sport/article/20110209/flu-ridden-bermuda-reach-caribbean-final/"
+      ],
+      [
+        "Royal Gazette, Martinique final, 4 December 1993",
+        "https://www.royalgazette.com/other/sport/article/20110209/champagne-bermuda/"
+      ],
+      [
+        "Royal Gazette, 1993 season review",
+        "https://www.royalgazette.com/other/sport/article/20110208/this-year-that-was-a-look-back-at-1993/"
+      ],
+      [
+        "Rugby International, Bermuda results by year",
+        "https://www.rugbyinternational.net/countries/bermuda.htm"
+      ]
+    ],
+    "exportNote": "Date and opponent under review. Two May 1994 wins are counted. December 1993 reports give 28–3 against Guyana and 30–7 against Martinique."
+  },
+  "BMU-MTQ-1994-05-16-001": {
+    "current": [
+      "Bermuda",
+      "Martinique",
+      28,
+      3,
+      null,
+      null,
+      null
+    ],
+    "paired": "BMU-GUY-1994-05-15-001",
+    "peerLabel": "Bermuda v Guyana, 15 May 1994",
+    "pressOnly": true,
+    "title": "Date and opponent under review",
+    "note": "The archive counts two 28–3 Bermuda wins on consecutive days in May 1994. The Royal Gazette reported a 28–3 win over Guyana and a 30–7 win over Martinique in December 1993. It is unclear whether the May entries represent separate games. Both still affect totals and reconstructed rankings.",
+    "extraSources": [
+      [
+        "Royal Gazette, Guyana result, 2 December 1993",
+        "https://www.royalgazette.com/other/sport/article/20110209/flu-ridden-bermuda-reach-caribbean-final/"
+      ],
+      [
+        "Royal Gazette, Martinique final, 4 December 1993",
+        "https://www.royalgazette.com/other/sport/article/20110209/champagne-bermuda/"
+      ],
+      [
+        "Royal Gazette, 1993 season review",
+        "https://www.royalgazette.com/other/sport/article/20110208/this-year-that-was-a-look-back-at-1993/"
+      ],
+      [
+        "Rugby International, Bermuda results by year",
+        "https://www.rugbyinternational.net/countries/bermuda.htm"
+      ]
+    ],
+    "exportNote": "Date and opponent under review. Two May 1994 wins are counted. December 1993 reports give 28–3 against Guyana and 30–7 against Martinique."
+  },
+  "TTO-BMU-1993-05-15-001": {
+    "current": [
+      "Trinidad and Tobago",
+      "Bermuda",
+      5,
+      78,
+      null,
+      null,
+      null
+    ],
+    "paired": "BMU-TTO-1994-05-17-001",
+    "peerLabel": "Bermuda v Trinidad and Tobago, 17 May 1994",
+    "pressOnly": true,
+    "title": "Date and team under review",
+    "note": "The archive counts two 78–5 wins for Bermuda against Trinidad and Tobago, in May 1993 and May 1994. The Royal Gazette reported that score against Trinidad B in November 1993. We cannot yet establish whether either record refers to that match. Both still affect totals and reconstructed rankings.",
+    "extraSources": [
+      [
+        "Royal Gazette, tour schedule, 24 November 1993",
+        "https://www.royalgazette.com/other/sport/article/20110209/key-injuries-force-bermuda-to-do-last-minute-juggling/"
+      ],
+      [
+        "Royal Gazette, Trinidad B result, 30 November 1993",
+        "https://www.royalgazette.com/other/sport/article/20110209/bermuda-wallop-hosts/"
+      ],
+      [
+        "Royal Gazette, follow-up, 1 December 1993",
+        "https://www.royalgazette.com/other/sport/article/20110209/injuries-flue-bug-bite-squad/"
+      ],
+      [
+        "Rugby International, Bermuda results by year",
+        "https://www.rugbyinternational.net/countries/bermuda.htm"
+      ]
+    ],
+    "exportNote": "Date and team under review. Two 78–5 wins are counted. A November 1993 report names Trinidad B."
+  },
+  "BMU-TTO-1994-05-17-001": {
+    "current": [
+      "Bermuda",
+      "Trinidad and Tobago",
+      78,
+      5,
+      null,
+      null,
+      null
+    ],
+    "paired": "TTO-BMU-1993-05-15-001",
+    "peerLabel": "Trinidad and Tobago v Bermuda, 15 May 1993",
+    "pressOnly": true,
+    "title": "Date and team under review",
+    "note": "The archive counts two 78–5 wins for Bermuda against Trinidad and Tobago, in May 1993 and May 1994. The Royal Gazette reported that score against Trinidad B in November 1993. We cannot yet establish whether either record refers to that match. Both still affect totals and reconstructed rankings.",
+    "extraSources": [
+      [
+        "Royal Gazette, tour schedule, 24 November 1993",
+        "https://www.royalgazette.com/other/sport/article/20110209/key-injuries-force-bermuda-to-do-last-minute-juggling/"
+      ],
+      [
+        "Royal Gazette, Trinidad B result, 30 November 1993",
+        "https://www.royalgazette.com/other/sport/article/20110209/bermuda-wallop-hosts/"
+      ],
+      [
+        "Royal Gazette, follow-up, 1 December 1993",
+        "https://www.royalgazette.com/other/sport/article/20110209/injuries-flue-bug-bite-squad/"
+      ],
+      [
+        "Rugby International, Bermuda results by year",
+        "https://www.rugbyinternational.net/countries/bermuda.htm"
+      ]
+    ],
+    "exportNote": "Date and team under review. Two 78–5 wins are counted. A November 1993 report names Trinidad B."
+  },
   "FRA-NZL-1999-10-31-001": {
     "current": [
       "France",
@@ -1177,6 +1317,7 @@ var franceTourLinks = Object.create(null);
 function reviewMatchesRow(r, id, item) {
   if (!r || !item || !item.current || r[F.match_id] !== id || r[F.neutral] ||
       r[F.date] !== id.slice(-14, -4) || ((item.related || item.comparison) && r[F.eligible])) return false;
+  if (item.pressOnly && (!r[F.full_intl] || r[F.date_guessed])) return false;
   if (item.checkWorldCup && (!r[F.world_cup] || !r[F.eligible])) return false;
   var c = context(r);
   var values = [homeName(r), awayName(r), r[F.home_score], r[F.away_score], c.stadium, c.city, c.country];
@@ -1220,7 +1361,7 @@ function reviewHTML(r) {
       '<li><a href="https://ferugby.es/wp-content/uploads/2020/03/Bolet%C3%ADn-0-02-10-1994.pdf#page=15" target="_blank" rel="noopener noreferrer">Spanish federation bulletin, France tour (PDF, page 15)</a></li></ul>' +
       '<p class="dnote">Rothmans Rugby Union Yearbook 1994–95, pages 21 and 76, and 1995–96, pages 70–73.</p></section>';
   }
-  var key = encodeURIComponent(item.source);
+  var key = item.source ? encodeURIComponent(item.source) : "";
   var related = item.related ? '<li><a href="index.html#match=' + encodeURIComponent(item.related) +
     '">Compare with ' + esc(reviewByMatch[item.related].current[0]) + '</a></li>' : '';
   if (item.paired) {
@@ -1236,9 +1377,9 @@ function reviewHTML(r) {
   }
   return '<section class="dgroup wide match-review"><h4>' + esc(item.title) + '</h4>' +
     '<p class="dnote">' + esc(item.note) + '</p><ul class="dnotes">' + related +
-    '<li><a href="https://www.world.rugby/beta/en/match/' + key + '" target="_blank" rel="noopener noreferrer">World Rugby match page</a></li>' +
+    (item.pressOnly ? '' : '<li><a href="https://www.world.rugby/beta/en/match/' + key + '" target="_blank" rel="noopener noreferrer">World Rugby match page</a></li>' +
     '<li><a href="https://api.wr-rims-prod.pulselive.com/rugby/v3/match/' + key + '" target="_blank" rel="noopener noreferrer">' +
-    (item.paired ? 'World Rugby, Fiji v Tonga in Apia' : item.extraSources ? 'World Rugby date and score' : item.related ? 'World Rugby score and teams' : 'World Rugby score and venue data') + '</a></li>' + report + '</ul></section>';
+    (item.paired ? 'World Rugby, Fiji v Tonga in Apia' : item.extraSources ? 'World Rugby date and score' : item.related ? 'World Rugby score and teams' : 'World Rugby score and venue data') + '</a></li>') + report + '</ul></section>';
 }
 
 
@@ -3114,6 +3255,9 @@ function exportCSV() {
   var medellin = rowForExcel('VEN-COL-2024-09-29-001');
   if (medellin >= 0 && view.indexOf(medellin) >= 0 && medellinHostReview(ROWS[medellin])) {
     details.push(['Medellín venue', 'Colombia hosted Venezuela on 29 September 2024. The archive treats the match as neutral. This is under review.']);
+  }
+  if (selectedCrowd('BRA-PRY-2024-08-18-001', 1000)) {
+    details.push(['São Paulo crowd', 'Brazil v Paraguay on 18 August 2024 drew about 1,000 spectators according to RugbyPass. This is an estimate.']);
   }
   if (selectedCrowd('ESP-URY-2024-11-09-001', 3800)) {
     details.push(['Madrid crowd', 'Spain v Uruguay on 9 November 2024 drew an estimated 3,800 spectators.']);
