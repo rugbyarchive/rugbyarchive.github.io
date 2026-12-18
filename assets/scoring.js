@@ -203,6 +203,28 @@ var fullGrid = GRID, fullGridKey = "";
 // Only rows included in this comparison can appear in its review notes.
 var reviewRules = window.RUGBY_MATCH_REVIEWS.bind(D, F, homeName, awayName);
 
+// Unknown scoring events cannot be classified as flips or arithmetic errors.
+var scoringGaps = [];
+function showScoringGaps() {
+  var panel = document.getElementById("comparison-omissions");
+  scoringGaps = S.show === "all" ? reviewRules.coverage(S.team ? [S.team] : null) : [];
+  var key = scoringGaps.map(function (gap) { return gap.target; }).join(",");
+  if (panel.dataset.gaps === key) return;
+  panel.dataset.gaps = key;
+  panel.hidden = !scoringGaps.length;
+  panel.open = false;
+  var list = panel.querySelector("ul");
+  list.replaceChildren();
+  scoringGaps.forEach(function (gap) {
+    var item = document.createElement("li");
+    var link = document.createElement("a");
+    link.href = "about.html#" + gap.target;
+    link.textContent = gap.label;
+    item.append(gap.text + " ", link);
+    list.appendChild(item);
+  });
+}
+
 function selectedReviews() {
   var selected = [];
   view.forEach(function (d) {
@@ -279,6 +301,7 @@ function build() {
          "differs from the current reference calculation; this is not proof that the recorded result is wrong") +
     tile("Target system", eraLabel(S.target), valueWords(tv));
 
+  showScoringGaps();
   showReviews();
   document.getElementById("rowcount").textContent = num(view.length);
   var empty = document.getElementById("empty");
@@ -631,7 +654,7 @@ function exportCSV() {
   window.RUGBY_CSV.download(out, "scores-restated-" + S.target + ".csv", [
     ['Tool', 'Score Normalisation'], ['Penalty tries', 'A seven-point award includes the conversion. A linked kick counts only once.'], ['Team', S.team || 'All teams'],
     ['Selection', {all:'All comparable matches',flip:'Results that change winner',bad:'Own-era scores requiring review'}[S.show]]
-  ].concat(window.RUGBY_RELATED_TEAMS.exportNotes([S.team], TEAMS), reviewExportNotes()));
+  ].concat(window.RUGBY_RELATED_TEAMS.exportNotes([S.team], TEAMS), reviewExportNotes(), scoringGaps.map(reviewRules.coverageNote)));
 }
 
 window.__SC = {

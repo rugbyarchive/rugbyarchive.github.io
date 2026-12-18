@@ -439,7 +439,8 @@ function exportNote(r, issue) {
 // date invalidates that series note until the evidence is reconciled.
 var coverageNotes;
 function coverage(teams, from, to) {
-  if (!teams.length) return [];
+  // null requests every current gap. An empty selection still means none.
+  if (teams !== null && !teams.length) return [];
   if (!coverageNotes) {
     coverageNotes = [
       {
@@ -475,7 +476,7 @@ function coverage(teams, from, to) {
     });
   }
   return coverageNotes.filter(function (gap) {
-    return teams.every(function (team) { return gap.teams.includes(team); }) &&
+    return (teams === null || teams.every(function (team) { return gap.teams.includes(team); })) &&
       gap.dates.some(function (date) {
         return (!from || date >= from) && (!to || date <= to);
       });

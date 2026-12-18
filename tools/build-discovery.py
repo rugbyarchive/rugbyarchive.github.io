@@ -32,7 +32,7 @@ def current_reviews(site, data, specs):
  for (const [page, teams] of Object.entries(scopes)) {
    coverage[page] = rules.coverage(teams, null, null);
  }
- process.stdout.write(JSON.stringify([reviews, coverage]));
+ process.stdout.write(JSON.stringify([reviews, coverage, rules.coverage(null)]));
  '''
  scopes={filename:[a,b] if b else [a] for filename,a,b in specs}
  result=subprocess.run(['node','-e',script],cwd=site,input=json.dumps({'data':data,'scopes':scopes},ensure_ascii=False),
@@ -49,7 +49,7 @@ def review_link(row, fields, lookups, reviews):
  label=teams+', '+date_markup(row[fields['date']])
  return f'<a href="{link}">{label}</a> · {html.escape(reviews[key])}'
 
-def build_ranking_reviews(site, data, fields, reviews):
+def build_ranking_reviews(site, data, fields, reviews, gaps):
  # Bind the archive's current-value checks to this release's compact replay.
  # With zero-based steps, an eligible fixture can count without exchanging points.
  core=json.loads((site/'data/rankings-core.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
@@ -74,6 +74,21 @@ def build_ranking_reviews(site, data, fields, reviews):
  updated,n=re.subn(r'(<ul id="ranking-review-list">).*?(</ul>)',
                    lambda m:m[1]+section+m[2],text,flags=re.S)
  if n!=1: raise ValueError('Missing ranking review list')
+ # Missing matches have no step. Show context only for pairs represented
+ # in the replay, from the missing fixture date, without claiming eligibility.
+ participants={team for i in order for team in core['matches'][i][1:3]}
+ omitted=[]
+ for gap in gaps:
+  sides=[core['teams'].index(name) for name in gap['teams'] if name in core['teams']]
+  if len(sides)!=2 or not participants.issuperset(sides): continue
+  first=min(gap['dates'])
+  day=(date.fromisoformat(first)-epoch).days
+  link='about.html#'+quote(gap['target'],safe='')
+  omitted.append(f'<li data-day="{day}" data-sides="{sides[0]},{sides[1]}">'+html.escape(gap['text'])+' '
+                 +f'<a href="{link}">'+html.escape(gap['label'])+'</a></li>')
+ updated,n=re.subn(r'(<ul id="ranking-omissions-list">).*?(</ul>)',
+                   lambda m:m[1]+''.join(omitted)+m[2],updated,flags=re.S)
+ if n!=1: raise ValueError('Missing ranking coverage list')
  if text!=updated: page.write_text(updated,encoding='utf-8',newline='\n')
 
 def coverage_notes(gaps):
@@ -168,8 +183,8 @@ def build(site):
  selected_teams=['Argentina','Australia','Chile','England','Fiji','France','Georgia','Ireland','Italy','Japan','New Zealand','Portugal','Samoa','Scotland','South Africa','Spain','Tonga','USA','Uruguay','Wales']
  specs=[('team/'+name.lower().replace(' ','-')+'.html',name,None) for name in selected_teams]
  specs += [('rivalry/japan-fiji.html','Japan','Fiji'),('rivalry/france-new-zealand.html','France','New Zealand'),('rivalry/australia-south-africa.html','Australia','South Africa')]
- reviews,coverage=current_reviews(site,data,specs)
- build_ranking_reviews(site,data,f,reviews)
+ reviews,coverage,gaps=current_reviews(site,data,specs)
+ build_ranking_reviews(site,data,f,reviews,gaps)
  build_match_notes(site,data,f,reviews)
  pages=[]
  for filename,a,b in specs:

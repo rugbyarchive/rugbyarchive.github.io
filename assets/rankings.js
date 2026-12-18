@@ -312,8 +312,24 @@ function activeTable(table, day) {
 var reviewBox = document.getElementById("ranking-reviews");
 var reviewEntries = Array.from(reviewBox.querySelectorAll("li[data-step]"));
 var selectedReviews = [];
+var missingBox = document.getElementById("ranking-omissions");
+var missingEntries = Array.from(missingBox.querySelectorAll("li[data-day]")).map(function (el) {
+  return {el:el, day:Number(el.dataset.day), teams:el.dataset.sides.split(",").map(Number)};
+});
+var selectedGaps = [];
+function showRankingGaps(teamIds) {
+  selectedGaps = missingEntries.filter(function (entry) {
+    var show = S.source === "archive" && S.day >= entry.day && rows.length > 0 &&
+      (!teamIds || entry.teams.some(function (id) { return teamIds.has(id); }));
+    if (entry.el.hidden === show) entry.el.hidden = !show;
+    return show;
+  });
+  if (!selectedGaps.length) missingBox.open = false;
+  missingBox.hidden = !selectedGaps.length;
+}
 function showRankingReviews(cursor) {
   var teamIds = S.find ? new Set(rows.map(function (row) { return row.id; })) : null;
+  showRankingGaps(teamIds);
   var included = SETS[setKey(S.mode, S.lions)].rows;
   selectedReviews = reviewEntries.filter(function (entry) {
     var step = Number(entry.dataset.step), match = M[included[step]];
@@ -1097,6 +1113,11 @@ function exportCSV() {
     out.push(line.map(q).join(","));
   });
   var reviewMetadata = [];
+  if (S.source === "archive") selectedGaps.forEach(function (gap) {
+    var link = gap.el.querySelector("a");
+    reviewMetadata.push(["Archive coverage", gap.el.firstChild.textContent +
+      "Rating eligibility has not been determined. https://rugbyarchive.github.io/" + link.getAttribute("href")]);
+  });
   if (S.source === 'archive' && selectedReviews.length) {
     var notices = selectedReviews.map(function (entry) {
       return entry.querySelector("a").hash.slice("#match=".length) + " " + entry.textContent.trim();
