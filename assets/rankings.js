@@ -340,7 +340,12 @@ function showRankingReviews(cursor) {
 function relatedRankingTeams() {
   if (S.source !== 'archive' || !S.find) return [];
   var query = S.find.trim().toLowerCase();
-  return TEAMS.filter(function (name) { return name.toLowerCase() === query; });
+  var matches = TEAMS.filter(function (name) {
+    return name.toLowerCase().includes(query);
+  });
+  // Prefer an exact name. Never pick a team for an ambiguous abbreviation.
+  if (query.length >= 3 && matches.length === 1) return matches;
+  return matches.filter(function (name) { return name.toLowerCase() === query; });
 }
 
 function refresh() {
@@ -354,6 +359,8 @@ function refresh() {
   while (dayStart > 0 && M[SETS[key].rows[dayStart-1]][0] === M[SETS[key].rows[lastIndex]][0]) dayStart--;
   var beforeDay = tableAt(key, S.day, dayStart-1);
   var yearAgo = activeTable(tableAt(key, S.day - 365), S.day - 365);
+  // Preserve the order at this exact date and match step, before hiding idle sides.
+  var allOnDate = now.order;
   now = activeTable(now, S.day);
   beforeDay = activeTable(beforeDay, dayStart >= 0 && SETS[key].rows[dayStart] !== undefined ? M[SETS[key].rows[dayStart]][0]-1 : S.day);
   var cmp = S.compare ? tableAt(S.compare, S.day) : null;
@@ -434,7 +441,7 @@ function refresh() {
       }).join("")
     : "<li><span>none yet</span></li>";
 
-  setText("rowcount", numberFormatter.format(rows.length));
+  showRankCount();
   setText("asat-date", pretty(S.day));
   [].forEach.call(document.getElementById("f-dormant").children, function (c) {
     c.classList.toggle("on", c.dataset.v === S.dormant);
@@ -457,7 +464,11 @@ function refresh() {
 
   drawHead();
   spacer.style.height = (rows.length * ROW_H) + "px";
-  updateEmptyState(now.order.length > 0, now.counted > 0);
+  var idleMatch = rows.length === 0 && S.dormant === 'hide' && S.find &&
+    allOnDate.some(function (id) {
+      return nameAt(id, S.day).toLowerCase().includes(S.find.toLowerCase());
+    });
+  updateEmptyState(now.order.length > 0, now.counted > 0, idleMatch);
   paint();
   setText("perf", (performance.now() - t0).toFixed(1) + " ms");
 }
@@ -631,16 +642,26 @@ function sourceControls(){
   document.getElementById('sliderticks').innerHTML='';
   document.querySelectorAll('#jumps button').forEach(function(el){el.hidden=isoToDay(el.dataset.d)<b[0];});
 }
-function updateEmptyState(hasTeams, hasHistory) {
+function showRankCount() {
+  setText("rowcount", numberFormatter.format(rows.length));
+  if (document.getElementById("ranked-label")) {
+    setText("ranked-label", rows.length === 1 ? "ranked team" : "ranked teams");
+  }
+}
+
+function updateEmptyState(hasTeams, hasHistory, idleMatch) {
   // The activity filter runs before the text search. If it removed the whole
   // table, changing a search alone cannot bring back a single side.
   var allIdle = S.source === 'archive' && hasHistory && !hasTeams && S.dormant === 'hide';
-  document.getElementById('show-idle-teams').hidden = !allIdle;
+  document.getElementById('show-idle-teams').hidden = !allIdle && !idleMatch;
   emptyEl.hidden = rows.length > 0;
   emptyEl.parentElement.classList.toggle("no-results", !rows.length);
   if (rows.length) return;
   var title, detail;
-  if (S.find && hasTeams) {
+  if (idleMatch && hasTeams) {
+    title = 'Only idle teams match your search.';
+    detail = 'Their last counted match was over four years ago. Show idle teams to see their ratings on this date.';
+  } else if (S.find && hasTeams) {
     title = 'No teams match your search.';
     detail = 'Try another team name or clear the search. The selected date and other filters still apply.';
   } else if (S.source === 'world') {
@@ -673,7 +694,7 @@ function refreshOfficial(){
   setText('recent-label','Archive matches in this update window');
   document.getElementById('k-recent').innerHTML=rec.map(function(m){return '<li><span>'+shortDate(m[0])+'</span> '+esc(nameAt(m[1],m[0]))+' <b>'+m[3]+'–'+m[4]+'</b> '+esc(nameAt(m[2],m[0]))+'</li>';}).join('')+
     '<li class="dnote">Archive context, not verified attribution of World Rugby’s exchange. Other matches or corrections may contribute.</li>';
-  setText('rowcount',rows.length);setText('asat-date',pretty(S.day));document.getElementById('datebox').value=dayToISO(S.day);document.getElementById('slider').value=S.day;document.getElementById('slider').setAttribute('aria-valuetext',pretty(S.day));
+  showRankCount();setText('asat-date',pretty(S.day));document.getElementById('datebox').value=dayToISO(S.day);document.getElementById('slider').value=S.day;document.getElementById('slider').setAttribute('aria-valuetext',pretty(S.day));
   setText('rulenote','World Rugby’s actual positions and ratings. Latest available snapshot: '+(now.snapshot===null?'none':pretty(now.snapshot))+'. '+(selectedMilestone&&selectedMilestone.target===S.day?'Update Δ compares with the saved match-date table for the selected milestone.':'Update Δ compares the latest changed snapshot with its predecessor.')+' No intermediate match ratings are invented.'+((D.official.missing_dates||[]).length?' Weekly backfill is incomplete; the timeline uses saved snapshots.':'')+(now.snapshot!==null&&S.day-now.snapshot>7?' Warning: this snapshot is more than a week older than your selected date.':''));
   syncTimeline(selectedIndex());drawHead();spacer.style.height=rows.length*ROW_H+'px';updateEmptyState(now.order.length > 0);paint();setText('perf','');
 }
