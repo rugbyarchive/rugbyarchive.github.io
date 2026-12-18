@@ -605,7 +605,16 @@ function chooseSource(source, link) {
     writeRankingLink();
     status.textContent='World Rugby snapshots could not load. Archive rankings are still available. ';
     var retry=document.createElement('button');retry.type='button';retry.className='ghostbtn';retry.textContent='Try again';
-    retry.addEventListener('click',function(){chooseSource(source,link);});status.appendChild(retry);status.hidden=false;
+    retry.addEventListener('click', function () {
+      // The retry button disappears while loading. Move focus before it goes
+      // and respect any further navigation while the request is pending.
+      if (document.activeElement === retry) {
+        document.querySelector('#f-source [data-v="world"]').focus();
+      }
+      chooseSource(source, link);
+    });
+    status.appendChild(retry);
+    status.hidden = false;
   });
 }
 // The official table only changes at a published snapshot. Match stepping

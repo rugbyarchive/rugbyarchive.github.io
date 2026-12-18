@@ -22,6 +22,25 @@ const assert = require('node:assert/strict');
         },
       }),
     );
+    // A keyboard retry must leave focus on a visible control on either outcome.
+    const retryPage = await b.newPage({ viewport: { width: 390, height: 830 } });
+    await retryPage.route(/cloudflareinsights|formspree/, (route) => route.abort());
+    await retryPage.route(/rankings-official[.]js/, (route) => route.abort(), { times: 2 });
+    await retryPage.goto(url + 'rankings.html');
+    await retryPage.waitForFunction(() => window.__TM);
+    const worldButton = retryPage.locator('#f-source [data-v="world"]');
+    const retryButton = retryPage.locator('#official-status button');
+    await worldButton.press('Enter');
+    await retryButton.waitFor({ state: 'visible' });
+    await retryButton.press('Enter');
+    await retryButton.waitFor({ state: 'visible' });
+    assert(await worldButton.evaluate((el) => document.activeElement === el));
+    await retryPage.keyboard.press('Tab');
+    assert(await retryButton.evaluate((el) => document.activeElement === el));
+    await retryPage.keyboard.press('Enter');
+    await retryPage.waitForFunction(() => __TM.state().source === 'world');
+    assert(await worldButton.evaluate((el) => document.activeElement === el));
+    await retryPage.close();
     await p.goto(url + 'rankings.html');
     await p.waitForFunction(() => window.__TM);
     await p.locator('#datebox').fill('2022-11-19');
