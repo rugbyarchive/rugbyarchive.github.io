@@ -301,6 +301,7 @@ function applyFilters() {
   idxLen = n;
   updateCoverage();
   showSelectionCoverage();
+  window.RUGBY_RELATED_TEAMS.render([S.team, S.opp], TEAMS);
 }
 
 // Count the whole selection, including rows outside the rendered window.
@@ -3003,6 +3004,21 @@ function exportCSV() {
     ['Result perspective', perspectiveName() || 'Home team'],
     ['Rating precision', 'Two decimal places for exported ratings; calculations retain stored precision']
   ];
+  details = details.concat(window.RUGBY_RELATED_TEAMS.exportNotes([S.team, S.opp], TEAMS));
+  // Use the same selection for the crowd caveats as for the exported rows.
+  function selectedCrowd(id, expected) {
+    var i = rowForExcel(id);
+    return i >= 0 && view.indexOf(i) >= 0 && ROWS[i][F.attendance] === expected;
+  }
+  if (selectedCrowd('ESP-URY-2024-11-09-001', 3800)) {
+    details.push(['Madrid crowd', 'Spain v Uruguay on 9 November 2024 drew an estimated 3,800 spectators.']);
+  }
+  if (selectedCrowd('ROU-CAN-2024-11-16-001', null)) {
+    details.push(['Bucharest crowd', 'Romania v Canada on 16 November 2024 drew more than 4,500 spectators. The exact figure is unknown.']);
+  }
+  if (selectedCrowd('JPN-URY-2024-11-16-001', null) || selectedCrowd('USA-TON-2024-11-16-001', null)) {
+    details.push(['Chambéry crowd', 'The city reported 6,000 spectators for the double-header on 16 November 2024. Separate figures for Japan v Uruguay and USA v Tonga are unknown.']);
+  }
   if (view.some(function (n) { return ROWS[n][F.attendance] != null; })) {
     var crowdNote = 'Attendance may include estimates. See match details for sources and uncertainty.';
     // Keep the shared figure attached to one fixture in numeric exports.

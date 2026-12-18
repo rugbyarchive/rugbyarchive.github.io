@@ -689,6 +689,15 @@ function meetingIndex(top, offsets){
   while(lo<hi){var mid=Math.floor((lo+hi+1)/2);if(offsets[mid]<=top)lo=mid;else hi=mid-1;}
   return Math.min(lo,Math.max(0,offsets.length-2));
 }
+// On tablets the fixed minimum column widths can exceed the available space.
+// Keep the headings and rows together in a single keyboard-scrollable table.
+function setTableFocus(head) {
+  var table = head.closest('[data-rugby-table]');
+  if (!table) return;
+  if (table.scrollWidth > table.clientWidth + 1) table.setAttribute('tabindex', '0');
+  else table.removeAttribute('tabindex');
+}
+
 function measureMeetings(phone,body,wrap){
   var app=document.getElementById('app'),head=document.getElementById('meethead');
   var sample=body.firstElementChild;
@@ -733,6 +742,7 @@ function paintMeetings() {
   var out='';for(var k=first;k<last;k++)out+=meetingRowHTML(k,phone);
   body.style.transform='translateY('+(meetingOffsets?meetingOffsets[first]:first*meetRowHeight)+'px)';body.innerHTML=out;
   window.RUGBY_TABLE(document.getElementById('meethead'),body,meetList.length,first,'Head-to-head meetings',phone);
+  setTableFocus(document.getElementById('meethead'));
 }
 
 // ------------------------------------------------------- all-opponents view
@@ -753,6 +763,7 @@ function fitOpponentColumns(){
     opponentGeometryKey='';table.style.removeProperty('overflow-x');table.removeAttribute('tabindex');
     head.style.removeProperty('min-width');wrap.style.removeProperty('min-width');
     if(!phone){head.style.gridTemplateColumns=OPPGRID;rows.forEach(function(r){r.style.gridTemplateColumns=OPPGRID;});}
+    setTableFocus(head);
     return;
   }
   function signature(c){c=c.querySelector('button')||c;var s=getComputedStyle(c);return [s.fontFamily,s.fontSize,s.lineHeight,s.letterSpacing,s.wordSpacing].join('|');}
@@ -903,6 +914,7 @@ function teamOptions(placeholder) {
 }
 
 function refresh() {
+  window.RUGBY_RELATED_TEAMS.render([S.a, S.b], TEAMS);
   document.getElementById("h2h-start").hidden=!!S.a;
   applyBasisNote();
   syncComparison();
@@ -1106,7 +1118,7 @@ function exportCSV() {
     ['Mode', S.mode === 'compare' && S.b ? 'Compare overall records' : S.b ? 'Meetings' : 'All opponents'],
     ['Meeting dates', S.mode === 'compare' || !S.b ? 'Not applicable; see the record date ranges below' : (S.meetFrom || 'First recorded') + ' to ' + (S.meetTo || 'Latest recorded')],
     ['Opponent search', S.b ? 'Not applicable' : 'Export includes all opponents, regardless of the on-screen search']
-  ]);
+  ].concat(window.RUGBY_RELATED_TEAMS.exportNotes([S.a, S.b], TEAMS)));
 }
 
 window.__H2H = {

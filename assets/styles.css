@@ -5315,6 +5315,7 @@ html[data-theme='light'] .brand-logo {
 }
 
 /* Historical coverage applies to the team and dates, even with no results. */
+#related-teams,
 #selection-coverage {
   flex: 0 0 auto;
   margin: 0;
@@ -5325,8 +5326,25 @@ html[data-theme='light'] .brand-logo {
   font: 14px/1.5 system-ui, sans-serif;
   overflow-wrap: anywhere;
 }
+#related-teams a {
+  display: inline-block;
+  padding: 3px 0;
+  margin-inline: 0.25em;
+}
+@media (max-width: 700px) {
+  #related-teams a { padding-block: 6px; }
+}
+#related-teams a,
 #selection-coverage a {
   color: var(--t-accent);
   text-decoration: underline;
   text-underline-offset: 0.18em;
+}
+
+/* Keep a shared horizontal scrollbar under the desktop grids at tablet widths.
+   Allow room for a vertical scrollbar alongside the 780px and 846px grids. */
+@media (min-width: 701px) {
+  .h2h [data-rugby-table] { overflow-x: auto; }
+  .h2h #opphead, .h2h #oppwrap { min-width: 800px; }
+  .h2h #meethead, .h2h #meetwrap { min-width: 866px; }
 }

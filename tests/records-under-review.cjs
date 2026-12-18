@@ -157,6 +157,23 @@ const cases = [
       assert.equal(await notice.isVisible(),false,JSON.stringify(query));
     }
     console.log('PASS coverage notes for three selections and filtered downloads, five controls');
+    const related=p.locator('#related-teams');
+    for (const [team,other] of [['Ceylon','Sri Lanka'],['Chinese Taipei','Taiwan']]) {
+      const count=await p.evaluate(team=>{window.__ARCHIVE.reset();return window.__ARCHIVE.setFilters({team}).count;},team);
+      assert(count>0);
+      assert.equal(await related.getByRole('link',{name:'All '+other+' matches'}).getAttribute('href'),'index.html#team='+encodeURIComponent(other));
+      const downloading=p.waitForEvent('download');
+      await p.locator('#export').click();
+      const raw=fs.readFileSync(await (await downloading).path(),'utf8');
+      assert.equal(raw.split('about.html#historical-team-names').length,2);
+      assert(raw.includes('separate match totals and rating histories'));
+      assert.equal(raw.split(/\r?\n/).filter(row=>/^"?\d{4}-\d\d-\d\d/.test(row)).length,count);
+    }
+    await p.evaluate(()=>window.__ARCHIVE.reset());
+    assert.equal(await related.isVisible(),false);
+    assert.equal(await related.locator('a').count(),0);
+    console.log('PASS related team links, filtered downloads and reset');
+
 
     assert.deepEqual(errors,[]);
     console.log('PASS export notices match the selected records');

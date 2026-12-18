@@ -38,3 +38,54 @@
     render();
   };
 })();
+
+/* A historical name is a route to another selection, never an instruction to
+   merge records. Suppress the route once either name leaves the team index. */
+window.RUGBY_RELATED_TEAMS = (function () {
+  'use strict';
+  var pairs = [['Ceylon', 'Sri Lanka'], ['Taiwan', 'Chinese Taipei']];
+
+  function related(selected, teams) {
+    return pairs.filter(function (pair) {
+      return pair.some(function (name) { return selected.includes(name); }) &&
+        pair.every(function (name) { return teams.includes(name); });
+    });
+  }
+
+  function explanation(pair) {
+    return pair.join(' and ') + ' have separate match totals and rating histories.';
+  }
+
+  function render(selected, teams) {
+    var box = document.getElementById('related-teams');
+    if (!box) return;
+    var groups = related(selected, teams);
+    box.hidden = groups.length === 0;
+    box.replaceChildren();
+    if (box.hidden) return;
+    function link(url, label) {
+      var a = document.createElement('a');
+      a.href = url;
+      a.textContent = label;
+      box.append(' ', a);
+    }
+    groups.forEach(function (pair) {
+      box.append(explanation(pair));
+      var other = pair.filter(function (name) { return !selected.includes(name); });
+      (other.length ? other : pair).forEach(function (name) {
+        link('index.html#team=' + encodeURIComponent(name), 'All ' + name + ' matches');
+      });
+      box.append(' ');
+    });
+    link('about.html#historical-team-names', 'Why separate?');
+  }
+
+  function exportNotes(selected, teams) {
+    return related(selected, teams).map(function (pair) {
+      return ['Team names', explanation(pair) + ' https://rugbyarchive.github.io/about.html#historical-team-names'];
+    });
+  }
+
+  return {render: render, exportNotes: exportNotes};
+}());
+
