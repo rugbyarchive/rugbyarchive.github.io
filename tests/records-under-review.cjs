@@ -226,6 +226,24 @@ const cases = [
     await p.locator('#export').click();
     assert(!fs.readFileSync(await (await otherFile).path(),'utf8').includes('Records under review,'));
     console.log('PASS Score Normalisation review scope, related names and CSV');
+    // Static discovery pages keep the review context without loading archive data.
+    const reader = await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
+    for (const [path, ids] of [
+      ['team/samoa.html',['ARG-WSM-1995-05-30-001','ARG-WSM-1991-10-13-001','WSM-FJI-1988-06-01-001']],
+      ['rivalry/france-new-zealand.html',['FRA-NZL-1999-10-31-001']],
+      ['team/italy.html',[]], ['rivalry/japan-fiji.html',[]]
+    ]) {
+      await reader.goto(base+path);
+      const reviews=reader.locator('main details.discovery-reviews');
+      assert.equal(await reviews.count(),ids.length ? 1 : 0,path);
+      if (!ids.length) continue;
+      await reviews.locator('summary').focus();
+      await reader.keyboard.press('Enter');
+      const hrefs=await reviews.locator('a:visible').evaluateAll(links=>links.map(a=>a.href));
+      assert.deepEqual(hrefs,ids.map(id=>base+'index.html#match='+id),path);
+    }
+    await reader.close();
+    console.log('PASS team and rivalry disclosures with JavaScript off');
     assert.deepEqual(errors,[]);
     console.log('PASS export notices match the selected records');
   } finally {await browser.close();}
