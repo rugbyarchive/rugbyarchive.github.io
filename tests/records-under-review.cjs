@@ -2,6 +2,7 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const cases = [
+  ['PRT-WAL-1994-05-18-001', 'Date', 'Tuesday 17 May 1994', '11–102', '676'],
   ['AUS-NZL-1929-07-06-001', 'Result and ground', 'Sydney Cricket Ground', '9–8', 'df7d2055-0de1-42b4-85b2-1bbf329d04ba'],
   ['SCO-FRA-1984-03-17-001', 'Ground', 'Murrayfield', '21–12', '766e3aad-06b7-473e-8ba5-2343b0e9e551'],
   ['SCO-IRE-1997-03-01-001', 'Ground', 'Murrayfield', '38–10', 'fc387e5a-b3f8-434f-8fa6-cbfe67ff50cd'],
@@ -46,7 +47,7 @@ const cases = [
           ...(peer ? [base+'index.html#match='+peer] : []),
           'https://www.world.rugby/beta/en/match/'+key,
           'https://api.wr-rims-prod.pulselive.com/rugby/v3/match/'+key,
-          ...(report ? [report] : [])
+          ...(kind==='Date'?["https://www.independent.co.uk/sport/sporting-digest-rugby-union-1437101.html", "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2023/09/14/fdb6dca5-0212-4e54-8020-ebbdc68a6c8c/RWC2023_Rd2_Pool_C_WALvPOR_Match12_V1.pdf#page=2"]:report ? [report] : [])
         ]);
         assert(await review.evaluate(n=>n.scrollWidth<=n.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
         const appearance=await review.locator('a').first().evaluate(a=>{
@@ -60,6 +61,10 @@ const cases = [
           return {contrast:(hi+0.05)/(lo+0.05),height:a.getBoundingClientRect().height};
         });
         assert(appearance.contrast>=4.5 && appearance.height>=(width<700?44:24),JSON.stringify(appearance));
+        if(kind==='Date') {
+          assert(note.includes('18 May') && note.includes('2023 press guide'));
+          assert.equal(await review.locator('a').count(),4);
+        }
         if(peer){
           assert(note.includes('Neither affects the rankings.'));
           assert(note.includes('Compare with '));
@@ -76,14 +81,14 @@ const cases = [
       await page.locator('.match-review').first().waitFor({state:'hidden'});
       await page.locator((width<700?'dialog.mobile-match[open]':'.drawer')+' .match-evidence').first().waitFor();
       assert.equal(await page.locator('.match-review').count(),0);
-      console.log('PASS',width,'fifteen reviews and unaffected control');
+      console.log('PASS',width,'sixteen reviews and unaffected control');
       await page.close();
     }
     const p=await browser.newPage({viewport:{width:1440,height:900}});
     await p.route(/cloudflareinsights|formspree/,r=>r.abort());
     await p.goto(base+'index.html');
     await p.waitForFunction(()=>!!window.__ARCHIVE);
-    for (const filter of [{},{team:'British & Irish Lions',yearFrom:1993,yearTo:1993},{team:'France',yearFrom:1994,yearTo:1994},{team:'South Africa',yearFrom:1981,yearTo:1981},{team:'England',yearFrom:1991,yearTo:1991},{team:'Costa Rica',yearFrom:2024,yearTo:2024}]) {
+    for (const filter of [{},{team:'Portugal',yearFrom:1994,yearTo:1994},{team:'Portugal',yearFrom:1995,yearTo:1995},{team:'British & Irish Lions',yearFrom:1993,yearTo:1993},{team:'France',yearFrom:1994,yearTo:1994},{team:'South Africa',yearFrom:1981,yearTo:1981},{team:'England',yearFrom:1991,yearTo:1991},{team:'Costa Rica',yearFrom:2024,yearTo:2024}]) {
       if(filter.team)await p.evaluate(f=>window.__ARCHIVE.setFilters(f),filter);
       if(filter.team==='British & Irish Lions') assert.equal(await p.locator('.review-flag').count(),6);
       const ready=p.waitForEvent('download');
@@ -93,7 +98,9 @@ const cases = [
       const row=lines.find(x=>x.includes('Records under review'))||'';
       const table=lines.slice(lines.findIndex(x=>x.includes('Match ID')&&x.includes('Home Score'))+1);
       for(const [mid]of cases)assert.equal(row.includes(mid),table.some(v=>v.includes(mid)),mid);
-      assert.equal(cases.filter(([mid])=>row.includes(mid)).length,filter.team==='South Africa'?4:filter.team==='England'?2:filter.team==='British & Irish Lions'?6:filter.team?0:15);
+      assert.equal(cases.filter(([mid])=>row.includes(mid)).length,filter.team==='South Africa'?4:filter.team==='England'?2:filter.team==='British & Irish Lions'?6:filter.team==='Portugal' && filter.yearFrom===1994?1:filter.team?0:16);
+      assert.equal(row.includes('Evidence favours 17 May 1994. Listed on 18 May 1994'),table.some(x=>x.includes('PRT-WAL-1994-05-18-001')));
+      if (filter.team==='Portugal' && filter.yearFrom===1994) assert.equal(table.filter(x=>x.includes('PRT-WAL-1994-05-18-001')).length,1);
     }
     const controls=["NZL-BISL-1993-07-03-001", "WKTO-BISL-1993-06-29-001", "NZL-BISL-1993-06-26-001", "HSBA-BISL-1993-06-22-001", "AUCK-BISL-1993-06-19-001", "TARA-BISL-1993-06-16-001", "NZL-BISL-1993-06-12-001", "SOUT-BISL-1993-06-08-001", "OTAG-BISL-1993-06-05-001", "CANT-BISL-1993-06-02-001", "NZMA-BISL-1993-05-29-001", "NHRB-BISL-1993-05-26-001", "NAUC-BISL-1993-05-22-001", "NZL-FRA-1994-07-03-001", "HSBA-FRA-1994-06-29-001", "NZL-FRA-1994-06-26-001", "NELS-FRA-1994-06-22-001", "NZLX-FRA-1994-06-18-001", "WRBU-FRA-1994-06-15-001", "NHRB-FRA-1994-06-12-001", "NORTHL-FRA-1994-06-09-001", "CAN-FRA-1994-06-04-001", "CANA-FRA-1994-06-01-001"];
     const detail=await p.evaluate(ids=>{
@@ -107,6 +114,19 @@ const cases = [
     assert(detail.every(x=>x[1]===false));
     assert.deepEqual(detail.filter(x=>x[2]).map(x=>x[0]).sort(),cases.filter(x=>x[7]).map(x=>x[5]).sort());
     console.log('PASS 13 Lions and 10 France controls');
+    const fiji=['FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01-001'];
+    for(const filter of [{team:'Fiji'},{team:'Tonga'},{team:'Samoa'},{team:'England'}]){
+      await p.evaluate(f=>{__ARCHIVE.reset(); __ARCHIVE.setFilters({...f,yearFrom:1988,yearTo:1988})},filter);
+      const ids=filter.team==='Fiji'?fiji:filter.team==='Tonga'?[fiji[0]]:filter.team==='Samoa'?[fiji[1]]:[];
+      assert.equal(await p.locator('.review-flag').count(), ids.length);
+      const pending=p.waitForEvent('download');
+      await p.locator('#export').click();
+      const lines=fs.readFileSync(await (await pending).path(),'utf8').split(/\r?\n/);
+      const reviews=lines.find(s=>s.startsWith('Records under review,'))||'';
+      assert.deepEqual(fiji.filter(mid=>reviews.includes(mid)),ids);
+      assert(!reviews.includes('WSM-FJI-1988-06-04-001'));
+    }
+    console.log('PASS Fiji and both opponents, filtered export and unrelated control');
     // A coverage note describes a gap in the archive. It must never add
     // a fixture, flag a recorded match or survive a change of team or date.
     const notice=p.locator('#selection-coverage');

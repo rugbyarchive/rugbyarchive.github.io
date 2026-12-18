@@ -916,6 +916,85 @@ function sideCell(cls, name, won, alignEnd) {
 /* The comparison is valid only while the archive still holds these values.
    Keep historical changes in the data pipeline. Remove resolved entries. */
 var reviewByMatch = {
+  "FJI-TON-1988-05-31-001": {
+    "current": [
+      "Fiji",
+      "Tonga",
+      16,
+      13,
+      null,
+      null,
+      null
+    ],
+    "title": "Opponent and date under review",
+    "note": "World Rugby records one 16–13 Fiji win against Tonga in Apia on 1 June 1988. The archive counts two 16–13 wins, against Tonga on 31 May and Western Samoa on 1 June. Both still affect totals and reconstructed rankings. The 17–17 draw on 4 June is a separate game.",
+    "paired": "WSM-FJI-1988-06-01-001",
+    "peerLabel": "Western Samoa v Fiji, 1 June",
+    "source": "4907",
+    "extraSources": [
+      [
+        "Pacific tournament results (French)",
+        "https://www.rugby-encyclopedie.com/Pays/Competitions_internationales/Championnat_du_Pacifique.htm"
+      ],
+      [
+        "World Rugby, 4 June draw",
+        "https://api.wr-rims-prod.pulselive.com/rugby/v3/match/3430"
+      ]
+    ],
+    "exportNote": "Opponent and date under review. World Rugby records Fiji beating Tonga on 1 June 1988"
+  },
+  "WSM-FJI-1988-06-01-001": {
+    "current": [
+      "Western Samoa",
+      "Fiji",
+      13,
+      16,
+      null,
+      null,
+      null
+    ],
+    "title": "Opponent and date under review",
+    "note": "World Rugby records one 16–13 Fiji win against Tonga in Apia on 1 June 1988. The archive counts two 16–13 wins, against Tonga on 31 May and Western Samoa on 1 June. Both still affect totals and reconstructed rankings. The 17–17 draw on 4 June is a separate game.",
+    "paired": "FJI-TON-1988-05-31-001",
+    "peerLabel": "Fiji v Tonga, 31 May",
+    "source": "4907",
+    "extraSources": [
+      [
+        "Pacific tournament results (French)",
+        "https://www.rugby-encyclopedie.com/Pays/Competitions_internationales/Championnat_du_Pacifique.htm"
+      ],
+      [
+        "World Rugby, 4 June draw",
+        "https://api.wr-rims-prod.pulselive.com/rugby/v3/match/3430"
+      ]
+    ],
+    "exportNote": "Opponent and date under review. World Rugby records Fiji beating Tonga on 1 June 1988"
+  },
+  "PRT-WAL-1994-05-18-001": {
+    "current": [
+      "Portugal",
+      "Wales",
+      11,
+      102,
+      null,
+      null,
+      null
+    ],
+    "title": "Date under review",
+    "note": "Portugal lost 11–102 to Wales in Lisbon. World Rugby’s match record and a newspaper report from that week point to Tuesday 17 May 1994. World Rugby’s 2023 press guide gives 18 May. The archive still lists the match on 18 May.",
+    "source": "676",
+    "extraSources": [
+      [
+        "The Independent, 19 May 1994",
+        "https://www.independent.co.uk/sport/sporting-digest-rugby-union-1437101.html"
+      ],
+      [
+        "World Rugby press guide (PDF, page 2)",
+        "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2023/09/14/fdb6dca5-0212-4e54-8020-ebbdc68a6c8c/RWC2023_Rd2_Pool_C_WALvPOR_Match12_V1.pdf#page=2"
+      ]
+    ],
+    "exportNote": "Date under review. Evidence favours 17 May 1994. Listed on 18 May 1994."
+  },
   "AUS-NZL-1929-07-06-001": {
     current: ["Australia", "New Zealand", 8, 9, "Exhibition Ground", "Sydney", "Australia"],
     title: "Result and ground under review",
@@ -1014,6 +1093,11 @@ function reviewMatchesRow(r, id, item) {
 function matchReview(r) {
   var id = r[F.match_id], item = reviewByMatch[id];
   if (!item || !reviewMatchesRow(r, id, item)) return null;
+  if (item.paired) {
+    var peer = reviewByMatch[item.paired], peerRow = ROWS[rowForExcel(item.paired)];
+    if (!peer || peer.paired !== id || !reviewMatchesRow(peerRow, item.paired, peer) ||
+        !r[F.eligible] || !peerRow[F.eligible]) return null;
+  }
   if (item.comparison && !reviewMatchesRow(ROWS[rowForExcel(item.comparison)], item.comparison, item.expected)) return null;
   if (item.related) {
     var other = reviewByMatch[item.related];
@@ -1046,13 +1130,22 @@ function reviewHTML(r) {
   var key = encodeURIComponent(item.source);
   var related = item.related ? '<li><a href="index.html#match=' + encodeURIComponent(item.related) +
     '">Compare with ' + esc(reviewByMatch[item.related].current[0]) + '</a></li>' : '';
+  if (item.paired) {
+    related = '<li><a href="index.html#match=' + encodeURIComponent(item.paired) +
+      '">Compare with ' + esc(item.peerLabel) + '</a></li>';
+  }
   var report = item.report ? '<li><a href="' + esc(item.report) +
     '" target="_blank" rel="noopener noreferrer">Washington Post match report</a></li>' : '';
+  if (item.extraSources) {
+    report = item.extraSources.map(function (link) {
+      return '<li><a href="' + esc(link[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(link[0]) + '</a></li>';
+    }).join('');
+  }
   return '<section class="dgroup wide match-review"><h4>' + esc(item.title) + '</h4>' +
     '<p class="dnote">' + esc(item.note) + '</p><ul class="dnotes">' + related +
     '<li><a href="https://www.world.rugby/beta/en/match/' + key + '" target="_blank" rel="noopener noreferrer">World Rugby match page</a></li>' +
     '<li><a href="https://api.wr-rims-prod.pulselive.com/rugby/v3/match/' + key + '" target="_blank" rel="noopener noreferrer">' +
-    (item.related ? 'World Rugby score and teams' : 'World Rugby score and venue data') + '</a></li>' + report + '</ul></section>';
+    (item.paired ? 'World Rugby, Fiji v Tonga in Apia' : item.extraSources ? 'World Rugby date and score' : item.related ? 'World Rugby score and teams' : 'World Rugby score and venue data') + '</a></li>' + report + '</ul></section>';
 }
 
 
@@ -2911,7 +3004,14 @@ function exportCSV() {
     ['Rating precision', 'Two decimal places for exported ratings; calculations retain stored precision']
   ];
   if (view.some(function (n) { return ROWS[n][F.attendance] != null; })) {
-    details.push(['Crowd figures', 'Attendance may include estimates. See match details for sources and uncertainty.']);
+    var crowdNote = 'Attendance may include estimates. See match details for sources and uncertainty.';
+    // Keep the shared figure attached to one fixture in numeric exports.
+    var osaka = rowForExcel('FJI-JPN-2024-09-21-001');
+    if (osaka >= 0 && view.indexOf(osaka) >= 0 && ROWS[osaka][F.attendance] === 14437 &&
+        ROWS[osaka][F.date] === '2024-09-21') {
+      crowdNote += ' The 14,437 listed for Fiji v Japan on 21 September 2024 covers both matches at Hanazono.';
+    }
+    details.push(['Crowd figures', crowdNote]);
   }
   if (SC && view.some(function (n) { return ROWS[n][F.date] < (SC.comparison_from || '1891-01-01'); })) {
     details.push(['Early scores', 'Before 1891, recorded figures may represent goals, points or a result marker. See the match details for the scoring unit and disputed results.']);
@@ -2921,7 +3021,7 @@ function exportCSV() {
   var reviews = [];
   view.forEach(function (n) {
     var r = ROWS[n], issue = matchReview(r);
-    if (issue) reviews.push(r[F.match_id] + ' (' + issue.title + ')');
+    if (issue) reviews.push(r[F.match_id] + ' (' + (issue.exportNote || issue.title).replace(/\.$/, '') + ')');
   });
   if (reviews.length) details.push(['Records under review', reviews.join('; ') + '. See match details for the sources.']);
   window.RUGBY_CSV.download(out, "nucks-rugby-archive-filtered.csv", details);
