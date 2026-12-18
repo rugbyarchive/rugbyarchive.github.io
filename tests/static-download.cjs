@@ -60,6 +60,11 @@ const assert = require('node:assert/strict');
       const body = require('node:fs').readFileSync(await file.path(), 'utf8');
       assert(body.startsWith('\ufeffmatch_id,date,review,kickoff_local,attendance_note,match_notes,match_url'));
       assert(body.includes('https://rugbyarchive.github.io/index.html#match='));
+      assert.match(await section.locator('#download-context').innerText(), /Before 1891/);
+      assert.match(await section.locator('#notes-scope').innerText(), /early scoring explanations/);
+      assert.match(body, /^WAL-NOEN-1882-01-14-001,.*cannot confirm the scoring unit or the draw/m);
+      assert.match(body, /^ENG-SCO-1882-03-04-001,.*Result marker.*Scotland won/m);
+      assert.match(body, /^SCO-IRE-1885-03-07-001,.*Scoring unit under review/m);
       await p.close();
     }
     console.log(

@@ -79,6 +79,28 @@ def review_panel(rows, fields, lookups, reviews):
          f'<summary>These totals include {count} under review</summary>'
          '<ul>'+''.join(links)+'</ul></details>')
 
+def early_readings(site):
+ # The match panel keeps these labels beside its rendering logic. Read its
+ # literal data only. Never execute the browser script during CSV generation.
+ app=(site/'assets/app.js').read_text(encoding='utf-8')
+ marker='var earlyScoreReadings = '
+ if app.count(marker)!=1:
+  raise ValueError('Expected one early score table in app.js')
+ literal=app.split(marker,1)[1].lstrip()
+ def unique(pairs):
+  values=dict(pairs)
+  if len(pairs)!=len(values): raise ValueError('Duplicate early score ID')
+  return values
+ readings,end=json.JSONDecoder(object_pairs_hook=unique).raw_decode(literal)
+ if not isinstance(readings,dict) or not readings or not literal[end:].lstrip().startswith(';'):
+  raise ValueError('Invalid early score table')
+ for key,entry in readings.items():
+  if (not key.strip() or not isinstance(entry,list) or len(entry)!=3
+      or not all(isinstance(v,str) and v.strip() for v in entry)
+      or len(entry[0].split(','))!=14):
+   raise ValueError('Invalid early score reading for '+key)
+ return readings
+
 def build_match_notes(site, data, fields, reviews):
  """Keep archive.csv flat. Join public notes to the same edition by Match ID."""
  import csv, io
@@ -88,14 +110,27 @@ def build_match_notes(site, data, fields, reviews):
  writer=csv.writer(output,lineterminator='\n')
  writer.writerow(['match_id','date','review','kickoff_local','attendance_note','match_notes','match_url'])
  seen=set()
- for row in data['rows']:
+ readings=early_readings(site)
+ cutoff=data['scoring']['comparison_from']
+ for index,row in enumerate(data['rows']):
   key=row[fields['match_id']]
-  if key not in reviews and key not in evidence: continue
+  early=row[fields['date']] < cutoff
+  if key not in reviews and key not in evidence and not early: continue
   if key in seen: raise ValueError('Duplicate match notes key '+key)
   seen.add(key)
   extra=evidence.get(key,{})
+  notes=list(extra.get('notes') or [])
+  if early:
+   scores=[row[fields['home_score']],row[fields['away_score']]]
+   counts=data['breakdowns'].get(str(index)) or []
+   sig=','.join('' if value is None else str(value) for value in scores+counts)
+   reading=readings.get(key)
+   if reading and reading[0]==sig:
+    notes.insert(0,reading[1]+'. '+reading[2])
+   else:
+    notes.insert(0,'Scoring unit under review. The recorded score is preserved as supplied. Early records can show goals, points or a marker for the winning side.')
   cells=[key,row[fields['date']],reviews.get(key,''),extra.get('kickoff_local') or '',
-         extra.get('attendance_text') or '',' '.join(extra.get('notes') or []),
+         extra.get('attendance_text') or '',' '.join(notes),
          'https://rugbyarchive.github.io/index.html#match='+quote(key,safe='')]
   for i,value in enumerate(cells):
    if value.lstrip().startswith(('=','+','-','@')): cells[i]="'"+value
