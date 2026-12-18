@@ -77,6 +77,32 @@ const assert = require('node:assert/strict');
           .slice(0, 10);
       }),
     );
+    for (const source of ['archive', 'world']) {
+      await p.goto(url + 'rankings.html?step=' + source + '#source=' + source +
+        '&date=2022-11-21&find=France&unit=match');
+      await p.waitForFunction((key) => window.__TM?.state().source === key, source);
+      const label = p.locator('#step-status');
+      assert.match(await label.textContent(), /No .*matches on this date/);
+      await p.click('#previous');
+      assert.equal(await p.inputValue('#datebox'), '2022-11-20');
+      assert.match(await label.textContent(), /After match 1 of 1/);
+      await p.click('#previous');
+      await p.click('#previous');
+      const step = await label.textContent();
+      assert.match(step, /After match 8 of 9/);
+      assert(new URLSearchParams(new URL(p.url()).hash.slice(1)).has('after'));
+      await p.reload();
+      await p.waitForFunction((key) => window.__TM?.state().source === key, source);
+      assert.equal(await label.textContent(), step);
+      assert.equal(await p.inputValue('#f-find'), 'France');
+      await p.selectOption('#step-unit', 'day');
+      await p.fill('#datebox', '2022-11-21');
+      await p.dispatchEvent('#datebox', 'change');
+      await p.click('#previous');
+      assert.equal(await p.inputValue('#datebox'), '2022-11-20');
+    }
+    await p.goto(url + 'rankings.html?latest=1#source=world');
+    await p.waitForFunction(() => window.__TM?.state().source === 'world');
     const world = await p.evaluate(() => __TM.top(10));
     await p.reload();
     await p.waitForFunction(

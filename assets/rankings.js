@@ -599,9 +599,21 @@ function chooseSource(source, link) {
     retry.addEventListener('click',function(){chooseSource(source,link);});status.appendChild(retry);status.hidden=false;
   });
 }
-function eventDays(){
-  if(S.source==='world')return S.unit==='snapshot'?WR_EVENTS.map(function(s){return s[0];}):M.filter(function(m){return m[0]>=isoToDay('2003-10-06');}).map(function(m){return m[0];});
-  return SETS[setKey(S.mode,S.lions)].rows.map(function(i){return M[i][0];});
+// The official table only changes at a published snapshot. Match stepping
+// uses archive fixtures for context, including non-ranking matches.
+var officialMatches;
+function matchSteps(source) {
+  if (source === 'archive') return SETS[setKey(S.mode, S.lions)].rows;
+  if (!officialMatches) {
+    var first = isoToDay('2003-10-06');
+    officialMatches = [];
+    M.forEach(function (m, i) { if (m[0] >= first) officialMatches.push(i); });
+  }
+  return officialMatches;
+}
+function eventDays() {
+  if (S.source === 'world' && S.unit === 'snapshot') return WR_EVENTS.map(function (s) { return s[0]; });
+  return matchSteps(S.source).map(function (i) { return M[i][0]; });
 }
 function officialIndex(){var i=-1;while(i+1<WR_EVENTS.length&&WR_EVENTS[i+1][0]<=S.day)i++;return i;}
 function selectedIndex(){var days=eventDays(),i=-1;while(i+1<days.length&&days[i+1]<=S.day)i++;return S.cursor===null?i:S.cursor;}
@@ -622,11 +634,32 @@ function syncTimeline(index){
   var days=eventDays(), official=S.source==='world', first=index;
   while(first>0&&days[first-1]===days[index])first--;
   var n=days.filter(function(d){return d===S.day;}).length;
-  setText('step-status', official&&S.unit==='snapshot'?'Latest changed snapshot: '+(index>=0?shortDate(days[index]):'none')+' · 1× = 5 seconds per update':
-    (S.unit==='match'&&index>=0?'After match '+(index-first+1)+' of '+n+' · archive order':'After the matchday')+(official?' · Published ratings may stay unchanged':'')+' · 1× = 5 seconds per step');
-  if(calendarUnit())setText('step-status','Calendar '+S.unit.replace('calendar-','')+' steps · latest ratings available by this date'+(official?' · published ratings may stay unchanged':'')+' · '+(5000/+S.speed/1000)+' seconds per step');
-  document.getElementById('previous').disabled=calendarUnit()?S.day<=bounds()[0]:index<=0;
-  document.getElementById('next').disabled=calendarUnit()?S.day>=bounds()[1]:index>=days.length-1;
+  var snapshot = official && S.unit === 'snapshot';
+  var between = !snapshot && index >= 0 && days[index] < S.day;
+  var status;
+  if (calendarUnit()) {
+    status = 'Calendar ' + S.unit.replace('calendar-', '') + ' steps · latest ratings available by this date' +
+      (official ? ' · published ratings may stay unchanged' : '') + ' · ' + (5000 / +S.speed / 1000) + ' seconds per step';
+  } else if (snapshot) {
+    status = 'Latest changed snapshot: ' + (index >= 0 ? shortDate(days[index]) : 'none') + ' · 1× = 5 seconds per update';
+  } else {
+    if (!n) {
+      status = official ? 'No archive matches on this date' : 'No counted matches on this date';
+      if (between) status += ' · Last matchday: ' + shortDate(days[index]);
+    } else {
+      status = S.unit === 'match' ? 'After match ' + (index - first + 1) + ' of ' + n + ' · archive order' : 'After the matchday';
+    }
+    status += (official ? ' · Published ratings may stay unchanged' : '') + ' · 1× = 5 seconds per step';
+  }
+  setText('step-status', status);
+  var previous = document.getElementById('previous'), next = document.getElementById('next');
+  var focused = document.activeElement;
+  previous.disabled = calendarUnit() ? S.day <= bounds()[0] : index <= 0 && !between;
+  next.disabled = calendarUnit() ? S.day >= bounds()[1] : index >= days.length - 1;
+  // At either boundary, disabling a focused control would drop focus to the page body.
+  if ((focused === previous || focused === next) && focused.disabled) {
+    document.getElementById('step-unit').focus();
+  }
   document.getElementById('play').disabled=!days.length || reducedMotion.matches;
   document.getElementById('motion-note').hidden=!reducedMotion.matches;
   document.querySelector('.asat-label').textContent=official?'World Rugby snapshot available by':'Archive rankings after counted matches on';
@@ -889,7 +922,10 @@ function writeRankingLink(){
  var p=new URLSearchParams();p.set('source',S.source);p.set('date',dayToISO(S.day));
  if(S.find)p.set('find',S.find);if(S.dormant!=='hide')p.set('dormant',S.dormant);
  p.set('unit',S.unit);if(S.sort!=='rank')p.set('sort',S.sort);if(S.dir!==1)p.set('dir',String(S.dir));
- if(S.source==='archive'&&S.unit==='match'&&S.cursor!==null){var m=M[SETS[setKey(S.mode,S.lions)].rows[S.cursor]];if(m)p.set('after',rankingMatchKey(m));}
+  if (S.unit === 'match' && S.cursor !== null) {
+    var m = M[matchSteps(S.source)[S.cursor]];
+    if (m) p.set('after', rankingMatchKey(m));
+  }
  if(selectedMilestone&&selectedMilestone.source===S.source&&selectedMilestone.target===S.day)p.set('milestone',selectedMilestone.date);
  var h='#'+p.toString();if(location.hash!==h||location.search)history.replaceState(null,'',location.pathname+h);
 }
@@ -904,7 +940,15 @@ function readRankingLink(){
  var unit=p.get('unit')||(source==='world'?'snapshot':'day'),dormant=p.get('dormant')||'hide',find=p.get('find'),sort=p.get('sort')||'rank',dir=p.get('dir')||'1',after=p.get('after'),milestone=p.get('milestone');
  if(!['day','match','calendar-day','week','month','year'].concat(source==='world'?['snapshot']:[]).includes(unit)||!['hide','show'].includes(dormant)||find!==null&&(find.length>120||/[\u0000-\u001f]/.test(find))||!['rank','team','move','rating','chg','impact','rankImpact'].concat(source==='archive'?['played','last']:[]).includes(sort)||!['1','-1'].includes(dir))return invalid();
  var cursor=null;
- if(after){if(source!=='archive'||unit!=='match'||day===null)return invalid();var candidates=[];SETS[setKey(S.mode,S.lions)].rows.forEach(function(i,k){if(M[i][0]===day&&rankingMatchKey(M[i])===after)candidates.push(k)});if(candidates.length!==1)return invalid();cursor=candidates[0];}
+  if (after) {
+    if (unit !== 'match' || day === null) return invalid();
+    var candidates = [];
+    matchSteps(source).forEach(function (i, k) {
+      if (M[i][0] === day && rankingMatchKey(M[i]) === after) candidates.push(k);
+    });
+    if (candidates.length !== 1) return invalid();
+    cursor = candidates[0];
+  }
  if(milestone&&(!validDate(milestone)||day===null||isoToDay(milestone)>day))return invalid();
  rankingLinkNotice('');
  chooseSource(source,{day:day,index:index,unit:unit,dormant:dormant,find:find,sort:sort,dir:+dir,cursor:cursor,milestone:milestone});return true;
@@ -930,7 +974,15 @@ function step(dir) {
   if(calendarUnit()){var b=bounds();S.day=Math.max(b[0],Math.min(b[1],calendarAdvance(S.day,dir)));S.cursor=null;refresh();return;}
   calendarAnchor=null;
   var days=eventDays(),i=selectedIndex();if(!days.length)return;
-  if((S.source==='world'&&S.unit==='snapshot')||S.unit==='match')i+=dir;
+  // selectedIndex already points at the preceding event on an empty date.
+  if (dir < 0 && i < 0) return;
+  if (dir < 0 && days[i] < S.day && S.unit !== 'snapshot') {
+    S.cursor = i;
+    S.day = days[i];
+    refresh();
+    return;
+  }
+  if ((S.source === 'world' && S.unit === 'snapshot') || S.unit === 'match') i += dir;
   else if(dir>0){i++;if(i<days.length){var next=days[i];while(i+1<days.length&&days[i+1]===next)i++;}}
   else {var current=i>=0?days[i]:S.day;while(i>=0&&days[i]>=current)i--;}
   i=Math.max(0,Math.min(days.length-1,i));S.cursor=i;S.day=days[i];
