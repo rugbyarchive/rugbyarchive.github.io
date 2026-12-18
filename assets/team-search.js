@@ -56,10 +56,14 @@ window.RUGBY_RELATED_TEAMS = (function () {
     return pair.join(' and ') + ' have separate match totals and rating histories.';
   }
 
-  function render(selected, teams) {
+  function render(selected, teams, linkBoth) {
     var box = document.getElementById('related-teams');
     if (!box) return;
     var groups = related(selected, teams);
+    // Playback and sorting must not replace a link under keyboard focus.
+    var key = JSON.stringify([groups, linkBoth ? [] : selected]);
+    if (box.dataset.selection === key) return;
+    box.dataset.selection = key;
     box.hidden = groups.length === 0;
     box.replaceChildren();
     if (box.hidden) return;
@@ -72,7 +76,7 @@ window.RUGBY_RELATED_TEAMS = (function () {
     groups.forEach(function (pair) {
       box.append(explanation(pair));
       var other = pair.filter(function (name) { return !selected.includes(name); });
-      (other.length ? other : pair).forEach(function (name) {
+      (!linkBoth && other.length ? other : pair).forEach(function (name) {
         link('index.html#team=' + encodeURIComponent(name), 'All ' + name + ' matches');
       });
       box.append(' ');
@@ -86,6 +90,10 @@ window.RUGBY_RELATED_TEAMS = (function () {
     });
   }
 
-  return {render: render, exportNotes: exportNotes};
+  function pairedNames(teams) {
+    return related(teams, teams).reduce(function (all, pair) { return all.concat(pair); }, []);
+  }
+
+  return {render: render, exportNotes: exportNotes, pairedNames: pairedNames};
 }());
 

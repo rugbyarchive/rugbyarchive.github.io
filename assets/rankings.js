@@ -335,8 +335,17 @@ function showRankingReviews(cursor) {
   if (note.textContent !== text) note.textContent = text;
 }
 
+// Show cross-links for an exact name even if the side was inactive on this date.
+// Official snapshots have their own membership and carry no archive caveat.
+function relatedRankingTeams() {
+  if (S.source !== 'archive' || !S.find) return [];
+  var query = S.find.trim().toLowerCase();
+  return TEAMS.filter(function (name) { return name.toLowerCase() === query; });
+}
+
 function refresh() {
   writeRankingLink();
+  window.RUGBY_RELATED_TEAMS.render(relatedRankingTeams(), TEAMS, true);
   if (S.source === 'world') { showRankingReviews(0); refreshOfficial(); return; }
   var t0 = performance.now();
   var key = setKey(S.mode, S.lions);
@@ -973,7 +982,7 @@ function exportCSV() {
     ['Team search', S.find || 'All teams'],
     ['Sort', (columns.filter(function(c){return c.key === S.sort;})[0] || {label:'Rank'}).label + (S.dir === 1 ? ' ascending' : ' descending')],
     ['Rating precision', 'Two decimal places for exported ratings and point changes; calculations retain stored precision']
-  ].concat(reviewMetadata));
+  ].concat(window.RUGBY_RELATED_TEAMS.exportNotes(relatedRankingTeams(), TEAMS), reviewMetadata));
 }
 
 // test hook, same idea as the Super Filter's

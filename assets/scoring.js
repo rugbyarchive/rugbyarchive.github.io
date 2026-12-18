@@ -247,6 +247,7 @@ function build() {
   viewRevision++;
   var t0 = performance.now();
   var ti = S.team ? teamIndexOf(S.team) : -1;
+  window.RUGBY_RELATED_TEAMS.render([S.team], TEAMS, true);
   view = [];
   var flips = 0, bad = 0, biggest = null, restated = 0;
   for (var k = 0; k < ALL.length; k++) {
@@ -280,7 +281,15 @@ function build() {
 
   showReviews();
   document.getElementById("rowcount").textContent = num(view.length);
-  document.getElementById("empty").hidden = view.length > 0;
+  var empty = document.getElementById("empty");
+  empty.hidden = view.length > 0;
+  if (!view.length) {
+    var noLedger = ti >= 0 && !ALL.some(function (i) {
+      return ROWS[i][F.home] === ti || ROWS[i][F.away] === ti;
+    });
+    empty.querySelector('p').textContent = noLedger ?
+      'No complete scoring breakdowns for ' + S.team + ' yet.' : 'Nothing matches that.';
+  }
   var head = document.getElementById("tablehead");
   head.style.gridTemplateColumns = GRID;
   head.innerHTML = COLS.map(function (c) {
@@ -530,10 +539,14 @@ function init() {
   ALL.forEach(function (i) {
     teams[TEAMS[ROWS[i][F.home]]] = 1; teams[TEAMS[ROWS[i][F.away]]] = 1;
   });
+  // Keep the historical selection visible when a shared link has no score detail.
+  window.RUGBY_RELATED_TEAMS.pairedNames(TEAMS).forEach(function (name) {
+    if (!teams[name]) teams[name] = 0;
+  });
   document.getElementById("f-team").innerHTML =
     '<option value="">Any team</option>' +
     Object.keys(teams).sort().map(function (t) {
-      return '<option value="' + esc(t) + '">' + esc(t) + "</option>";
+      return '<option value="' + esc(t) + '">' + esc(t) + (teams[t] ? "" : " (no breakdowns)") + "</option>";
     }).join("");
 
 
@@ -618,7 +631,7 @@ function exportCSV() {
   window.RUGBY_CSV.download(out, "scores-restated-" + S.target + ".csv", [
     ['Tool', 'Score Normalisation'], ['Penalty tries', 'A seven-point award includes the conversion. A linked kick counts only once.'], ['Team', S.team || 'All teams'],
     ['Selection', {all:'All comparable matches',flip:'Results that change winner',bad:'Own-era scores requiring review'}[S.show]]
-  ].concat(reviewExportNotes()));
+  ].concat(window.RUGBY_RELATED_TEAMS.exportNotes([S.team], TEAMS), reviewExportNotes()));
 }
 
 window.__SC = {
