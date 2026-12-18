@@ -39,7 +39,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   for(const row of checks){assert.equal(row.checks,0,row.id);assert.deepEqual(row.totals,row.expected,row.id);assert.match(row.note,/excluded from points checks and restatement/);}
   for(const mid of ['WAL-NOEN-1882-01-14-001','WAL-ENG-1887-01-08-001','ENG-IRE-1890-03-15-001']){
    await p.goto(process.env.SITE_URL+'index.html#match='+mid);await p.waitForFunction(()=>window.__ARCHIVE&&__ARCHIVE.linkedRow()>=0);
-   const section=p.locator('.drawer section').filter({has:p.getByRole('heading',{name:'Scoring breakdown',exact:true})});
+   // Desktop leaves previously expanded matches open on hash navigation.
+   // Wait for this fixture on both layouts, even before hashchange has fired.
+   const drawer=p.locator(width===390?'.mobile-match .drawer':'.drawer').filter({
+    has:p.locator('a.report-link[href="report.html?match='+mid+'"]')
+   });
+   await drawer.waitFor({state:'visible'});
+   assert.equal(await drawer.count(),1);
+   const section=drawer.locator('section').filter({has:p.getByRole('heading',{name:'Scoring breakdown',exact:true})});
    await section.getByText(/excluded from points checks and restatement/).waitFor();
    assert.equal(await section.locator('.bad,.ok,.restate').count(),0);
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

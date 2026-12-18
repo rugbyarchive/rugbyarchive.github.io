@@ -37,7 +37,17 @@
       add(body,make('p','mobile-filter-note','Results update as you choose. Close keeps your selections.'));
       Array.from(filters.querySelectorAll(':scope > .fgroup')).forEach(function(n){move(n,body);});
       var footer=add(filters,make('div','mobile-filter-footer'));
-      function closed(){document.body.classList.remove('filters-open','mobile-modal-open');toggle.setAttribute('aria-expanded','false');toggle.textContent='Filters';toggle.focus({preventScroll:true});}
+      // A modal makes the rest of the page inert. Keep one live count in
+      // the active context, then put it back on close or desktop resize.
+      var liveCount = $('#livecount'), countHome = document.createComment('match count');
+      function placeCountInDialog() {
+        if (!liveCount || dialog.contains(liveCount)) return;
+        liveCount.before(countHome);
+        footer.appendChild(liveCount);
+      }
+      function closed(){
+        if (countHome.parentNode) countHome.replaceWith(liveCount);
+        document.body.classList.remove('filters-open','mobile-modal-open');toggle.setAttribute('aria-expanded','false');toggle.textContent='Filters';toggle.focus({preventScroll:true});}
       function close(results) {
         dialog.close();
         closed();
@@ -53,7 +63,7 @@
         view.textContent = 'View ' + n + (n === '1' ? ' match' : ' matches');
       }
       var ob=new MutationObserver(count);ob.observe($('#rowcount'),{childList:true,subtree:true,characterData:true});undo.push(function(){ob.disconnect();});count();
-      toggle.addEventListener('click',function(e){e.stopImmediatePropagation();document.body.classList.add('filters-open','mobile-modal-open');toggle.setAttribute('aria-expanded','true');dialog.showModal();closeButton.focus();},{capture:true,signal:stop.signal});
+      toggle.addEventListener('click',function(e){e.stopImmediatePropagation();document.body.classList.add('filters-open','mobile-modal-open');toggle.setAttribute('aria-expanded','true');placeCountInDialog();dialog.showModal();closeButton.focus();},{capture:true,signal:stop.signal});
       on(dialog,'cancel',function(e){e.preventDefault();close(false);});
       undo.push(function(){if(dialog.open)dialog.close();closed();});
       var cards=$('.analysis .cards');if(cards){var extras=Array.from(cards.children).slice(4);if(extras.length)group(cards,extras,'Records, streaks and rankings');}

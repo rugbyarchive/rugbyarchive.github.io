@@ -80,9 +80,20 @@ const { pathToFileURL } = require('node:url');
           );
       }
       if (file === 'index' && width === 390) {
+        const live = p.locator('#livecount');
+        const home = await live.evaluateHandle(el => el.parentElement);
+        async function countLocation(inDialog) {
+          assert.equal(await live.count(), 1);
+          assert.equal(await live.getAttribute('role'), 'status');
+          assert.equal(await live.getAttribute('aria-live'), 'polite');
+          assert.equal(await p.locator('dialog.mobile-filters[open] #livecount').count(), inDialog ? 1 : 0);
+          if (!inDialog) assert(await live.evaluate((el, parent) => el.parentElement === parent, home));
+        }
+        await countLocation(false);
         await p.locator('#filtertoggle').focus();
         await p.keyboard.press('Enter');
         assert(await p.locator('.mobile-filters').isVisible());
+        await countLocation(true);
         await p.keyboard.press('Tab');
         assert(
           await p.evaluate(() =>
@@ -97,6 +108,29 @@ const { pathToFileURL } = require('node:url');
           await p.evaluate(() => document.activeElement.id),
           'filtertoggle',
         );
+        await countLocation(false);
+        for (const action of ['Close', 'View', 'Resize']) {
+          await p.locator('#filtertoggle').click();
+          await countLocation(true);
+          const when = p.locator('[data-filter-group="when"]');
+          if (!(await when.evaluate(el => el.open))) await when.locator('summary').click();
+          await p.locator('#f-year-from').fill('2020');
+          const result = await p.locator('#rowcount').textContent();
+          assert.equal(await live.textContent(), result + ' matches shown.');
+          await p.locator('#reset').click();
+          if (action === 'Close')
+            await p.getByRole('button', { name: 'Close filters and keep selections' }).click();
+          if (action === 'View')
+            await p.locator('.mobile-filter-footer .mobile-primary').click();
+          if (action === 'Resize') {
+            await p.setViewportSize({ width: 1100, height: 900 });
+            await p.locator('dialog.mobile-filters').waitFor({ state: 'detached' });
+          }
+          await countLocation(false);
+        }
+        await p.setViewportSize({ width: 390, height: 900 });
+        await p.locator('dialog.mobile-filters').waitFor({ state: 'attached' });
+        await home.dispose();
         const first = p.locator('#tablebody [data-exp]').first();
         await first.focus();
         await p.keyboard.press('Enter');
