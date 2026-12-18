@@ -435,7 +435,58 @@ function matchReview(r) {
 function exportNote(r, issue) {
   return r[F.match_id] + " (" + (issue.exportNote || issue.title).replace(/\.$/, "") + ")";
 }
-return { match: matchReview, exportNote: exportNote, byId: reviewByMatch, tourLinks: franceTourLinks };
+// Known omissions are context, never rows. A new game on a candidate
+// date invalidates that series note until the evidence is reconciled.
+var coverageNotes;
+function coverage(teams, from, to) {
+  if (!teams.length) return [];
+  if (!coverageNotes) {
+    coverageNotes = [
+      {
+        teams: ["South Africa", "South America"],
+        dates: ["1980-04-26", "1980-10-18", "1980-10-25", "1980-10-26",
+          "1982-03-27", "1982-04-03", "1984-10-20", "1984-10-27"],
+        target: "south-america-series", label: "Check the eight results",
+        text: "Seven South Africa matches against South American selections from 1980 to 1984 are missing from the archive."
+      },
+      {
+        teams: ["USA", "France"], dates: ["1920-09-05"],
+        target: "antwerp-final", label: "Compare the two games",
+        text: "The 1920 Olympic final between the USA and France is missing from the archive. Their October rematch is recorded."
+      },
+      {
+        teams: ["New Zealand", "World XV"], dates: ["1992-04-18", "1992-04-22", "1992-04-25"],
+        target: "test-count-reconciliation", label: "Compare Test totals",
+        text: "New Zealand Rugby counts three April 1992 matches against a World XV as Tests. They are missing from the archive."
+      }
+    ].filter(function (gap) {
+      // A comparison also depends on the record still counted for that pair.
+      var reference = gap.target === 'south-america-series' ? '1980-05-03' :
+        gap.target === 'antwerp-final' ? '1920-10-10' : '';
+      if (reference && !ROWS.some(function (r) {
+        return r[F.date] === reference && gap.teams.every(function (team) {
+          return team === LK.teams[r[F.home]] || team === LK.teams[r[F.away]];
+        });
+      })) return false;
+      return !ROWS.some(function (r) {
+        return gap.dates.indexOf(r[F.date]) >= 0 &&
+          (LK.teams[r[F.home]] === gap.teams[0] || LK.teams[r[F.away]] === gap.teams[0]);
+      });
+    });
+  }
+  return coverageNotes.filter(function (gap) {
+    return teams.every(function (team) { return gap.teams.includes(team); }) &&
+      gap.dates.some(function (date) {
+        return (!from || date >= from) && (!to || date <= to);
+      });
+  });
+}
+
+function coverageNote(gap) {
+  return ['Archive coverage', gap.text + ' https://rugbyarchive.github.io/about.html#' + gap.target];
+}
+
+return { match: matchReview, exportNote: exportNote, coverage: coverage, coverageNote: coverageNote, byId: reviewByMatch, tourLinks: franceTourLinks };
 }
 
 window.RUGBY_MATCH_REVIEWS = { bind: bind };

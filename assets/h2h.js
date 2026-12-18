@@ -89,7 +89,7 @@ function syncComparison(){
   ['meetFrom','meetTo'].forEach(function(k){document.getElementById(k).value=S[k];});
   document.getElementById('meeting-range-note').textContent=S.meetFrom&&S.meetTo&&S.meetFrom>S.meetTo?'From must be on or before To.':(S.meetFrom||S.meetTo?'Inclusive dates · all rivalry figures use this period':'All recorded meetings');
   document.getElementById('chart-sub').textContent=S.meetFrom||S.meetTo?'Running difference in wins within the selected period; starts level.':'Running difference in wins across the whole rivalry.';
-  document.querySelector('#meetempty p').textContent=S.meetFrom||S.meetTo?'No meetings in this date range.':'These two have never met.';
+  document.querySelector('#meetempty p').textContent=S.meetFrom||S.meetTo?'No meetings recorded in this date range.':'No meetings recorded in the archive.';
   document.getElementById('f-basis').closest('.rule').hidden=active;
   document.getElementById('export').disabled=false;
   if(active){document.getElementById('basisnote').hidden=true;document.getElementById('era-wrap').hidden=true;}
@@ -105,6 +105,34 @@ function syncComparison(){
 }
 var reviewRules = window.RUGBY_MATCH_REVIEWS.bind(D, F, homeName, awayName);
 var exportReviews = [];
+var exportGaps = [];
+
+// Keep unrecorded fixtures separate from the review of existing results.
+// Both profiles have their own date limits. All-opponents exports ignore
+// the search field even when it hides the opposing team on screen.
+function showCoverage(gaps, search) {
+  exportGaps = Array.from(new Set(gaps));
+  var visible = exportGaps.filter(function (gap) {
+    return !search || gap.teams.some(function (team) {
+      return team !== S.a && team.toLowerCase().includes(search.toLowerCase());
+    });
+  });
+  var box = document.getElementById('comparison-coverage');
+  var key = visible.map(function (gap) { return gap.target; }).join(',');
+  if (key === box.dataset.gaps) return;
+  box.dataset.gaps = key;
+  box.hidden = !visible.length;
+  box.replaceChildren();
+  visible.forEach(function (gap) {
+    var item = document.createElement('div');
+    var link = document.createElement('a');
+    link.href = 'about.html#' + gap.target;
+    link.textContent = gap.label;
+    item.append(document.createTextNode(gap.text + ' '), link);
+    box.appendChild(item);
+  });
+}
+
 
 // Use the rows already selected by each calculation. A match can occur in
 // both overall profiles. Opponent search narrows the screen, but not the CSV.
@@ -166,8 +194,11 @@ function eraProfile(side){
 function renderComparison(){
   document.getElementById('rivalry').hidden=true;document.getElementById('allopp').hidden=true;
   var target=document.getElementById('era-comparison');
-  if(['a','b'].some(function(side){return !S[side+'From']||!S[side+'To']||S[side+'From']>S[side+'To'];})){target.innerHTML='<p role="alert">Choose a valid From and To date for each team. From must be on or before To.</p>';comparisonRows=[];showReviews([]);document.getElementById('export').disabled=true;return;}
+  if(['a','b'].some(function(side){return !S[side+'From']||!S[side+'To']||S[side+'From']>S[side+'To'];})){target.innerHTML='<p role="alert">Choose a valid From and To date for each team. From must be on or before To.</p>';comparisonRows=[];showCoverage([]);showReviews([]);document.getElementById('export').disabled=true;return;}
   function displayDates(value){return String(value).replace(/\b\d{4}-\d{2}-\d{2}\b/g,fmtDate);}
+  showCoverage(['a', 'b'].flatMap(function (side) {
+    return reviewRules.coverage([S[side]], S[side + 'From'], S[side + 'To']);
+  }));
   var profiles=[eraProfile('a'),eraProfile('b')];
   showReviews(profiles.flatMap(function (profile) { return profile.seq.map(function (m) { return m.i; }); }));
   function average(s,k){return s.played?(s[k]/s.played).toFixed(1):'—';}
@@ -524,6 +555,7 @@ function renderRivalry() {
   var t0 = performance.now();
   var ai = teamIndexOf(S.a), bi = teamIndexOf(S.b);
   var list = meetings(ai, bi);
+  showCoverage(reviewRules.coverage([S.a, S.b], S.meetFrom, S.meetTo));
   showReviews(list);
   var st = analyse(list, ai);
 
@@ -873,6 +905,7 @@ function renderAllOpponents() {
   function matchIndices(groups) {
     return groups.flatMap(function (item) { return item.st.seq.map(function (m) { return m.i; }); });
   }
+  showCoverage(reviewRules.coverage([S.a]), S.find);
   showReviews(matchIndices(view), S.find ? matchIndices(oppRows) : null);
   document.getElementById("oppcount").textContent = num(view.length);
   var grid = OPPGRID;
@@ -976,6 +1009,7 @@ function refresh() {
   if (S.a && S.b && S.a !== S.b) renderRivalry();
   else if (S.a) renderAllOpponents();
   else {
+    showCoverage([]);
     showReviews([]);
     document.getElementById("rivalry").hidden = true;
     document.getElementById("allopp").hidden = false;
@@ -1173,7 +1207,7 @@ function exportCSV() {
     ['Mode', S.mode === 'compare' && S.b ? 'Compare overall records' : S.b ? 'Meetings' : 'All opponents'],
     ['Meeting dates', S.mode === 'compare' || !S.b ? 'Not applicable; see the record date ranges below' : (S.meetFrom || 'First recorded') + ' to ' + (S.meetTo || 'Latest recorded')],
     ['Opponent search', S.b ? 'Not applicable' : 'Export includes all opponents, regardless of the on-screen search']
-  ].concat(window.RUGBY_RELATED_TEAMS.exportNotes([S.a, S.b], TEAMS), reviewExportNotes()));
+  ].concat(window.RUGBY_RELATED_TEAMS.exportNotes([S.a, S.b], TEAMS), exportGaps.map(reviewRules.coverageNote), reviewExportNotes()));
 }
 
 window.__H2H = {

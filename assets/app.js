@@ -223,7 +223,6 @@ function myScores(r) {
 
 // Restricted to the affected opponent pairing or period. The note describes
 // gaps in the register, never an inferred count for the selected filters.
-var coverageNotes;
 function selectionCoverage() {
   if (!S.team && !S.opp) return null;
   if (S.comp || S.wc === "1") return null;
@@ -231,41 +230,9 @@ function selectionCoverage() {
   var lo = Math.max(S.yearFrom || 1871, +(S.dateFrom || "1871").slice(0, 4));
   var hi = Math.min(S.yearTo || 9999, +(S.dateTo || "9999").slice(0, 4));
   if (selected.length < 2 && selected[0] !== "South America" && hi - lo > 10) return null;
-  // Compute once against the loaded release. Suppress a series note if a
-  // later addition on one of the dates could make this wording obsolete.
-  if (!coverageNotes) {
-    coverageNotes = [
-      {
-        teams: ["South Africa", "South America"],
-        dates: ["1980-04-26", "1980-10-18", "1980-10-25", "1980-10-26",
-          "1982-03-27", "1982-04-03", "1984-10-20", "1984-10-27"],
-        target: "south-america-series", label: "Check the eight results",
-        text: "Seven South Africa matches against South American selections from 1980 to 1984 are missing from the archive."
-      },
-      {
-        teams: ["USA", "France"], dates: ["1920-09-05"],
-        target: "antwerp-final", label: "Compare the two games",
-        text: "The 1920 Olympic final between the USA and France is missing from the archive. Their October rematch is recorded."
-      },
-      {
-        teams: ["New Zealand"], dates: ["1992-04-18", "1992-04-22", "1992-04-25"],
-        target: "test-count-reconciliation", label: "Compare Test totals",
-        text: "New Zealand Rugby counts three April 1992 matches against a World XV as Tests. They are missing from the archive."
-      }
-    ].filter(function (gap) {
-      return !ROWS.some(function (r) {
-        return gap.dates.indexOf(r[F.date]) >= 0 &&
-          (TEAMS[r[F.home]] === gap.teams[0] || TEAMS[r[F.away]] === gap.teams[0]);
-      });
-    });
-  }
-  return coverageNotes.find(function (gap) {
-    return selected.every(function (team) { return gap.teams.indexOf(team) >= 0; }) &&
-      gap.dates.some(function (date) {
-        var y = +date.slice(0, 4);
-        return y >= lo && y <= hi && (!S.dateFrom || date >= S.dateFrom) && (!S.dateTo || date <= S.dateTo);
-      });
-  });
+  var from = S.dateFrom && +S.dateFrom.slice(0, 4) === lo ? S.dateFrom : lo + "-01-01";
+  var to = S.dateTo && +S.dateTo.slice(0, 4) === hi ? S.dateTo : hi + "-12-31";
+  return reviewRules.coverage(selected, from, to)[0] || null;
 }
 function showSelectionCoverage() {
   var box = document.getElementById("selection-coverage");
@@ -2952,7 +2919,7 @@ function exportCSV() {
     details.push(['Early scores', 'Before 1891, recorded figures may represent goals, points or a result marker. See the match details for the scoring unit and disputed results.']);
   }
   var gap = selectionCoverage();
-  if (gap) details.push(['Archive coverage', gap.text + ' https://rugbyarchive.github.io/about.html#' + gap.target]);
+  if (gap) details.push(reviewRules.coverageNote(gap));
   var reviews = [];
   view.forEach(function (n) {
     var r = ROWS[n], issue = matchReview(r);
