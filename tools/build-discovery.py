@@ -9,14 +9,14 @@ def date_markup(iso):
  months=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec')
  return '<time datetime="'+iso+'">'+str(d.day)+' '+months[d.month-1]+' '+str(d.year)+'</time>'
 
-def current_reviews(site, data):
+def current_reviews(site, data, specs):
  # Run the same checks as Super Filter against this build, including paired records.
  # Only the generated text and links reach the HTML. No runtime data download.
  script=r'''
  const fs = require("node:fs");
  global.window = {};
  require("./assets/match-reviews.js");
- const data = JSON.parse(fs.readFileSync(0, "utf8"));
+ const { data, scopes } = JSON.parse(fs.readFileSync(0, "utf8"));
  const fields = Object.fromEntries(data.fields.map((field, i) => [field, i]));
  const name = side => row => {
    const era = row[fields[side + "_as"]];
@@ -28,9 +28,14 @@ def current_reviews(site, data):
    const issue = rules.match(row);
    if (issue) reviews[row[fields.match_id]] = issue.title;
  }
- process.stdout.write(JSON.stringify(reviews));
+ const coverage = {};
+ for (const [page, teams] of Object.entries(scopes)) {
+   coverage[page] = rules.coverage(teams, null, null);
+ }
+ process.stdout.write(JSON.stringify([reviews, coverage]));
  '''
- result=subprocess.run(['node','-e',script],cwd=site,input=json.dumps(data,ensure_ascii=False),
+ scopes={filename:[a,b] if b else [a] for filename,a,b in specs}
+ result=subprocess.run(['node','-e',script],cwd=site,input=json.dumps({'data':data,'scopes':scopes},ensure_ascii=False),
                        check=True,capture_output=True,encoding='utf-8',timeout=60)
  return json.loads(result.stdout)
 
@@ -70,6 +75,13 @@ def build_ranking_reviews(site, data, fields, reviews):
                    lambda m:m[1]+section+m[2],text,flags=re.S)
  if n!=1: raise ValueError('Missing ranking review list')
  if text!=updated: page.write_text(updated,encoding='utf-8',newline='\n')
+
+def coverage_notes(gaps):
+ return ''.join(
+  '<p class="discovery-coverage">'+html.escape(gap['text'])+' '
+  '<a href="about.html#'+quote(gap['target'],safe='')+'">'+html.escape(gap['label'])+'</a></p>'
+  for gap in gaps
+ )
 
 def review_panel(rows, fields, lookups, reviews):
  links=['<li>'+review_link(r,fields,lookups,reviews)+'</li>' for r in rows if r[fields['match_id']] in reviews]
@@ -156,7 +168,7 @@ def build(site):
  selected_teams=['Argentina','Australia','Chile','England','Fiji','France','Georgia','Ireland','Italy','Japan','New Zealand','Portugal','Samoa','Scotland','South Africa','Spain','Tonga','USA','Uruguay','Wales']
  specs=[('team/'+name.lower().replace(' ','-')+'.html',name,None) for name in selected_teams]
  specs += [('rivalry/japan-fiji.html','Japan','Fiji'),('rivalry/france-new-zealand.html','France','New Zealand'),('rivalry/australia-south-africa.html','Australia','South Africa')]
- reviews=current_reviews(site,data)
+ reviews,coverage=current_reviews(site,data,specs)
  build_ranking_reviews(site,data,f,reviews)
  build_match_notes(site,data,f,reviews)
  pages=[]
@@ -180,7 +192,7 @@ def build(site):
    def name(s):
     era=r[f[s+'_as']];return data['lookups']['team_era'][era] if era is not None else teams[r[f[s]]]
    table+='<tr><td>'+date_markup(r[f['date']])+'</td><td><a href="index.html#match='+quote(r[f['match_id']])+'">'+esc(name('home'))+' '+str(r[f['home_score']])+'–'+str(r[f['away_score']])+' '+esc(name('away'))+'</a></td></tr>'
-  body='<main id="main-content" tabindex="-1" class="about"><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p><p>Coverage: '+date_markup(rows[-1][f['date']])+' to '+date_markup(rows[0][f['date']])+'. Scores are as played. This is the archive’s recorded selection, not a claim that every fixture or field is complete.</p><p><a class="ghostbtn" href="'+esc(url)+'">Explore all these matches</a></p>'+review_panel(rows,f,data['lookups'],reviews)+'<h2>Latest recorded meetings</h2><div class="insight-scroll" tabindex="0" aria-label="Latest recorded matches"><table><thead><tr><th scope="col">Date</th><th scope="col">Match and full record</th></tr></thead><tbody>'+table+'</tbody></table></div><p>Statistics are from '+esc(a)+"’s point of view. Historical names follow the match record; team selection follows the archive’s team lineage.</p><p><a href=\"about.html#scope\">Scope and sources</a> · <a href=\"discover.html\">More teams and rivalries</a></p></main>"
+  body='<main id="main-content" tabindex="-1" class="about"><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p><p>Coverage: '+date_markup(rows[-1][f['date']])+' to '+date_markup(rows[0][f['date']])+'. Scores are as played. This is the archive’s recorded selection, not a claim that every fixture or field is complete.</p>'+coverage_notes(coverage[filename])+'<p><a class="ghostbtn" href="'+esc(url)+'">Explore all these matches</a></p>'+review_panel(rows,f,data['lookups'],reviews)+'<h2>Latest recorded meetings</h2><div class="insight-scroll" tabindex="0" aria-label="Latest recorded matches"><table><thead><tr><th scope="col">Date</th><th scope="col">Match and full record</th></tr></thead><tbody>'+table+'</tbody></table></div><p>Statistics are from '+esc(a)+"’s point of view. Historical names follow the match record; team selection follows the archive’s team lineage.</p><p><a href=\"about.html#scope\">Scope and sources</a> · <a href=\"discover.html\">More teams and rivalries</a></p></main>"
   text=pagehead+'<body><a class="skip-link" href="'+filename+'#main-content">Skip to content</a>'+nav+body+'<script src="assets/mobile.js" defer></script></body></html>';target=site/filename;target.parent.mkdir(exist_ok=True);target.write_text(text,encoding='utf-8',newline='\n');pages.append((filename,title,len(rows)))
  links=''.join('<h2>'+heading+'</h2><ul>'+''.join('<li><a href="'+p+'">'+esc(title)+'</a> · '+str(n)+' recorded matches</li>' for p,title,n in pages if p.startswith(prefix))+'</ul>' for heading,prefix in [('Teams','team/'),('Rivalries','rivalry/')])
  dh=re.sub(r'<title>.*?</title>',"<title>Nuck's Rugby Archive — Explore teams and rivalries</title>",head)

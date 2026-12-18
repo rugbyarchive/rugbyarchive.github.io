@@ -1,23 +1,23 @@
 {
   "index.html": {
-    "sha256": "dbf719a74604cedb5982ef4e67f76c4861a8c65a72a9ff24edc2edd09ba8d1f3",
+    "sha256": "0ab35f67a01d85b3b35cc6905f4970bcf987e8921a34d91f5d838f8187904d41",
     "lastmod": "2026-12-19"
   },
   "about.html": {
-    "sha256": "f32ec095f562d1a990ce63401a8ab9222bbf6be27957cdc9430423c08d8fcdaf",
+    "sha256": "c8966b8eb2c4b7f30ba40ef8db4ccae5270427b972681d40ff695ccf945131b0",
     "lastmod": "2026-12-19"
   },
   "head-to-head.html": {
-    "sha256": "68a90d9c28c6cafa906ae47af7042996952a9bed2b02a3d6456b8c1ca73c5f4e",
+    "sha256": "995e05ce013e70ae9f962ab4e9b21b84ddc741541d716d9685e3ebd0d75e2aa2",
     "lastmod": "2026-12-19"
   },
   "rankings.html": {
-    "sha256": "bd14dda01dad58f26e2e5328699a1540d8168c68cd24d850779c405a288c73a7",
+    "sha256": "8156611721397b2e6613e670fabdeb83c411ee4cb509a1e703a709ebf7fb48a4",
     "lastmod": "2026-12-19"
   },
   "scoring.html": {
-    "sha256": "9a17ea72ab8e49344ccd95e676ee1d8cf904151bf62865e943904e21fbef6656",
-    "lastmod": "2026-12-18"
+    "sha256": "41351f8abde3bfe28fb1d53b4a42933b44ab6eb05c3e908fbea5d57bf2a36b88",
+    "lastmod": "2026-12-19"
   },
   "discover.html": {
     "sha256": "7416d24f1394f2c90ea570d382a9cd143f9d0be8065b714f4a0270270c2eca14",
@@ -44,7 +44,7 @@
     "lastmod": "2026-12-19"
   },
   "team/france.html": {
-    "sha256": "d665761fec32375523283e2086062fe9bbaef5c13c41a582fab6857d4851977d",
+    "sha256": "56c7810f858f4d52f9ba7ff34c1512b3429a2f4c473acdd9bad98445da2b5468",
     "lastmod": "2026-12-19"
   },
   "team/georgia.html": {
@@ -64,7 +64,7 @@
     "lastmod": "2026-12-19"
   },
   "team/new-zealand.html": {
-    "sha256": "9d704a0f12e211721e365b107497b22f06306deebe02402424deec855ccff557",
+    "sha256": "86eae4d3cac92ee7e611f066b4a00b457f1697958ee0acb78168a95fadd52906",
     "lastmod": "2026-12-19"
   },
   "team/portugal.html": {
@@ -80,7 +80,7 @@
     "lastmod": "2026-12-19"
   },
   "team/south-africa.html": {
-    "sha256": "50281acc4b52b089f1c9ae422599f36fe2a1a10087f77f61822510933f6e5d1c",
+    "sha256": "9d0e72bfab88d7096367e6ba6182f5af93cf6d0267bccb08088f51b2180be7d7",
     "lastmod": "2026-12-19"
   },
   "team/spain.html": {
@@ -92,7 +92,7 @@
     "lastmod": "2026-12-19"
   },
   "team/usa.html": {
-    "sha256": "5b832858871a076d51c29d35c3333b361487819293e0a1ca61c89532ef110886",
+    "sha256": "7bdb55220272fa2d79cb6c2136d272f213b8b428cb449fd9badf5ea8b19a868d",
     "lastmod": "2026-12-19"
   },
   "team/uruguay.html": {
