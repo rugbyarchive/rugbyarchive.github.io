@@ -917,6 +917,86 @@ function sideCell(cls, name, won, alignEnd) {
 /* The comparison is valid only while the archive still holds these values.
    Keep historical changes in the data pipeline. Remove resolved entries. */
 var reviewByMatch = {
+  "FRA-NZL-1999-10-31-001": {
+    "current": [
+      "France",
+      "New Zealand",
+      43,
+      31,
+      null,
+      null,
+      null
+    ],
+    "checkWorldCup": true,
+    "title": "Home advantage under review",
+    "note": "World Rugby places this match at Twickenham in London, England. Neither team was playing in its own country. The archive still counts France as the home side in filters and reconstructed rankings. Both records show France 43–31 New Zealand.",
+    "source": "5cf1171f-0bc0-481f-9daf-44af661ed7b2",
+    "exportNote": "Home advantage under review. Played in England. The archive counts France as the home side."
+  },
+  "ENG-RSA-1999-10-24-001": {
+    "current": [
+      "England",
+      "South Africa",
+      21,
+      44,
+      null,
+      null,
+      null
+    ],
+    "checkWorldCup": true,
+    "title": "Home advantage under review",
+    "note": "World Rugby places this match at Stade de France in Saint-Denis, France. Neither team was playing in its own country. The archive still counts England as the home side in filters and reconstructed rankings. Both records show England 21–44 South Africa.",
+    "source": "868b301c-e86d-4440-85b4-fb382ececfff",
+    "exportNote": "Home advantage under review. Played in France. The archive counts England as the home side."
+  },
+  "ARG-WSM-1995-05-30-001": {
+    "current": [
+      "Argentina",
+      "Western Samoa",
+      26,
+      32,
+      "Basil Kenyon Stadium",
+      "East London",
+      "South Africa"
+    ],
+    "checkWorldCup": true,
+    "title": "Home advantage under review",
+    "note": "World Rugby places this match at Basil Kenyon Stadium in East London, South Africa. Neither team was playing in its own country. The archive still counts Argentina as the home side in filters and reconstructed rankings. Both records show Argentina 26–32 Western Samoa.",
+    "source": "333c071d-29d3-41ac-9d0f-37749fa03d53",
+    "exportNote": "Home advantage under review. Played in South Africa. The archive counts Argentina as the home side."
+  },
+  "ARG-WSM-1991-10-13-001": {
+    "current": [
+      "Argentina",
+      "Western Samoa",
+      12,
+      35,
+      "Sardis Road",
+      "Pontypridd",
+      "Wales"
+    ],
+    "checkWorldCup": true,
+    "title": "Home advantage under review",
+    "note": "World Rugby places this match at Sardis Road in Pontypridd, Wales. Neither team was playing in its own country. The archive still counts Argentina as the home side in filters and reconstructed rankings. Both records show Argentina 12–35 Western Samoa.",
+    "source": "02e12e5d-8770-41f9-878a-b31efe1cef6f",
+    "exportNote": "Home advantage under review. Played in Wales. The archive counts Argentina as the home side."
+  },
+  "AUS-WAL-1987-06-18-001": {
+    "current": [
+      "Australia",
+      "Wales",
+      21,
+      22,
+      null,
+      null,
+      null
+    ],
+    "checkWorldCup": true,
+    "title": "Home advantage under review",
+    "note": "World Rugby places this match at Rotorua International Stadium in New Zealand. Neither team was playing in its own country. The archive still counts Australia as the home side in filters and reconstructed rankings. Both records show Australia 21–22 Wales.",
+    "source": "cf0f1e0c-519e-4191-a507-acbdda6832a9",
+    "exportNote": "Home advantage under review. Played in New Zealand. The archive counts Australia as the home side."
+  },
   "FJI-TON-1988-05-31-001": {
     "current": [
       "Fiji",
@@ -1086,6 +1166,7 @@ var franceTourLinks = Object.create(null);
 function reviewMatchesRow(r, id, item) {
   if (!r || !item || !item.current || r[F.match_id] !== id || r[F.neutral] ||
       r[F.date] !== id.slice(-14, -4) || ((item.related || item.comparison) && r[F.eligible])) return false;
+  if (item.checkWorldCup && (!r[F.world_cup] || !r[F.eligible])) return false;
   var c = context(r);
   var values = [homeName(r), awayName(r), r[F.home_score], r[F.away_score], c.stadium, c.city, c.country];
   return values.every(function (value, i) { return value === item.current[i]; });

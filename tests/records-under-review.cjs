@@ -2,6 +2,12 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const cases = [
+  ["FRA-NZL-1999-10-31-001", "Home advantage", "Twickenham", "43–31", "5cf1171f-0bc0-481f-9daf-44af661ed7b2"],
+  ["ENG-RSA-1999-10-24-001", "Home advantage", "Stade de France", "21–44", "868b301c-e86d-4440-85b4-fb382ececfff"],
+  ["ARG-WSM-1995-05-30-001", "Home advantage", "Basil Kenyon Stadium", "26–32", "333c071d-29d3-41ac-9d0f-37749fa03d53"],
+  ["ARG-WSM-1991-10-13-001", "Home advantage", "Sardis Road", "12–35", "02e12e5d-8770-41f9-878a-b31efe1cef6f"],
+  ["AUS-WAL-1987-06-18-001", "Home advantage", "Rotorua International Stadium", "21–22", "cf0f1e0c-519e-4191-a507-acbdda6832a9"],
+
   ['PRT-WAL-1994-05-18-001', 'Date', 'Tuesday 17 May 1994', '11–102', '676'],
   ['AUS-NZL-1929-07-06-001', 'Result and ground', 'Sydney Cricket Ground', '9–8', 'df7d2055-0de1-42b4-85b2-1bbf329d04ba'],
   ['SCO-FRA-1984-03-17-001', 'Ground', 'Murrayfield', '21–12', '766e3aad-06b7-473e-8ba5-2343b0e9e551'],
@@ -30,7 +36,7 @@ const cases = [
       await page.route(/cloudflareinsights|formspree/,r=>r.abort());
       for (const [id,kind,venue,score,key,peer,report,lions] of cases) {
         await page.goto(base+'index.html#match='+id);
-        const root = page.locator(width<700?'dialog.mobile-match[open]':'.drawer').first();
+        const root = page.locator(width<700?'dialog.mobile-match[open]':'.drawer');
         // Hash changes can leave the previous drawer visible until routing
         // completes. The evidence response can then replace its contents.
         const href=peer?'index.html#match='+peer:'https://www.world.rugby/beta/en/match/'+key;
@@ -71,6 +77,7 @@ const cases = [
         }
         if(width>700){
           const trigger=page.locator('#exp-'+id);
+          assert.equal(await trigger.getAttribute('aria-controls'),await review.evaluate(el=>el.closest('.drawer').id));
           assert((await trigger.getAttribute('aria-label')).includes(kind+' under review'));
           const date=trigger.locator('xpath=ancestor::*[@role="row"][1]').locator('.c-date');
           assert.equal(await date.locator('.review-flag').innerText(),'!');
@@ -81,14 +88,14 @@ const cases = [
       await page.locator('.match-review').first().waitFor({state:'hidden'});
       await page.locator((width<700?'dialog.mobile-match[open]':'.drawer')+' .match-evidence').first().waitFor();
       assert.equal(await page.locator('.match-review').count(),0);
-      console.log('PASS',width,'sixteen reviews and unaffected control');
+      console.log('PASS',width,'21 reviews and unaffected control');
       await page.close();
     }
     const p=await browser.newPage({viewport:{width:1440,height:900}});
     await p.route(/cloudflareinsights|formspree/,r=>r.abort());
     await p.goto(base+'index.html');
     await p.waitForFunction(()=>!!window.__ARCHIVE);
-    for (const filter of [{},{team:'Portugal',yearFrom:1994,yearTo:1994},{team:'Portugal',yearFrom:1995,yearTo:1995},{team:'British & Irish Lions',yearFrom:1993,yearTo:1993},{team:'France',yearFrom:1994,yearTo:1994},{team:'South Africa',yearFrom:1981,yearTo:1981},{team:'England',yearFrom:1991,yearTo:1991},{team:'Costa Rica',yearFrom:2024,yearTo:2024}]) {
+    for (const filter of [{},{team:'Portugal',yearFrom:1994,yearTo:1994},{team:'Portugal',yearFrom:1995,yearTo:1995},{team:'British & Irish Lions',yearFrom:1993,yearTo:1993},{team:'France',yearFrom:1994,yearTo:1994},{team:'South Africa',yearFrom:1981,yearTo:1981},{team:'England',yearFrom:1991,yearTo:1991},{team:'Argentina',yearFrom:1991,yearTo:1995},{team:'Costa Rica',yearFrom:2024,yearTo:2024}]) {
       if(filter.team)await p.evaluate(f=>window.__ARCHIVE.setFilters(f),filter);
       if(filter.team==='British & Irish Lions') assert.equal(await p.locator('.review-flag').count(),6);
       const ready=p.waitForEvent('download');
@@ -98,7 +105,10 @@ const cases = [
       const row=lines.find(x=>x.includes('Records under review'))||'';
       const table=lines.slice(lines.findIndex(x=>x.includes('Match ID')&&x.includes('Home Score'))+1);
       for(const [mid]of cases)assert.equal(row.includes(mid),table.some(v=>v.includes(mid)),mid);
-      assert.equal(cases.filter(([mid])=>row.includes(mid)).length,filter.team==='South Africa'?4:filter.team==='England'?2:filter.team==='British & Irish Lions'?6:filter.team==='Portugal' && filter.yearFrom===1994?1:filter.team?0:16);
+      for (const [mid,kind] of cases) {
+        if (kind==='Home advantage') assert.equal(row.includes(mid+' (Home advantage under review. Played in '),table.some(v=>v.includes(mid)),mid);
+      }
+      assert.equal(cases.filter(([mid])=>row.includes(mid)).length,filter.team==='South Africa'?4:filter.team==='England'?2:filter.team==='British & Irish Lions'?6:filter.team==='Portugal' && filter.yearFrom===1994?1:filter.team==='Argentina'?2:filter.team?0:21);
       assert.equal(row.includes('Evidence favours 17 May 1994. Listed on 18 May 1994'),table.some(x=>x.includes('PRT-WAL-1994-05-18-001')));
       if (filter.team==='Portugal' && filter.yearFrom===1994) assert.equal(table.filter(x=>x.includes('PRT-WAL-1994-05-18-001')).length,1);
     }
