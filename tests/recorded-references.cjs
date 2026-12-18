@@ -8,7 +8,10 @@ const assert = require('node:assert/strict');
       const p = await b.newPage({ viewport: { width, height: 900 } });
       let requests = 0,
         fail = true;
-      await p.route('**/data/recorded-references.js*', (route) => {
+      let resume;
+      const gate = new Promise(resolve => { resume = resolve; });
+      await p.route('**/data/recorded-references.js*', async (route) => {
+        if (!fail) await gate;
         requests++;
         return fail ? route.abort() : route.continue();
       });
@@ -30,6 +33,12 @@ const assert = require('node:assert/strict');
         .waitFor();
       fail = false;
       await button.click();
+      const copy = p.locator('.drawer:visible .copylink').first();
+      await copy.evaluate(el => {
+        el.scrollIntoView({block:'center'});
+        el.focus({preventScroll:true});
+      });
+      resume();
       await p
         .getByText(
           'Ian Bronderson, The Five Nations / Six Nations 1970–2009: A Complete Record (2009)',
@@ -37,6 +46,12 @@ const assert = require('node:assert/strict');
         )
         .waitFor();
       assert.equal(await button.getAttribute('aria-expanded'), 'true');
+      assert(await copy.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        const box = el.closest('.mobile-match-content, #tablewrap').getBoundingClientRect();
+        return document.activeElement === el && r.top >= Math.max(0, box.top)-1 &&
+          r.bottom <= Math.min(innerHeight, box.bottom)+1;
+      }), 'The focused copy button must remain visible after references load');
       const output = button.locator('xpath=following-sibling::div');
       assert.match(await output.innerText(), /have not been rechecked/);
       if (process.env.EVIDENCE_DIR)

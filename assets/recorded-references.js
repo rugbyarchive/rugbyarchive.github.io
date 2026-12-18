@@ -59,14 +59,33 @@
   window.RUGBY_REFERENCE_SECTION = function (mid) {
     return '<section class="dgroup wide"><h4>Earlier recorded references</h4><div data-reference-panel="' + esc(mid) + '">' + contents(mid) + '</div></section>';
   };
+  function clipped(el) {
+    var box = el.closest('.mobile-match-content, #tablewrap');
+    var rect = el.getBoundingClientRect(), bounds = box && box.getBoundingClientRect();
+    return rect.top < Math.max(0, bounds ? bounds.top : 0) ||
+      rect.bottom > Math.min(innerHeight, bounds ? bounds.bottom : innerHeight);
+  }
   function update(mid) {
+    // Inserting references can push the next control off screen before
+    // the table saves focus. Only follow an action the reader could see.
+    var follow;
+
     document.querySelectorAll('[data-reference-panel]').forEach(function (panel) {
       if (panel.dataset.referencePanel !== mid) return;
-      var focused = panel.contains(document.activeElement);
+      var active = document.activeElement;
+      var focused = panel.contains(active);
+      if (active && active.matches('.copylink, .report-link') &&
+          panel.closest('.drawer') === active.closest('.drawer') && !clipped(active)) {
+        follow = active.matches('.copylink') ? '.copylink' : '.report-link';
+      }
       panel.innerHTML = contents(mid);
       if (focused) panel.querySelector('button').focus({preventScroll:true});
     });
     document.dispatchEvent(new Event('rugby-reference-change'));
+    var action = document.activeElement;
+    if (follow && action && action.matches(follow) && clipped(action)) {
+      action.scrollIntoView({block:'nearest', inline:'nearest'});
+    }
   }
   document.addEventListener('click', function (event) {
     var button = event.target.closest('[data-recorded-references]');

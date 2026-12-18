@@ -1783,7 +1783,12 @@ function gotoMatch(excelRow) {
   wrap.scrollTop = Math.max(0, yOf(view.indexOf(i)) - ROW_H * 2);
   paint();
   var el = bodyEl.querySelector('[data-exp="' + i + '"]');
-  if (el) el.focus({ preventScroll: true });
+  if (el) {
+    el.focus({ preventScroll: true });
+    // A narrow table can put the expander outside both the horizontal
+    // scroll area and the lower edge of a short viewport.
+    el.scrollIntoView({ block:'nearest', inline:'nearest' });
+  }
   return true;
 }
 
@@ -1799,33 +1804,62 @@ function loadLegacyLinks() {
     if (!window.RUGBY_LEGACY_MATCH_IDS || !window.RUGBY_MATCH_ID_ALIASES) throw new Error('Older match links could not load');
   });
 }
-function openLinkedMatch(raw) {
+function openLinkedMatch(raw, retry) {
   var request = ++linkedRequest;
   var wanted = matchFromHash(raw);
   var warn = document.querySelector(".fchip.warn");
-  if (warn) warn.remove();
+  if (warn && !retry) warn.remove();
   if (wanted === null) return;
-  if (rowForExcel(wanted) >= 0) {
-    if (!gotoMatch(wanted)) notFoundMatch(wanted);
-    return;
+  function open() {
+    var focused = retry && document.activeElement === retry;
+    if (retry) retry.parentNode.remove();
+    if (rowForExcel(wanted) >= 0 && gotoMatch(wanted)) return;
+    notFoundMatch(wanted);
+    var status = document.querySelector('.fchip.warn');
+    if (focused && status) {
+      status.tabIndex = -1;
+      status.focus();
+    }
   }
-  if (window.RUGBY_LEGACY_MATCH_IDS && window.RUGBY_MATCH_ID_ALIASES) {
-    notFoundMatch(wanted); return;
+  if (rowForExcel(wanted) >= 0 ||
+      (window.RUGBY_LEGACY_MATCH_IDS && window.RUGBY_MATCH_ID_ALIASES)) {
+    open(); return;
+  }
+  // Keep one button in the tab order through every attempt. Do not open a
+  // dialog over someone who moved on while the older link was resolving.
+  var start = document.activeElement;
+  if (retry) {
+    retry.setAttribute('aria-disabled', 'true');
+    retry.previousElementSibling.textContent = 'Looking up the older match link… ';
   }
   loadLegacyLinks().then(function () {
     if (request !== linkedRequest || matchFromHash() !== wanted) return;
-    if (!gotoMatch(wanted)) notFoundMatch(wanted);
+    if (retry && !retry.isConnected) return;
+    if (retry && document.activeElement !== retry && document.activeElement !== start &&
+        rowForExcel(wanted) >= 0) {
+      retry.previousElementSibling.textContent = 'Match found. ';
+      retry.textContent = 'Open match';
+      retry.removeAttribute('aria-disabled');
+      return;
+    }
+    open();
   }, function () {
     if (request !== linkedRequest || matchFromHash() !== wanted) return;
     var bar = document.getElementById('chipbar'), set = document.getElementById('chipset');
     if (!bar || !set) return;
-    bar.hidden = false;
-    var warning = document.createElement('span'); warning.className = 'fchip warn';
-    warning.setAttribute('role', 'status');
-    warning.textContent = 'The older match-link lookup could not load. ';
-    var retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Try again';
-    retry.addEventListener('click', function () { openLinkedMatch(); });
-    warning.appendChild(retry); set.appendChild(warning);
+    if (!retry) {
+      bar.hidden = false;
+      var warning = document.createElement('span'); warning.className = 'fchip warn';
+      warning.setAttribute('role', 'status');
+      warning.appendChild(document.createElement('span'));
+      retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Try again';
+      retry.addEventListener('click', function () {
+        if (!retry.hasAttribute('aria-disabled')) openLinkedMatch(undefined, retry);
+      });
+      warning.appendChild(retry); set.appendChild(warning);
+    }
+    retry.previousElementSibling.textContent = 'The older match-link lookup could not load. ';
+    retry.removeAttribute('aria-disabled');
   });
 }
 
