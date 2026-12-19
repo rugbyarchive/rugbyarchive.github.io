@@ -5440,3 +5440,9 @@ html[data-theme='light'] .brand-logo {
   .h2h #opphead, .h2h #oppwrap { min-width: 800px; }
   .h2h #meethead, .h2h #meetwrap { min-width: 866px; }
 }
+
+/* On phones the status column is hidden, so use the date line instead. */
+.fx .award-date { display: none; }
+@media (max-width:700px) {
+  .fx .award-date { display: inline; color: var(--t-team); }
+}

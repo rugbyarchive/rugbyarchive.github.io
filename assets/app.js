@@ -819,7 +819,17 @@ function statusBasis(r) {
   if (value === 'unestablished') return 'Classification basis: not established because a side’s role is unclassified.';
   return 'Classification basis is not available in this release.';
 }
+// These are administrative results. An abandonment can involve actual play.
+function unplayedAward(r) {
+  var t = r[F.match_type];
+  return t != null && /\(Awarded\/(Forfeit|Walkover)\)$/i.test(LK.match_type[t] || "");
+}
+
 function statusText(r) {
+  if (unplayedAward(r)) {
+    return "Awarded without play. " + (r[F.full_intl] ? "Classified as a Test in this archive. " : "") +
+      (r[F.eligible] ? "Counts in the archive’s reconstructed rankings." : "No rating change.");
+  }
   var fi = r[F.full_intl];
   return (fi === null ? "Test status not established"
                       : (fi ? "A full international (Test)"
@@ -840,7 +850,8 @@ function medellinHostReview(r) {
 }
 
 function statusChips(r) {
-  var out = "";
+  var out = unplayedAward(r)
+    ? '<span class="st st-neutral award-chip" title="The result was awarded without play.">Awarded</span>' : "";
   var fi = r[F.full_intl];
   if (fi === null) {
     out += '<span class="st st-unk" title="The archive has not established Test status for ' +
@@ -852,8 +863,7 @@ function statusChips(r) {
            'This does not determine whether a union awarded caps. ' + esc(statusBasis(r)) + '">Not a Test</span>';
   }
   out += r[F.eligible]
-    ? '<span class="st st-rank" title="This result moved both sides\' world ' +
-      'ratings">Rating counts</span>'
+    ? '<span class="st st-rank" title="Counts in the archive’s reconstructed rankings.">Rating counts</span>'
     : '<span class="st st-norank" title="' +
       (r[F.match_class] === 0
         ? "No rating moved. Both sides are countries, but this match is "
@@ -949,6 +959,7 @@ function rowHTML(i, k) {
   var review = matchReview(r);
   var cells = '<div role="cell" class="c-date"><time datetime="' + r[F.date] + '">' +
               rowDate(r[F.date]) + "</time>" + window.RUGBY_SAFE.dateMarker(r[F.date_guessed]) +
+              (unplayedAward(r) ? '<strong class="award-date"> · Awarded</strong>' : '') +
               (review ? '<strong class="review-flag" aria-hidden="true" title="' + esc(review.title) + '">!</strong>' : '') + "</div>";
 
   if (teamView()) {
@@ -987,6 +998,7 @@ function rowHTML(i, k) {
       ' aria-expanded="' + isOpen + '" aria-controls="det-' + i + '"' +
       ' aria-label="Show match details for ' + esc(hn) + " versus " +
       esc(an) + " on " + rowDate(r[F.date]) +
+      (unplayedAward(r) ? ". Awarded without play" : "") +
       (review ? '. ' + esc(review.title) : '') + '">' +
       '<span aria-hidden="true">' + (isOpen ? "−" : "+") + "</span></button></div>";
 
@@ -1103,6 +1115,10 @@ function earlyScoreNote(row, counts) {
 }
 
 function scoringBlock(r, i) {
+  if (unplayedAward(r)) {
+    return '<section class="dgroup"><h4>Scoring breakdown</h4>' +
+      '<p class="none">The score was awarded without play. There are no scoring events to convert.</p></section>';
+  }
   var b = BREAK[i], earlyNote = earlyScoreNote(r, b);
   if (!b || !SC) {
     return '<section class="dgroup"><h4>Scoring breakdown</h4>' + earlyNote +
@@ -1203,13 +1219,15 @@ function drawerHTML(i) {
   }
 
   /* ---- 1. match context ---- */
+  var unplayed = unplayedAward(r);
   var ctx = "<dl>" +
+    (unplayed ? dd("Result", "<strong>Awarded without play</strong>") : "") +
     dd("Competition or tour", c.comp ? esc(c.comp) : null) +
     (c.trophy ? "<dt>Trophy</dt><dd>" + esc(c.trophy) + "</dd>" : "") +
-    dd("Stadium", c.stadium ? esc(c.stadium) +
+    dd(unplayed ? "Listed stadium" : "Stadium", c.stadium ? esc(c.stadium) +
       (evidence && evidence.venue_qualifier ? " · " + esc(evidence.venue_qualifier) : "") : null) +
-    dd("City", c.city ? esc(c.city) : null) +
-    dd("Country", c.country ? esc(c.country) : null) +
+    dd(unplayed ? "Listed city" : "City", c.city ? esc(c.city) : null) +
+    dd(unplayed ? "Listed country" : "Country", c.country ? esc(c.country) : null) +
     /* 167 dates are typed as text in the workbook and could mean two days.
        Naming a weekday on those asserts something the data cannot support. */
     dd("Weekday", r[F.date_guessed]
@@ -1217,7 +1235,8 @@ function drawerHTML(i) {
         : DAYS[DOW[i]]) +
     (evidence && evidence.kickoff_local ? dd("Scheduled kick-off", esc(evidence.kickoff_local) + " (local)" +
       (evidence.kickoff_qualifier ? " · " + esc(evidence.kickoff_qualifier) : "")) : "") +
-    dd("Attendance", evidence && evidence.attendance_text ? esc(evidence.attendance_text)
+    dd("Attendance", unplayed ? "Not applicable (no match played)"
+        : evidence && evidence.attendance_text ? esc(evidence.attendance_text)
         : c.crowd != null ? fmtNum(c.crowd)
         : awarded ? NA("An awarded or walkover match was never played") : null) +
     dd("Match type", c.type ? esc(c.type) : null) +
@@ -1226,8 +1245,7 @@ function drawerHTML(i) {
   /* ---- 2. rankings at kickoff ---- */
   var rank;
   if (hr === null && ar === null) {
-    rank = '<p class="none">Neither side had a rating yet when this match ' +
-           "kicked off.</p>";
+    rank = '<p class="none">Neither side had a rating yet on this date.</p>';
   } else {
     rank = "<dl>" +
       "<dt>" + esc(hn) + "</dt><dd>" +
@@ -1309,7 +1327,7 @@ function drawerHTML(i) {
      France v South Africa 1907 and Ireland v Scotland 1885, which the master
      workbook excludes by name in its own ranking column. */
   notes.push("Rankings: " + (r[F.eligible]
-    ? "this result moved both ratings."
+    ? (unplayed ? "this award counts in the archive’s reconstructed rankings." : "this result moved both ratings.")
     : (r[F.match_class] === 0
         ? "no rating moved, even though both sides are countries - this match "
           + "is excluded from the archive ranking calculation."
@@ -1344,7 +1362,8 @@ function drawerHTML(i) {
   return '<div class="drawer" id="det-' + i + '" role="region"' +
     ' aria-label="Match details">' + reviewHTML(r) +
     '<section class="dgroup"><h4>Match context</h4>' + ctx + "</section>" +
-    '<section class="dgroup"><h4>This archive&rsquo;s ranking at kickoff</h4>' +
+    '<section class="dgroup"><h4>' +
+      (unplayed ? "Archive ranking before the award" : "This archive&rsquo;s ranking at kickoff") + "</h4>" +
       rank + "</section>" +
     '<section class="dgroup"><h4>World Rugby&rsquo;s published ranking</h4>' +
       wr + "</section>" +
@@ -2951,6 +2970,12 @@ function exportCSV() {
     ['Rating precision', 'Two decimal places for exported ratings; calculations retain stored precision']
   ];
   details = details.concat(window.RUGBY_RELATED_TEAMS.exportNotes([S.team, S.opp], TEAMS));
+  var awards = view.filter(function (i) { return unplayedAward(ROWS[i]); });
+  if (awards.length) {
+    details.push(["Awarded results", awards.length + (awards.length === 1 ? " result was" : " results were") +
+      " awarded without play. See Match Type. Dates and venues for these entries are listings. " +
+      "No scoring events or attendance apply."]);
+  }
   // Use the same selection for the crowd caveats as for the exported rows.
   var describedCrowds = new Set();
   function selectedCrowd(id, expected) {
@@ -3063,7 +3088,7 @@ window.__ARCHIVE = {
   matchDetail: function (i) {
     if (!Number.isInteger(i) || i < 0 || i >= N) return null;
     var r = ROWS[i];
-    return {html:drawerHTML(i),id:r[F.match_id],date:fmtDate(r[F.date]),
+    return {html:drawerHTML(i),id:r[F.match_id],date:fmtDate(r[F.date]) + (unplayedAward(r) ? " · Awarded without play" : ""),
       title:homeName(r)+' '+r[F.home_score]+' – '+r[F.away_score]+' '+awayName(r)};
   },
   linkedRow: function () { return rowForExcel(matchFromHash()); },
