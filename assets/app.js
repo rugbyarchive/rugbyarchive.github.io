@@ -2912,12 +2912,26 @@ window.addEventListener("hashchange", function () {
      filter and looked like the link was broken. It had been that way since the
      hash was introduced; nothing caught it because a link opened in a NEW tab
      is a load, not a hashchange, and that is how it was always tested. */
+  // A link to a match in this document changes just the fragment.
+  // Returning to its search does not fire pageshow.
+  const saved = history.state?.archiveReturn;
+  const fromCoverage = saved?.kind === 'coverage' && saved.url === location.href;
   var raw = location.hash;
   if (!readHash(raw)) { writeHash(); return; }
   syncControls();
   refresh();
   restoreFilterLayout();
   openLinkedMatch(raw);
+  if (fromCoverage) {
+    const url = location.href;
+    requestAnimationFrame(() => {
+      if (location.href !== url || document.activeElement !== document.body) return;
+      const link = document.querySelector('#selection-coverage:not([hidden]) a');
+      if (link?.href !== saved.source || !link.getClientRects().length) return;
+      link.focus({preventScroll:true});
+      link.scrollIntoView({block:'nearest',inline:'nearest'});
+    });
+  }
 });
 
 // -------------------------------------------------------------- CSV out

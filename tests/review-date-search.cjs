@@ -41,6 +41,19 @@ const cases=[
      const lines=await csv();
      assert.equal(lines.filter(l=>l.includes('Archive coverage')&&l.includes('#match='+id)).length,Number(!before));
      assert(!lines.some(l=>l.startsWith(stored+',')||l.startsWith(day+',')));
+     if(!before && team===a){
+      const link=p.locator('#selection-coverage a');
+      const search=p.url();
+      if(width<701)await link.tap();
+      else {await link.focus();await p.keyboard.press('Enter');}
+      await p.waitForURL('**/index.html#match='+id);
+      await p.getByText('the date is uncertain, so no weekday is shown',{exact:true}).first().waitFor();
+      await p.goBack();
+      await p.waitForURL(search);
+      await coverage('#selection-coverage',id);
+      await p.waitForFunction(href=>document.activeElement?.getAttribute('href')===href,'index.html#match='+id,{timeout:4500});
+      assert.equal(await p.locator('dialog[open]').count(),0);
+     }
      for(const mismatch of [{comp:'1924 Summer Olympics'},{wc:'1'},{dows:[3]},{marginMin:121},{opp:'France'}]){
       await select({team,opp,comp:'',wc:'any',dows:[],marginMin:null,...mismatch});
       await coverage('#selection-coverage',null);
