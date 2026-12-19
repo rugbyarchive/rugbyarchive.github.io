@@ -4351,6 +4351,12 @@ html[data-theme='light'] .era-date-grid input {
     width: 26%;
   }
 }
+@media (max-width: 355px) {
+  /* Below 356px, 26% leaves too little room for “percentage” plus padding. */
+  .era-table th:first-child {
+    width: 86px;
+  }
+}
 
 .era-table a {
   color: var(--t-team);

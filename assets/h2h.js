@@ -231,7 +231,13 @@ function eraProfile(side){
   function bucket(key,keep){var matches=st.seq.filter(function(m){return keep(ROWS[m.i],m);});st.context[key]={n:matches.length,w:matches.filter(function(m){return m.res==='W';}).length};}
   bucket('home',function(r){return !r[F.neutral]&&r[F.home]===ti;});bucket('away',function(r){return !r[F.neutral]&&r[F.away]===ti;});bucket('neutral',function(r){return !!r[F.neutral];});bucket('close',function(r,m){return Math.abs(m.diff)<=7;});
   ['archive','world'].forEach(function(source){[5,10].forEach(function(limit){bucket(source+limit,function(r){if(source==='world'&&!r[F.wr_available])return false;var rank=r[F[(r[F.home]===ti?'away':'home')+(source==='world'?'_wr_rank':'_rank_before')]];return Number.isFinite(rank)&&rank>0&&rank<=limit;});});});
-  ['archive','world'].forEach(function(source){var vals=list.map(function(i){var r=ROWS[i];if(source==='world'&&!r[F.wr_available])return null;return r[F[(r[F.home]===ti?'away':'home')+(source==='world'?'_wr_rank':'_rank_before')]];}).filter(function(v){return Number.isFinite(v)&&v>0;});st.ranks[source]=vals.length?(vals.reduce(function(a,b){return a+b;},0)/vals.length).toFixed(1)+' · '+vals.length+'/'+list.length+' matches ranked':list.length?'Unavailable · 0/'+list.length+' matches ranked':'No matches to rank';});
+  ['archive','world'].forEach(function(source){var vals=list.map(function(i){var r=ROWS[i];if(source==='world'&&!r[F.wr_available])return null;return r[F[(r[F.home]===ti?'away':'home')+(source==='world'?'_wr_rank':'_rank_before')]];}).filter(function(v){return Number.isFinite(v)&&v>0;});
+    if (!list.length) { st.ranks[source] = 'No matches to rank'; return; }
+    var mean = vals.length
+      ? (vals.reduce(function (a,b) { return a + b; }, 0) / vals.length).toFixed(1)
+      : 'Unavailable';
+    st.ranks[source] = mean + ' · ' + vals.length + '/' + list.length + ' ranked';
+  });
   st.omitted = omitted;
   st.list=list;return st;
 }
@@ -282,7 +288,13 @@ function renderComparison(){
     announceEras(problem);
     return;
   }
-  function displayDates(value){return String(value).replace(/\b\d{4}-\d{2}-\d{2}\b/g,fmtDate);}
+  function displayDates(value) {
+    // A run can begin and end on one day. Keep both ISO endpoints in the export
+    // and never collapse annotated dates with a review warning.
+    return String(value)
+      .replace(/(\b\d{4}-\d{2}-\d{2}) to \1$/, '$1')
+      .replace(/\b\d{4}-\d{2}-\d{2}\b/g, fmtDate);
+  }
   var windows = ['a', 'b'].map(function (side) {
     var teams = [S[side]], from = S[side + 'From'], to = S[side + 'To'];
     return reviewRules.coverage(teams, from, to).concat(reviewRules.dateContext(teams, from, to));
@@ -309,7 +321,7 @@ function renderComparison(){
   function average(s,k){return s.played?(s[k]/s.played).toFixed(1):'—';}
   function match(record){if(!record)return '—';var r=ROWS[record.i];return annotatedDate(r)+' · '+homeName(r)+' '+r[F.home_score]+'–'+r[F.away_score]+' '+awayName(r);}
   function ratio(a,b){return b?a/b:null;}
-  function rate(s,key){var c=s.context[key];return c.n?pct(c.w,c.n)+' · '+c.w+'/'+c.n+' wins':'Unavailable · 0 matches';}
+  function rate(s,key){var c=s.context[key];return c.n?pct(c.w,c.n)+' · '+c.w+'/'+c.n+' won':'Unavailable · 0 matches';}
   var metrics=[
     ['Matches played',function(s){return num(s.played);}],
     ['Wins',function(s){return num(s.won);},function(s){return s.played?s.won:null;},1],
@@ -321,8 +333,8 @@ function renderComparison(){
     ['Average points scored',function(s){return average(s,'pf');},function(s){return ratio(s.pf,s.played);},1],
     ['Average points conceded',function(s){return average(s,'pa');},function(s){return ratio(s.pa,s.played);},-1],
     ['Average margin',function(s){return s.played?((s.pf-s.pa)/s.played).toFixed(1):'—';},function(s){return ratio(s.pf-s.pa,s.played);},1],
-    ['Average winning margin',function(s){return s.won?(s.wm/s.won).toFixed(1)+' · '+s.won+' wins':'—';},function(s){return ratio(s.wm,s.won);},1],
-    ['Average losing margin',function(s){return s.lost?(s.lm/s.lost).toFixed(1)+' · '+s.lost+' losses':'—';},function(s){return ratio(s.lm,s.lost);},-1],
+    ['Average winning margin',function(s){return s.won?(s.wm/s.won).toFixed(1)+' · '+s.won+(s.won===1?' win':' wins'):'—';},function(s){return ratio(s.wm,s.won);},1],
+    ['Average losing margin',function(s){return s.lost?(s.lm/s.lost).toFixed(1)+' · '+s.lost+(s.lost===1?' loss':' losses'):'—';},function(s){return ratio(s.lm,s.lost);},-1],
     ['Total points scored',function(s){return num(s.pf);},function(s){return s.played?s.pf:null;},1],
     ['Total points conceded',function(s){return num(s.pa);},function(s){return s.played?s.pa:null;},-1],
     ['Longest winning run',function(s){return s.played?s.wStreak+(s.wStreak===1?' match':' matches')+(s.wSpan?' · '+s.wDates.join(' to '):''):'—';},function(s){return s.played?s.wStreak:null;},1],
@@ -337,6 +349,8 @@ function renderComparison(){
   comparisonRows=[['Measure',S.a+' · '+S.aFrom+' to '+S.aTo,S.b+' · '+S.bFrom+' to '+S.bTo]];
   // Preserve a genuine zero, while distinguishing a filter from a gap in the record.
   if (hasExclusions) metrics.splice(1, 0, ['Non-Tests excluded', function (p) { return num(p.omitted); }]);
+  // Keep the CSV range machine-readable. Read a one-day column heading just once.
+  var headings = ['Measure', S.a + ' · ' + rangeWords(S.aFrom, S.aTo), S.b + ' · ' + rangeWords(S.bFrom, S.bTo)];
   var body=metrics.map(function(m){var values=profiles.map(m[1]),numbers=m[2]?profiles.map(function(p){var v=m[2](p);return v===null?null:+v.toFixed(1);}):[null,null];comparisonRows.push([m[0]].concat(values));return '<tr><th scope="row">'+esc(m[0])+'</th>'+values.map(function(v,i){var rec=m[0]==='Biggest win'?profiles[i].big:m[0]==='Biggest defeat'?profiles[i].bigAgainst:null;var cls='',label='';if(numbers.every(function(n){return n!==null;})&&numbers[0]!==numbers[1]){var better=(numbers[i]-numbers[1-i])*m[3]>0;cls=better?'era-better':'era-worse';label=better?'Better figure':'Weaker figure';}return '<td class="'+cls+'"'+(label?' aria-label="'+label+': '+esc(displayDates(v))+'"':'')+'>'+(rec?'<a href="index.html#match='+encodeURIComponent(ROWS[rec.i][F.match_id])+'">'+esc(displayDates(v))+'</a>':esc(displayDates(v)))+(label?'<span class="era-comparison-label" aria-hidden="true">'+label+'</span>':'')+'</td>';}).join('')+'</tr>';}).join('');
   function nonTests(n) { return num(n) + (n === 1 ? ' non-Test' : ' non-Tests'); }
   var links = ['a', 'b'].map(function (side, i) {
@@ -350,7 +364,7 @@ function renderComparison(){
     return '<td><a class="ghostbtn" href="index.html#' + esc(params.toString().replace(/\+/g, '%20')) + '">' +
       esc(label) + '<span class="vh">, ' + esc(context) + '</span></a></td>';
   }).join('');
-  target.innerHTML='<h2>Overall records against all opponents</h2><p class="note">'+(S.testsOnly?'Full internationals only':'All recorded fixtures')+' · '+(exportAwards.length?'scores as recorded':'scores as played')+' · inclusive dates. Win percentage includes draws in the denominator. <span class="era-better">Better figure</span> and <span class="era-worse">weaker figure</span> labels compare the two selected periods. Ties, unavailable figures, match counts, draws and opponent-strength context stay neutral. Totals also reflect how many matches were played.</p><div class="era-table-wrap"><table class="era-table"><thead><tr>'+comparisonRows[0].map(function(v){return '<th scope="col">'+esc(displayDates(v))+'</th>';}).join('')+'</tr></thead><tbody>'+body+'<tr><th scope="row">Explore</th>'+links+'</tr></tbody></table></div><p class="note">Runs follow the selected fixture scope in date order; excluding non-Tests may join wins separated by those fixtures. A period with no matches has no rate or average. Rankings average known opponent positions per match: lower is stronger, unknown ranks are excluded. Archive ranks are reconstructed before each match and include idle sides; published match-date tables are available from October 2003 and may precede kickoff. Different opponents, schedules and historical scoring rules affect comparisons; these figures do not predict who would win.</p>';
+  target.innerHTML='<h2>Overall records against all opponents</h2><p class="note">'+(S.testsOnly?'Full internationals only':'All recorded fixtures')+' · '+(exportAwards.length?'scores as recorded':'scores as played')+' · inclusive dates. Win percentage includes draws in the denominator. <span class="era-better">Better figure</span> and <span class="era-worse">weaker figure</span> labels compare the two selected periods. Ties, unavailable figures, match counts, draws and opponent-strength context stay neutral. Totals also reflect how many matches were played.</p><div class="era-table-wrap"><table class="era-table"><thead><tr>'+headings.map(function(v){return '<th scope="col">'+esc(v)+'</th>';}).join('')+'</tr></thead><tbody>'+body+'<tr><th scope="row">Explore</th>'+links+'</tr></tbody></table></div><p class="note">Runs follow the selected fixture scope in date order; excluding non-Tests may join wins separated by those fixtures. A period with no matches has no rate or average. Rankings average known opponent positions per match: lower is stronger, unknown ranks are excluded. Archive ranks are reconstructed before each match and include idle sides; published match-date tables are available from October 2003 and may precede kickoff. Different opponents, schedules and historical scoring rules affect comparisons; these figures do not predict who would win.</p>';
 }
 
 // ------------------------------------------------------------------ helpers
