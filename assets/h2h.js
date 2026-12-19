@@ -908,6 +908,7 @@ function renderAllOpponents() {
   showCoverage(reviewRules.coverage([S.a]), S.find);
   showReviews(matchIndices(view), S.find ? matchIndices(oppRows) : null);
   document.getElementById("oppcount").textContent = num(view.length);
+  document.getElementById("export").textContent = S.find ? "Download all opponents as CSV" : "Download as CSV";
   var grid = OPPGRID;
   var head = document.getElementById("opphead");
   opponentPhone = matchMedia('(max-width:700px)').matches;
@@ -1003,6 +1004,7 @@ function teamOptions(placeholder) {
 function refresh() {
   window.RUGBY_RELATED_TEAMS.render([S.a, S.b], TEAMS);
   document.getElementById("h2h-start").hidden=!!S.a;
+  document.getElementById("export").textContent = "Download as CSV";
   applyBasisNote();
   syncComparison();
   if (S.mode === "compare" && S.a && S.b) { renderComparison(); writeHash(); return; }
@@ -1024,6 +1026,10 @@ function refresh() {
   }
 }
 
+// The opponent list is a shareable view. Keep its settings out of two-team links.
+function opponentQuery(value) {
+  if (value.length <= 120 && !/[\u0000-\u001f\u007f-\u009f\ud800-\udfff]/u.test(value)) return value.trim();
+}
 function writeHash() {
   var p = [];
   if(S.mode==="compare")p.push("mode=compare");
@@ -1032,6 +1038,11 @@ function writeHash() {
   if(!S.testsOnly)p.push("testsOnly=0");
   if (S.a) p.push("a=" + encodeURIComponent(S.a));
   if (S.b) p.push("b=" + encodeURIComponent(S.b));
+  if (S.a && !S.b) {
+    if (S.find) p.push("find=" + encodeURIComponent(S.find));
+    if (oppSort !== 1) p.push("oppSort=" + oppSort);
+    if (oppDirection !== -1) p.push("oppOrder=asc");
+  }
   if (S.basis === "restated") p.push("era=" + S.era);
   var h = p.length ? "#" + p.join("&") : "";
   if (location.hash !== h || (!h && location.href.endsWith("#"))) {
@@ -1042,14 +1053,26 @@ function writeHash() {
 function readHash() {
   var L=window.RUGBY_LINK,schema={a:L.team(D),b:L.team(D),mode:L.choice(['meetings','compare']),sameDates:L.choice(['0','1']),testsOnly:L.choice(['0','1']),era:function(v){return SC.rows.some(function(r){return String(r[0])===v;})?+v:undefined;}};
   ['meetFrom','meetTo','aFrom','aTo','bFrom','bTo'].forEach(function(k){schema[k]=L.date;});
+  schema.find = opponentQuery;
+  schema.oppSort = L.choice(['0','1','2','3','4','5','6','7','8','9']);
+  schema.oppOrder = L.choice(['asc','desc']);
   var patch=L.parse(location.hash,schema,[['meetFrom','meetTo'],['aFrom','aTo'],['bFrom','bTo']]);
   if(patch===null)return false;
-  Object.assign(S,{a:'',b:'',basis:'played',mode:'meetings',sameDates:false,testsOnly:true,meetFrom:'',meetTo:'',aFrom:'',aTo:'',bFrom:'',bTo:''},patch);
+  if ((!patch.a || patch.b) && ('find' in patch || 'oppSort' in patch || 'oppOrder' in patch)) {
+    L.notice('An opponent search or sort needs one team. This link was not applied.');
+    return false;
+  }
+  oppSort = patch.oppSort === undefined ? 1 : Number(patch.oppSort);
+  oppDirection = patch.oppOrder === 'asc' ? 1 : -1;
+  delete patch.oppSort;
+  delete patch.oppOrder;
+  Object.assign(S,{a:'',b:'',find:'',basis:'played',mode:'meetings',sameDates:false,testsOnly:true,meetFrom:'',meetTo:'',aFrom:'',aTo:'',bFrom:'',bTo:''},patch);
   S.sameDates=patch.sameDates==='1';S.testsOnly=patch.testsOnly!=='0';if(patch.era!==undefined)S.basis='restated';
   return true;
 }
 
 function syncControls() {
+  document.getElementById("opp-find").value = S.find;
   document.getElementById("f-a").value = S.a;
   document.getElementById("f-b").value = S.b;
   document.getElementById("f-era").value = S.era;
@@ -1108,8 +1131,23 @@ function init() {
   document.getElementById("f-era").addEventListener("change", function () {
     S.era = +this.value; refresh();
   });
-  document.getElementById("opp-find").addEventListener("input", function () {
-    S.find = this.value.trim(); renderAllOpponents();
+  var finder = document.getElementById("opp-find");
+  finder.maxLength = 120;
+  // History traversal can restore form values after the initial render.
+  window.addEventListener("pageshow", function () {
+    requestAnimationFrame(function () {
+      if (finder.value.trim() !== S.find) finder.value = S.find;
+    });
+  });
+  finder.addEventListener("input", function () {
+    var query = opponentQuery(this.value);
+    if (query === undefined) {
+      this.value = S.find;
+      return;
+    }
+    S.find = query;
+    document.getElementById('oppwrap').scrollTop = 0;
+    renderAllOpponents();
   });
   document.getElementById("export").addEventListener("click", exportCSV);
   if(window.ResizeObserver)new ResizeObserver(paintMeetings).observe(document.getElementById('meetbody'));
