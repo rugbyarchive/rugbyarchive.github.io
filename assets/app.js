@@ -583,14 +583,18 @@ includeStatus.addEventListener("click", function () {
   S.full = "any";
   syncControls();
   refresh();
+  focusCurrentResults();
+});
+
+function focusCurrentResults(keepPosition) {
   var summary = document.getElementById("chart-summary");
   if (summary && summary.getClientRects().length) {
     summary.focus({preventScroll:true});
-    summary.scrollIntoView({block:"center"});
+    summary.scrollIntoView({block:keepPosition ? "nearest" : "center"});
   } else {
-    wrap.focus();
+    wrap.focus({preventScroll:!!keepPosition});
   }
-});
+}
 
 // Only offer a way out when changing this one filter really produces rows.
 // Use the same date, side, scoring and ranking rules as the main results.
@@ -2693,15 +2697,15 @@ function init() {
     syncControls(); refresh();
     if (restoreFocus) {
       var remaining = document.querySelectorAll('#chipset [data-chip]');
-      var target = remaining.length ? remaining[Math.min(chipIndex,remaining.length-1)] : document.getElementById('tablewrap');
-      target.focus({preventScroll:true});
+      if (remaining.length) remaining[Math.min(chipIndex,remaining.length-1)].focus({preventScroll:true});
+      else focusCurrentResults(true);
     }
   });
   document.getElementById("chipclear").addEventListener("click", function () {
     var restoreFocus = document.activeElement === this;
     history.replaceState(null, '', location.pathname + location.search);
     window.RUGBY_LINK.notice(''); resetAll();
-    if (restoreFocus) document.getElementById('tablewrap').focus({preventScroll:true});
+    if (restoreFocus) focusCurrentResults(true);
   });
 
   /* ---- row density ---- */
