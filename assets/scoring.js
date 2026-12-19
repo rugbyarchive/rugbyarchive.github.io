@@ -304,6 +304,8 @@ function build() {
   showScoringGaps();
   showReviews();
   document.getElementById("rowcount").textContent = num(view.length);
+  var countUnit = document.getElementById("rowcount-unit");
+  if (countUnit) countUnit.textContent = view.length === 1 ? "match" : "matches";
   var empty = document.getElementById("empty");
   empty.hidden = view.length > 0;
   if (!view.length) {

@@ -908,6 +908,8 @@ function renderAllOpponents() {
   showCoverage(reviewRules.coverage([S.a]), S.find);
   showReviews(matchIndices(view), S.find ? matchIndices(oppRows) : null);
   document.getElementById("oppcount").textContent = num(view.length);
+  var countUnit = document.getElementById("oppcount-unit");
+  if (countUnit) countUnit.textContent = view.length === 1 ? "opponent" : "opponents";
   document.getElementById("export").textContent = S.find ? "Download all opponents as CSV" : "Download as CSV";
   var grid = OPPGRID;
   var head = document.getElementById("opphead");
@@ -1022,6 +1024,8 @@ function refresh() {
       "second team for the full rivalry.";
     document.getElementById("oppbody").innerHTML = "";
     document.getElementById("oppcount").textContent = "0";
+    var unit = document.getElementById("oppcount-unit");
+    if (unit) unit.textContent = "opponents";
     document.getElementById("opphead").innerHTML = "";
   }
 }

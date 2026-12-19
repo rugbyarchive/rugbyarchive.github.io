@@ -2956,6 +2956,12 @@ function exportCSV() {
     var i = rowForExcel(id);
     return i >= 0 && view.indexOf(i) >= 0 && ROWS[i][F.attendance] === expected;
   }
+  if (selectedCrowd('BHR-JOR-2025-05-23-001', 2000)) {
+    details.push(['Bahrain crowd', 'Asie Rugby reported 2,000 spectators for Bahrain v Jordan on 23 May 2025. The figure may be rounded.']);
+  }
+  if (selectedCrowd('PER-CRI-2023-10-21-001', 400)) {
+    details.push(['Lima crowd estimate', 'The host university estimated about 400 spectators for Peru v Costa Rica on 21 October 2023.']);
+  }
   if (selectedCrowd('GIB-SWE-2026-03-21-001', 750)) {
     details.push(['Gibraltar crowd estimate', 'Gibraltar v Sweden on 21 March 2026. The Gibraltar Chronicle estimated about 750 spectators.']);
   }
