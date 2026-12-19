@@ -2473,6 +2473,15 @@ html.dense .expbtn {
 .tablebar .count {
   white-space: nowrap;
 }
+/* Allow filtered totals to wrap before they reach the phone edge. */
+#match-controls .count {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#match-controls .count #pctall {
+  margin-left: 0;
+}
 
 /* ---------------------------------------------------------- the drawer */
 /* HEIGHT IS NO LONGER FIXED. It used to be a hard 132px, which is why its
