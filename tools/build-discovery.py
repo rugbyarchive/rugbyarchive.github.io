@@ -137,6 +137,7 @@ def build_match_notes(site, data, fields, reviews):
  writer=csv.writer(output,lineterminator='\n')
  writer.writerow(['match_id','date','review','kickoff_local','attendance_note','match_notes','match_url'])
  seen=set()
+ crowd_labels={}
  readings=early_readings(site)
  cutoff=data['scoring']['comparison_from']
  for index,row in enumerate(data['rows']):
@@ -146,6 +147,14 @@ def build_match_notes(site, data, fields, reviews):
   if key in seen: raise ValueError('Duplicate match notes key '+key)
   seen.add(key)
   extra=evidence.get(key,{})
+  # Keep the numeric column usable while surfacing reported qualifiers in
+  # filtered downloads, without requesting the full evidence bundle.
+  attendance=row[fields['attendance']]
+  label=extra.get('attendance_text')
+  if attendance is not None and label and label!=f'{attendance:,}':
+   if not re.search(r'(?<![\d,])'+re.escape(f'{attendance:,}')+r'(?![\d,])',label):
+    raise ValueError('Check the attendance label against the numeric crowd for '+key)
+   crowd_labels[key]=[attendance,label]
   notes=list(extra.get('notes') or [])
   if early:
    scores=[row[fields['home_score']],row[fields['away_score']]]
@@ -166,6 +175,11 @@ def build_match_notes(site, data, fields, reviews):
  # research notes for later decisions without exposing them in the download.
  target=site/'data/match-notes.csv'
  target.write_bytes(output.getvalue().encode('utf-8-sig'))
+ # Derive this lookup afresh from the same published IDs used for the notes.
+ if data.get('crowd_labels')!=crowd_labels:
+  data['crowd_labels']=crowd_labels
+  payload='window.RUGBY_DATA='+json.dumps(data,separators=(',',':'))+';\n'
+  (site/'data/archive-data.js').write_text(payload,encoding='utf-8',newline='\n')
 
 def build(site, *, defer_sitemap=False):
  data=json.loads((site/'data/archive-data.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))

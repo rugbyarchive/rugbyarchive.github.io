@@ -2952,9 +2952,12 @@ function exportCSV() {
   ];
   details = details.concat(window.RUGBY_RELATED_TEAMS.exportNotes([S.team, S.opp], TEAMS));
   // Use the same selection for the crowd caveats as for the exported rows.
+  var describedCrowds = new Set();
   function selectedCrowd(id, expected) {
     var i = rowForExcel(id);
-    return i >= 0 && view.indexOf(i) >= 0 && ROWS[i][F.attendance] === expected;
+    var selected = i >= 0 && view.indexOf(i) >= 0 && ROWS[i][F.attendance] === expected;
+    if (selected && expected != null) describedCrowds.add(id);
+    return selected;
   }
   if (selectedCrowd('BHR-JOR-2025-05-23-001', 2000)) {
     details.push(['Bahrain crowd', 'Asie Rugby reported 2,000 spectators for Bahrain v Jordan on 23 May 2025. The figure may be rounded.']);
@@ -3015,7 +3018,23 @@ function exportCSV() {
     var osaka = rowForExcel('FJI-JPN-2024-09-21-001');
     if (osaka >= 0 && view.indexOf(osaka) >= 0 && ROWS[osaka][F.attendance] === 14437 &&
         ROWS[osaka][F.date] === '2024-09-21') {
+      describedCrowds.add('FJI-JPN-2024-09-21-001');
       crowdNote += ' The 14,437 listed for Fiji v Japan on 21 September 2024 covers both matches at Hanazono.';
+    }
+    // Only use labels generated for this match and this numeric attendance.
+    // A missing lookup (older dataset) still leaves the general warning.
+    var selectedNotes = [];
+    if (D.crowd_labels) view.forEach(function (n) {
+      var row = ROWS[n], id = row[F.match_id], note = D.crowd_labels[id];
+      if (note && row[F.attendance] === note[0] && !describedCrowds.has(id)) {
+        selectedNotes.push(id + ' — ' + note[1]);
+      }
+    });
+    // Keep the preamble short and the table schema unchanged for large exports.
+    if (selectedNotes.length > 5) {
+      crowdNote += ' For ' + selectedNotes.length + ' additional attendance notes, join Match ID to match_id in https://rugbyarchive.github.io/data/match-notes.csv.';
+    } else if (selectedNotes.length) {
+      details.push([selectedNotes.length === 1 ? 'Attendance note' : 'Attendance notes', selectedNotes.join('; ')]);
     }
     details.push(['Crowd figures', crowdNote]);
   }
