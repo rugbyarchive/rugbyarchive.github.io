@@ -54,7 +54,7 @@
 // The archive has its own return handling for charts and match reports.
 (function () {
   'use strict';
-  if (!document.querySelector('#opp-find, #step-unit')) return;
+  if (!document.querySelector('#opp-find, #step-unit, #f-target')) return;
   const navigation = '.mainnav a[href], .mobile-nav a[href]';
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.detail !== 0 || event.button !== 0 ||
