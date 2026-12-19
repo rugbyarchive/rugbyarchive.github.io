@@ -4008,6 +4008,30 @@ details > summary::after,
   margin: 16px 0 8px;
   color: var(--ink);
 }
+#chart-reviews {
+  margin: 0 0 16px;
+  border-inline-start: 3px solid var(--t-accent);
+  padding-inline: 12px;
+  overflow-wrap: anywhere;
+}
+#chart-reviews > summary {
+  padding-block: 8px;
+  line-height: 1.5;
+}
+#chart-reviews ul {
+  padding: 0 0 8px;
+  margin: 0;
+  list-style: none;
+  line-height: 1.6;
+}
+#chart-reviews li + li {
+  margin-top: 10px;
+}
+#chart-reviews a {
+  color: var(--t-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
 .chart-summary {
   margin: 0 0 16px;
   padding-bottom: 12px;

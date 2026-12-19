@@ -2163,8 +2163,18 @@ function refresh() {
      toolbar next to the match count as though the two were comparable.
      verify_site.py times this independently and never read the element. */
   lastRefreshMs = performance.now() - t0;
+  // Use the same current record checks as the table and the filtered CSV.
+  function chartReview(r) {
+    var item = matchReview(r);
+    if (!item) return null;
+    return {
+      id: r[F.match_id],
+      label: fmtDate(r[F.date]) + " · " + homeName(r) + " v " + awayName(r),
+      reason: item.exportNote || item.title
+    };
+  }
   window.FilterCharts.render({team:perspectiveName()||null,from:S.yearFrom,to:S.yearTo,stats:a,
-    rows:view.map(function(i){var r=ROWS[i],sc=myScores(r);return {date:r[F.date],pf:sc[0],pa:sc[1],archiveRank:r[r[F.home]===perspectiveIndex()?F.away_rank_before:F.home_rank_before],worldRank:r[F.wr_available]?r[r[F.home]===perspectiveIndex()?F.away_wr_rank:F.home_wr_rank]:null};}),
+    rows:view.map(function(i){var r=ROWS[i],sc=myScores(r);return {date:r[F.date],review:chartReview(r),pf:sc[0],pa:sc[1],archiveRank:r[r[F.home]===perspectiveIndex()?F.away_rank_before:F.home_rank_before],worldRank:r[F.wr_available]?r[r[F.home]===perspectiveIndex()?F.away_wr_rank:F.home_wr_rank]:null};}),
     open:function(from,to){S.yearFrom=from;S.yearTo=to;syncControls();refresh();}
   });
   writeHash();
