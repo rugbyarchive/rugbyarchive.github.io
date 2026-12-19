@@ -1112,9 +1112,22 @@ function refresh() {
 function opponentQuery(value) {
   if (value.length <= 120 && !/[\u0000-\u001f\u007f-\u009f\ud800-\udfff]/u.test(value)) return value.trim();
 }
+// A previous copy or clipboard fallback belongs to the previous search.
+function clearShareFeedback() {
+  var fallback = document.querySelector('.share-fallback');
+  var message = document.querySelector('.share-status');
+  if (fallback && !fallback.hidden) fallback.hidden = true;
+  if (message && message.textContent) message.textContent = '';
+}
 function writeHash() {
   // Keep the last usable link while editing the active date range.
-  if (S.a && S.b && (S.mode === 'compare' ? ['a','b'].some(invalidEra) : invalidMeetings())) return;
+  var invalid = !!(S.a && S.b && (S.mode === 'compare' ? ['a','b'].some(invalidEra) : invalidMeetings()));
+  var copy = document.getElementById('copy-view-link');
+  if (copy) copy.disabled = invalid;
+  if (invalid) {
+    clearShareFeedback();
+    return;
+  }
   var p = [];
   if(S.mode==="compare")p.push("mode=compare");
   ['meet', 'a', 'b'].forEach(function (prefix) {
@@ -1136,6 +1149,7 @@ function writeHash() {
   if (S.basis === "restated") p.push("era=" + S.era);
   var h = p.length ? "#" + p.join("&") : "";
   if (location.hash !== h || (!h && location.href.endsWith("#"))) {
+    clearShareFeedback();
     history.replaceState(null, "", location.pathname + location.search + h);
   }
 }

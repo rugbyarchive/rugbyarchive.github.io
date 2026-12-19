@@ -30,7 +30,7 @@ const cases=[
     await start();const f=p.locator('#'+k);
     await f.fill(v);await f.press('Tab');
     await p.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok()))));
-    return p.evaluate(()=>({events:events75,notice:document.querySelector('#comparison-coverage:not([hidden])')?.innerText||'',n:document.querySelector('#meetcount').textContent,disabled:document.querySelector('#export').disabled,url:location.hash}));
+    return p.evaluate(()=>({events:events75,notice:document.querySelector('#comparison-coverage:not([hidden])')?.innerText||'',n:document.querySelector('#meetcount').textContent,copyDisabled:document.querySelector('#copy-view-link').disabled,disabled:document.querySelector('#export').disabled,url:location.hash}));
    };
    const one=(r,re)=>{assert.equal(r.events.length,1,JSON.stringify(r));assert.match(r.events[0],re);};
    for(const [a,o,none,alt,day,key,id]of cases){
@@ -64,8 +64,8 @@ const cases=[
     observations.push(result);
     {
      one(alternate,/World Rugby/);assert(back,'coverage link lost focus');one(direct,/1/);
-     one(bad,/From must be on or before To/);assert(bad.disabled);assert.equal(bad.url,direct.url);assert(!bad.notice);
-     one(valid,/0/);assert(!valid.disabled);one(same,/World Rugby/);assert.deepEqual(idle,[]);
+     one(bad,/From must be on or before To/);assert(bad.disabled);assert(bad.copyDisabled);assert.equal(bad.url,direct.url);assert(!bad.notice);
+     one(valid,/0/);assert(!valid.disabled);assert(!valid.copyDisabled);one(same,/World Rugby/);assert.deepEqual(idle,[]);
      one(era,/0 matches.*World Rugby/);one(eraDay,/1 match\b/);assert(!eraDay.events[0].includes('World Rugby'));
      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     }
