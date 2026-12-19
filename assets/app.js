@@ -583,7 +583,13 @@ includeStatus.addEventListener("click", function () {
   S.full = "any";
   syncControls();
   refresh();
-  wrap.focus();
+  var summary = document.getElementById("chart-summary");
+  if (summary && summary.getClientRects().length) {
+    summary.focus({preventScroll:true});
+    summary.scrollIntoView({block:"center"});
+  } else {
+    wrap.focus();
+  }
 });
 
 // Only offer a way out when changing this one filter really produces rows.
@@ -2037,7 +2043,11 @@ function activeFilters() {
   if (S.side === "home") add("side", team ? team + " at home" : "at home", ["side"]);
   if (S.side === "away") add("side", team ? team + " away" : "away", ["side"]);
   if (S.side === "neutral") add("side", "at neutral venues", ["side"]);
-  if(S.dateFrom||S.dateTo)add("dates",(S.dateFrom?fmtDate(S.dateFrom):"Start")+" to "+(S.dateTo?fmtDate(S.dateTo):"latest"),["dateFrom","dateTo"]);
+  if (S.dateFrom || S.dateTo) {
+    var dates = S.dateFrom === S.dateTo ? fmtDate(S.dateFrom) :
+      (S.dateFrom ? fmtDate(S.dateFrom) : "Start") + " to " + (S.dateTo ? fmtDate(S.dateTo) : "latest");
+    add("dates", dates, ["dateFrom", "dateTo"]);
+  }
   if (S.yearFrom || S.yearTo) {
     var fromYear = S.yearFrom || 1871, toYear = S.yearTo || 2026;
     add("years", fromYear === toYear ? String(fromYear) : fromYear + "–" + toYear,
@@ -2313,7 +2323,9 @@ function refresh() {
       reason: item.exportNote || item.title
     };
   }
-  window.FilterCharts.render({team:perspectiveName()||null,from:S.yearFrom,to:S.yearTo,stats:a,
+  window.FilterCharts.render({
+    recovery: { button:includeStatus, home:emptyEl, hint:scopeHint },
+    team:perspectiveName()||null,from:S.yearFrom,to:S.yearTo,stats:a,
     rows:view.map(function(i){var r=ROWS[i],sc=myScores(r);return {date:r[F.date],review:chartReview(r),award:unplayedAward(r),pf:sc[0],pa:sc[1],archiveRank:r[r[F.home]===perspectiveIndex()?F.away_rank_before:F.home_rank_before],worldRank:r[F.wr_available]?r[r[F.home]===perspectiveIndex()?F.away_wr_rank:F.home_wr_rank]:null};}),
     open:function(from,to){S.yearFrom=from;S.yearTo=to;syncControls();refresh();}
   });

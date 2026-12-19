@@ -822,7 +822,7 @@ input:focus {
   margin: 2px 0;
   font-size: 15px;
 }
-.empty #include-other-status {
+#include-other-status {
   justify-self: center;
   min-height: 44px;
   margin-top: 10px;
@@ -4038,6 +4038,10 @@ details > summary::after,
   color: var(--t-accent);
   text-decoration: underline;
   text-underline-offset: 0.18em;
+}
+#chart-summary:focus {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 .chart-summary {
   margin: 0 0 16px;

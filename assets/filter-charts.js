@@ -11,7 +11,7 @@
   toggle.innerHTML='<button type="button" data-result-view="matches" aria-pressed="true" class="on">Matches</button><button type="button" data-result-view="charts" aria-pressed="false">Charts</button>';
   document.querySelector('.tablebar .count').after(toggle);
   const panel=document.createElement('section');panel.id='filter-charts';panel.hidden=true;panel.setAttribute('aria-label','Charts for the current filters');
-  panel.innerHTML=`<p id="chart-summary" class="chart-summary"></p>
+  panel.innerHTML=`<p id="chart-summary" tabindex="-1" class="chart-summary"></p>
     <details id="chart-reviews" class="quiet-detail" hidden>
       <summary></summary>
       <ul></ul>
@@ -25,6 +25,17 @@
   function setMode(next) {
     mode=next;document.querySelector('.results').classList.toggle('charts-mode',mode==='charts');panel.hidden=mode!=='charts';
     toggle.querySelectorAll('button').forEach(b=>{const on=b.dataset.resultView===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
+    // Both views share the action, including its accessible name and filter logic.
+    if (data && data.recovery) {
+      const {button,home}=data.recovery;
+      if (mode==='charts') {
+        $('chart-empty').after(button);
+        button.setAttribute('aria-describedby','chart-empty');
+      } else {
+        home.appendChild(button);
+        button.removeAttribute('aria-describedby');
+      }
+    }
     if(mode==='charts')draw();else requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
   }
   toggle.addEventListener('click',e=>{if(e.target.dataset.resultView)setMode(e.target.dataset.resultView);});
@@ -124,7 +135,8 @@
     const years=[...by.keys()].sort((a,b)=>a-b);
     if(years.length)for(let year=years[0];year<=years.at(-1);year+=grouping)bins.push({...by.get(year)||empty(year),label:grouping===10?year+'s':String(year)});
     const noRanks=metric==='strength'&&bins.length&&!bins.some(b=>b.rn);
-    $('chart-empty').textContent=noRanks?'No known opponent ranks for this source in the current selection. Try the other ranking source or a later period.':'No matches fit these filters. Loosen a filter to draw a chart.';
+    $('chart-empty').textContent=noRanks?'No known opponent ranks for this source in the current selection. Try the other ranking source or a later period.' :
+      (data.recovery?.hint || 'No matches fit these filters. Loosen a filter to draw a chart.');
     $('chart-empty').hidden=!!bins.length&&!noRanks;$('chart-inspect').hidden=!bins.length;
     $('chart-period').innerHTML='<option value="">Choose a '+(grouping===10?'decade':'year')+'</option>'+bins.map((b,i)=>`<option value="${i}">${b.label} · ${b.n} ${b.n===1?'match':'matches'}</option>`).join('');
     if(selected!==null&&selected>=bins.length)selected=null;
