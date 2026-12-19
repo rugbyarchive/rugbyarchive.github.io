@@ -134,7 +134,7 @@ function teamIndexOf(name) {
 var idx = new Int32Array(N);      // filtered row indices, reused every pass
 var idxLen = 0;
 
-function passes(i, contextDate) {
+function passes(i, contextDate, ignoreTestStatus) {
   var r = ROWS[i], t = S.teamI, o = S.oppI;
   var h = r[F.home], a = r[F.away];
 
@@ -174,7 +174,7 @@ function passes(i, contextDate) {
   if (S.wc !== "any" && r[F.world_cup] !== +S.wc) return false;
   if (S.elig !== "any" && r[F.eligible] !== +S.elig) return false;
   if (S.mclass !== "any" && r[F.match_class] !== +S.mclass) return false;
-  if (S.full !== "any" && r[F.full_intl] !== +S.full) return false;
+  if (!ignoreTestStatus && S.full !== "any" && r[F.full_intl] !== +S.full) return false;
 
   var m = r[F.margin];
   if (S.marginMin !== null && m < S.marginMin) return false;
@@ -271,6 +271,7 @@ function applyFilters() {
   var n = 0;
   for (var i = 0; i < N; i++) if (passes(i)) idx[n++] = i;
   idxLen = n;
+  updateTestRecovery();
   updateCoverage();
   showSelectionCoverage();
   window.RUGBY_RELATED_TEAMS.render([S.team, S.opp], TEAMS);
@@ -571,6 +572,35 @@ var wrap = document.getElementById("tablewrap");
 var spacer = document.getElementById("tablespacer");
 var bodyEl = document.getElementById("tablebody");
 var emptyEl = document.getElementById("empty");
+var scopeHint = "";
+var includeStatus = document.createElement("button");
+includeStatus.type = "button";
+includeStatus.className = "ghostbtn";
+includeStatus.id = "include-other-status";
+includeStatus.hidden = true;
+emptyEl.appendChild(includeStatus);
+includeStatus.addEventListener("click", function () {
+  S.full = "any";
+  syncControls();
+  refresh();
+  wrap.focus();
+});
+
+// Only offer a way out when changing this one filter really produces rows.
+// Use the same date, side, scoring and ranking rules as the main results.
+function updateTestRecovery() {
+  var count = 0;
+  if (!idxLen && S.full !== "any") {
+    for (var i = 0; i < N; i++) if (passes(i, null, true)) count++;
+  }
+  var kind = S.full === "1" ? "non-Test" : "Test";
+  scopeHint = count ? fmtNum(count) + " " + kind +
+    (count === 1 ? " fits" : "s fit") + " the other filters." : "";
+  emptyEl.querySelector("p").textContent = scopeHint || "No matches fit all of those filters at once.";
+  emptyEl.querySelector(".sub").hidden = !!count;
+  includeStatus.hidden = !count;
+  includeStatus.textContent = count ? "Include " + kind + "s" : "";
+}
 /* Row geometry lives in the STYLESHEET, not here. The virtual table computes
    scroll offsets arithmetically, so if CSS and JS ever disagree about how
    tall a row is, rows silently overlap or leave gaps - and nothing throws. */
@@ -1694,6 +1724,7 @@ function renderTable() {
       ? "No matches fit the current filters."
       : fmtNum(view.length) + (view.length === 1 ? " match" : " matches") +
         " shown.";
+    if (!view.length && scopeHint) message += " " + scopeHint;
     // The count can stay at zero while a missing game becomes relevant.
     // Keep one status inside the active dialog, even while results are inert.
     var coverage = document.getElementById("selection-coverage");

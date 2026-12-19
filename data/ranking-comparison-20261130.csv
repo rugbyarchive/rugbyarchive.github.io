@@ -8,9 +8,9 @@ Comparison date,Team,Official rank,Reconstructed active rank,Absolute rank gap
 2026-11-30,Argentina,7,7,0
 2026-11-30,Australia,8,8,0
 2026-11-30,Wales,9,9,0
-2026-11-30,Fiji,10,10,0
+2026-11-30,Fiji,10,11,1
 2026-11-30,Italy,11,12,1
-2026-11-30,Georgia,12,11,1
+2026-11-30,Georgia,12,10,2
 2026-11-30,Japan,13,13,0
 2026-11-30,Samoa,14,14,0
 2026-11-30,Portugal,15,15,0
@@ -24,19 +24,19 @@ Comparison date,Team,Official rank,Reconstructed active rank,Absolute rank gap
 2026-11-30,Romania,23,26,3
 2026-11-30,Hong Kong,24,28,4
 2026-11-30,Zimbabwe,25,23,2
-2026-11-30,Netherlands,26,31,5
+2026-11-30,Netherlands,26,33,7
 2026-11-30,Namibia,27,29,2
 2026-11-30,Czechia,28,25,3
-2026-11-30,Switzerland,29,52,23
-2026-11-30,Poland,30,32,2
+2026-11-30,Switzerland,29,50,21
+2026-11-30,Poland,30,31,1
 2026-11-30,Paraguay,31,42,11
 2026-11-30,Russia,32,,
-2026-11-30,Brazil,33,54,21
+2026-11-30,Brazil,33,55,22
 2026-11-30,Kenya,34,34,0
 2026-11-30,Mexico,35,27,8
-2026-11-30,Germany,36,55,19
+2026-11-30,Germany,36,54,18
 2026-11-30,Sweden,37,53,16
-2026-11-30,Malta,38,33,5
+2026-11-30,Malta,38,32,6
 2026-11-30,South Korea,39,46,7
 2026-11-30,Tunisia,40,40,0
 2026-11-30,Morocco,41,47,6
@@ -48,7 +48,7 @@ Comparison date,Team,Official rank,Reconstructed active rank,Absolute rank gap
 2026-11-30,Madagascar,47,44,3
 2026-11-30,Senegal,48,39,9
 2026-11-30,Sri Lanka,49,58,9
-2026-11-30,Uganda,50,50,0
+2026-11-30,Uganda,50,51,1
 2026-11-30,Ukraine,51,59,8
 2026-11-30,Trinidad and Tobago,52,41,11
 2026-11-30,Croatia,53,65,12
@@ -61,7 +61,7 @@ Comparison date,Team,Official rank,Reconstructed active rank,Absolute rank gap
 2026-11-30,Barbados,60,57,3
 2026-11-30,Chinese Taipei,61,71,10
 2026-11-30,Denmark,62,83,21
-2026-11-30,Jamaica,63,51,12
+2026-11-30,Jamaica,63,52,11
 2026-11-30,Austria,64,75,11
 2026-11-30,Latvia,65,114,49
 2026-11-30,Zambia,66,66,0

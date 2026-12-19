@@ -62,6 +62,10 @@
           if (source.getBoundingClientRect().bottom > window.innerHeight) {
             source.scrollIntoView({block:'center'});
           }
+        } else if ($('#include-other-status') && $('#include-other-status').getClientRects().length) {
+          var reveal = $('#include-other-status');
+          reveal.focus({preventScroll:true});
+          reveal.scrollIntoView({block:'center'});
         } else if ($('#tablewrap').getClientRects().length && $('#tablebody .trow')) {
           goToMatches();
         } else {
