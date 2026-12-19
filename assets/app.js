@@ -1663,10 +1663,17 @@ function renderTable() {
   if (tn) tn.hidden = teamView();
   var live = document.getElementById("livecount");
   if (live) {
-    live.textContent = view.length === 0
+    var message = view.length === 0
       ? "No matches fit the current filters."
       : fmtNum(view.length) + (view.length === 1 ? " match" : " matches") +
         " shown.";
+    // The count can stay at zero while a missing game becomes relevant.
+    // Keep one status inside the active dialog, even while results are inert.
+    var coverage = document.getElementById("selection-coverage");
+    if (coverage && !coverage.hidden) {
+      message += " " + coverage.querySelector("span").textContent;
+    }
+    if (live.textContent !== message) live.textContent = message;
   }
   reindexOpen();
   spacer.style.height = totalH() + "px";

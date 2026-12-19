@@ -53,7 +53,13 @@
         closed();
         if (!results) return;
         if ($('#tablewrap').getClientRects().length && $('#tablebody .trow')) goToMatches();
-        else { $('#match-controls').focus({preventScroll:true}); jump($('#match-controls')); }
+        else {
+          // For an empty selection, keep the explanation and its source in reach.
+          var note = $('#rowcount').textContent === '0' && $('#selection-coverage:not([hidden])');
+          var controls = $('#match-controls');
+          (note ? note.querySelector('a') : controls).focus({preventScroll:true});
+          jump(note || controls);
+        }
       }
       var closeButton=add(head,button('Close',function(){close(false);}));
       closeButton.setAttribute('aria-label','Close filters and keep selections');
