@@ -40,6 +40,21 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
     const d=window.RUGBY_RANKINGS,aw=new Set(d.awarded_results),set=d.sets.official_no_lions;
     const iso=n=>new Date(Date.parse(d.epoch+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
     const out=[];
+    // The seven current date disputes are additional to ambiguous source dates.
+    // Build the expected indices from fixture identities, not the UI markers.
+    const disputed = new Set([
+      '1988-05-31|Fiji|Tonga|16|13', '1988-06-01|Samoa|Fiji|13|16',
+      '1993-05-15|Trinidad and Tobago|Bermuda|5|78',
+      '1994-05-15|Bermuda|Guyana|28|3', '1994-05-16|Bermuda|Martinique|28|3',
+      '1994-05-17|Bermuda|Trinidad and Tobago|78|5', '1994-05-18|Portugal|Wales|11|102',
+    ]);
+    const uncertain = new Set(d.uncertain_dates);
+    const additions = set.rows.filter(j=>{
+      const [day,h,a,hs,as] = d.matches[j];
+      return disputed.has([iso(day),d.teams[h],d.teams[a],hs,as].join('|'));
+    });
+    if(additions.length!==disputed.size)throw Error('Recheck disputed dates against the current review list');
+    additions.forEach(j=>uncertain.add(j));
     const cases=[...aw].map(i=>({i,day:d.matches[i][0]}));
     for(const test of [...cases,{day:d.matches[0][0]},{day:d.matches.at(-1)[0]}]){
       const {day,i}=test;
@@ -52,7 +67,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
        if(aw.has(j))total++;
        for(const id of d.matches[j].slice(1,3)){
         const old=counts.get(id)||{n:0,a:0};
-        counts.set(id,{n:old.n+1,a:old.a+Number(aw.has(j)),last:aw.has(j),day:d.matches[j][0],uncertain:d.uncertain_dates.includes(j)});
+        counts.set(id,{n:old.n+1,a:old.a+Number(aw.has(j)),last:aw.has(j),day:d.matches[j][0],uncertain:uncertain.has(j)});
        }
       }
       const rows=__TM.view();

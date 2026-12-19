@@ -6,6 +6,7 @@
    Keep historical changes in the data pipeline. Remove resolved entries. */
 var reviewByMatch = {
   "BMU-GUY-1994-05-15-001": {
+    "dateUnderReview": true,
     "current": [
       "Bermuda",
       "Guyana",
@@ -41,6 +42,7 @@ var reviewByMatch = {
     "exportNote": "Date and opponent under review. Two May 1994 wins are counted. December 1993 reports give 28–3 against Guyana and 30–7 against Martinique."
   },
   "BMU-MTQ-1994-05-16-001": {
+    "dateUnderReview": true,
     "current": [
       "Bermuda",
       "Martinique",
@@ -76,6 +78,7 @@ var reviewByMatch = {
     "exportNote": "Date and opponent under review. Two May 1994 wins are counted. December 1993 reports give 28–3 against Guyana and 30–7 against Martinique."
   },
   "TTO-BMU-1993-05-15-001": {
+    "dateUnderReview": true,
     "current": [
       "Trinidad and Tobago",
       "Bermuda",
@@ -111,6 +114,7 @@ var reviewByMatch = {
     "exportNote": "Date and team under review. Two 78–5 wins are counted. A November 1993 report names Trinidad B."
   },
   "BMU-TTO-1994-05-17-001": {
+    "dateUnderReview": true,
     "current": [
       "Bermuda",
       "Trinidad and Tobago",
@@ -226,6 +230,7 @@ var reviewByMatch = {
     "exportNote": "Home advantage under review. Played in New Zealand. The archive counts Australia as the home side."
   },
   "FJI-TON-1988-05-31-001": {
+    "dateUnderReview": true,
     "current": [
       "Fiji",
       "Tonga",
@@ -253,6 +258,7 @@ var reviewByMatch = {
     "exportNote": "Opponent and date under review. World Rugby records Fiji beating Tonga on 1 June 1988"
   },
   "WSM-FJI-1988-06-01-001": {
+    "dateUnderReview": true,
     "current": [
       "Western Samoa",
       "Fiji",
@@ -280,6 +286,7 @@ var reviewByMatch = {
     "exportNote": "Opponent and date under review. World Rugby records Fiji beating Tonga on 1 June 1988"
   },
   "PRT-WAL-1994-05-18-001": {
+    "dateUnderReview": true,
     "current": [
       "Portugal",
       "Wales",
@@ -522,7 +529,14 @@ function coverageNote(gap) {
   return ['Archive coverage', gap.text + ' https://rugbyarchive.github.io/about.html#' + gap.target];
 }
 
-return { match: matchReview, exportNote: exportNote, coverage: coverage, coverageNote: coverageNote, byId: reviewByMatch, tourLinks: franceTourLinks };
+// Preserve the source date flag. A live date dispute is a distinct reason
+// to suppress a weekday and show uncertainty in the tools and their CSVs.
+function uncertainDate(r) {
+  if (r[F.date_guessed]) return true;
+  const entry = reviewByMatch[r[F.match_id]];
+  return !!(entry && entry.dateUnderReview && matchReview(r));
+}
+return { match: matchReview, uncertainDate: uncertainDate, exportNote: exportNote, coverage: coverage, coverageNote: coverageNote, byId: reviewByMatch, tourLinks: franceTourLinks };
 }
 
 window.RUGBY_MATCH_REVIEWS = { bind: bind };

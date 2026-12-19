@@ -329,7 +329,7 @@ function meetings(ai, bi) {
 
 /* Every stat we show, all from one perspective: team `ai`. */
 function annotatedDate(r) {
-  return r[F.date] + (r[F.date_guessed] ? ' (date uncertain)' : '');
+  return r[F.date] + (reviewRules.uncertainDate(r) ? ' (date uncertain)' : '');
 }
 function analyse(list, ai) {
   var st = { played: list.length, won: 0, drawn: 0, lost: 0, pf: 0, pa: 0,
@@ -762,7 +762,7 @@ function meetingRowHTML(k, phone) {
       var basis = awarded(r) ? 'Awarded without play' : sc[2] ? 'Restated score · details show the original record' :
         (S.basis === 'restated' ? 'Original score · not eligible for points restatement' : 'Score as played');
       return '<article class="mobile-meeting" data-match-id="'+esc(r[F.match_id])+'">' +
-        '<div class="date">'+fmtDate(r[F.date])+window.RUGBY_SAFE.dateMarker(r[F.date_guessed])+'</div>' +
+        '<div class="date">'+fmtDate(r[F.date])+window.RUGBY_SAFE.dateMarker(reviewRules.uncertainDate(r))+'</div>' +
         '<div class="mobile-meeting-side"><span><small>Home</small>'+esc(homeName(r))+'</span><b>'+sc[0]+'</b></div>' +
         '<div class="mobile-meeting-side"><span><small>Away</small>'+esc(awayName(r))+'</span><b>'+sc[1]+'</b></div>' +
         '<p class="mobile-meeting-basis">'+basis+'</p>' +
@@ -774,7 +774,7 @@ function meetingRowHTML(k, phone) {
     if (awarded(r)) venue = "Awarded";
     var comp = r[F.competition] === null ? "—" : LK.competition[r[F.competition]];
     return '<div class="trow" style="grid-template-columns:' + meetingGrid + '">' +
-      '<div class="date">' + fmtDate(r[F.date]) + window.RUGBY_SAFE.dateMarker(r[F.date_guessed]) + "</div>" +
+      '<div class="date">' + fmtDate(r[F.date]) + window.RUGBY_SAFE.dateMarker(reviewRules.uncertainDate(r)) + "</div>" +
       "<div>" + esc(homeName(r)) + "</div>" +
       '<div class="score' + (s.restated ? " restated" : "") + '">' +
         sc[0] + "–" + sc[1] + "</div>" +
@@ -903,8 +903,8 @@ function renderAllOpponents() {
   oppRows = Object.keys(by).map(function (o) {
     var st = analyse(by[o], ai);
     return { opp: TEAMS[o], st: st,
-             firstUncertain: !!ROWS[by[o][0]][F.date_guessed],
-             lastUncertain: !!ROWS[by[o][by[o].length - 1]][F.date_guessed],
+             firstUncertain: !!reviewRules.uncertainDate(ROWS[by[o][0]]),
+             lastUncertain: !!reviewRules.uncertainDate(ROWS[by[o][by[o].length - 1]]),
              first: ROWS[by[o][0]][F.date], last: ROWS[by[o][by[o].length - 1]][F.date] };
   }).sort(function (x, y) {
     var a=opponentSortValue(x,oppSort),b=opponentSortValue(y,oppSort);
@@ -1253,7 +1253,7 @@ function exportCSV() {
         r[F.neutral] ? "TRUE" : "FALSE", r[F.world_cup] ? "TRUE" : "FALSE",
         r[F.home_rank_before] === null ? "" : r[F.home_rank_before],
         r[F.away_rank_before] === null ? "" : r[F.away_rank_before],
-        r[F.date_guessed] ? "TRUE" : "FALSE", r[F.match_id]].map(q).join(","));
+        reviewRules.uncertainDate(r) ? "TRUE" : "FALSE", r[F.match_id]].map(q).join(","));
     });
   } else {
     out.push(["Team", S.a].map(q).join(","));

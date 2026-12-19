@@ -162,7 +162,7 @@ function passes(i) {
   if (S.dateTo && r[F.date] > S.dateTo) return false;
   if (S.yearFrom !== null && y < S.yearFrom) return false;
   if (S.yearTo !== null && y > S.yearTo) return false;
-  if (S.dows.length && (r[F.date_guessed] || S.dows.indexOf(DOW[i]) === -1)) return false;
+  if (S.dows.length && (reviewRules.uncertainDate(r) || S.dows.indexOf(DOW[i]) === -1)) return false;
 
   if (S.countryI >= 0 && r[F.country] !== S.countryI) return false;
   if (S.cityI >= 0 && r[F.city] !== S.cityI) return false;
@@ -508,7 +508,7 @@ function teamView() { return VIEWMODE === "team" && S.teamI >= 0; }
    out between date, fixture and expander. */
 function activeCols() {
   var cols = [];
-  cols.push({ key: "date", label: "Date", cls: "c-date", w: "var(--archive-date-width,104px)",
+  cols.push({ key: "date", label: "Date", cls: "c-date", w: "var(--archive-date-width,116px)",
               tip: "Sort by date" });
   if (teamView()) {
     cols.push({ key: "away", label: "Opponent", cls: "c-opp",
@@ -608,7 +608,7 @@ function measureDesktopColumns(sample) {
       var html='<span class="fg">'+flag(name)+'</span><span class="nm wnr">'+esc(name)+'</span>';
       ['c-home','c-away','c-opp'].forEach(function(cls){add(cls,html);});
     });
-    MONTHS.forEach(function(month){add('c-date','<time>88 '+month+' 8888</time><span class="date-uncertain">?</span>');});
+    MONTHS.forEach(function(month){add('c-date','<time>88 '+month+' 8888</time><span class="date-uncertain">?</span><strong class="review-flag">!</strong>');});
     ['Won','Lost','Drew'].forEach(function(v){add('c-res',v);});
     ['Home','Away','Neutral'].forEach(function(v){add('c-loc',v);});
     add('c-exp','<button class="expbtn" type="button">+</button>');
@@ -673,7 +673,7 @@ function readMetrics() {
   // Share text-scaled date/score widths between the header and every row.
   // Keep the existing layout at ordinary sizes; enlarged text needs room too.
   if (sample) {
-    [['.c-date', '--archive-date-width', 104, 12],
+    [['.c-date', '--archive-date-width', 116, 12],
      ['.c-sc', '--archive-score-width', 86, 14]].forEach(function (spec) {
       var cell = sample.querySelector(spec[0]);
       if (!cell) return;
@@ -959,7 +959,7 @@ function rowHTML(i, k) {
   var c = context(r);
   var review = matchReview(r);
   var cells = '<div role="cell" class="c-date"><time datetime="' + r[F.date] + '">' +
-              rowDate(r[F.date]) + "</time>" + window.RUGBY_SAFE.dateMarker(r[F.date_guessed]) +
+              rowDate(r[F.date]) + "</time>" + window.RUGBY_SAFE.dateMarker(reviewRules.uncertainDate(r)) +
               (unplayedAward(r) ? '<strong class="award-date"> · Awarded</strong>' : '') +
               (review ? '<strong class="review-flag" aria-hidden="true" title="' + esc(review.title) + '">!</strong>' : '') + "</div>";
 
@@ -1231,8 +1231,8 @@ function drawerHTML(i) {
     dd(unplayed ? "Listed country" : "Country", c.country ? esc(c.country) : null) +
     /* 167 dates are typed as text in the workbook and could mean two days.
        Naming a weekday on those asserts something the data cannot support. */
-    dd("Weekday", r[F.date_guessed]
-        ? '<span class="na">the date is ambiguous, so no weekday is claimed</span>'
+    dd("Weekday", reviewRules.uncertainDate(r)
+        ? '<span class="na">the date is uncertain, so no weekday is shown</span>'
         : DAYS[DOW[i]]) +
     (evidence && evidence.kickoff_local ? dd("Scheduled kick-off", esc(evidence.kickoff_local) + " (local)" +
       (evidence.kickoff_qualifier ? " · " + esc(evidence.kickoff_qualifier) : "")) : "") +
@@ -2946,7 +2946,7 @@ function exportCSV() {
     for (var c2 = 0; c2 < HALF * 2; c2++) {
       bd.push(b.length > c2 ? b[c2] : "");
     }
-    out.push([r[F.date], r[F.date_guessed] ? "" : DAYS[DOW[i]],
+    out.push([r[F.date], reviewRules.uncertainDate(r) ? "" : DAYS[DOW[i]],
       homeName(r), r[F.home_score],
       r[F.away_score], awayName(r), outcome(r), r[F.margin],
       r[F.competition] === null ? "" : LK.competition[r[F.competition]],
@@ -2964,7 +2964,7 @@ function exportCSV() {
       window.RUGBY_CSV.rating(r[F.home_rating_before]),
       r[F.away_rank_before] === null ? "" : r[F.away_rank_before],
       window.RUGBY_CSV.rating(r[F.away_rating_before])]
-      .concat(bd, [r[F.date_guessed] ? "TRUE" : "FALSE", r[F.match_id]]).map(q).join(","));
+      .concat(bd, [reviewRules.uncertainDate(r) ? "TRUE" : "FALSE", r[F.match_id]]).map(q).join(","));
   }
   var details = [
     ['Tool', 'Super Filter'],

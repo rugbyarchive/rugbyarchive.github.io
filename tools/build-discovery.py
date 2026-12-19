@@ -9,7 +9,7 @@ def date_markup(iso):
  months=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec')
  return '<time datetime="'+iso+'">'+str(d.day)+' '+months[d.month-1]+' '+str(d.year)+'</time>'
 
-def current_reviews(site, data, specs):
+def current_reviews(site, data, specs, *, include_dates=False):
  # Run the same checks as Super Filter against this build, including paired records.
  # Only the generated text and links reach the HTML. No runtime data download.
  script=r'''
@@ -23,21 +23,23 @@ def current_reviews(site, data, specs):
    return era == null ? data.lookups.teams[row[fields[side]]] : data.lookups.team_era[era];
  };
  const rules = window.RUGBY_MATCH_REVIEWS.bind(data, fields, name("home"), name("away"));
- const reviews = {};
+ const reviews = {}, dateReviews = [];
  for (const row of data.rows) {
    const issue = rules.match(row);
    if (issue) reviews[row[fields.match_id]] = issue.title;
+   if (issue && issue.dateUnderReview) dateReviews.push(row[fields.match_id]);
  }
  const coverage = {};
  for (const [page, teams] of Object.entries(scopes)) {
    coverage[page] = rules.coverage(teams, null, null);
  }
- process.stdout.write(JSON.stringify([reviews, coverage, rules.coverage(null)]));
+ process.stdout.write(JSON.stringify([reviews, coverage, rules.coverage(null), dateReviews]));
  '''
  scopes={filename:[a,b] if b else [a] for filename,a,b in specs}
  result=subprocess.run(['node','-e',script],cwd=site,input=json.dumps({'data':data,'scopes':scopes},ensure_ascii=False),
                        check=True,capture_output=True,encoding='utf-8',timeout=60)
- return json.loads(result.stdout)
+ result_data=json.loads(result.stdout)
+ return result_data if include_dates else result_data[:3]
 
 def review_link(row, fields, lookups, reviews):
  def name(side):
@@ -49,7 +51,7 @@ def review_link(row, fields, lookups, reviews):
  label=teams+', '+date_markup(row[fields['date']])
  return f'<a href="{link}">{label}</a> · {html.escape(reviews[key])}'
 
-def build_ranking_reviews(site, data, fields, reviews, gaps):
+def build_ranking_reviews(site, data, fields, reviews, gaps, date_reviews):
  # Bind the archive's current-value checks to this release's compact replay.
  # With zero-based steps, an eligible fixture can count without exchanging points.
  core=json.loads((site/'data/rankings-core.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
@@ -67,7 +69,8 @@ def build_ranking_reviews(site, data, fields, reviews, gaps):
   if core['matches'][index]!=expected or any(core['teams'][k]!=data['lookups']['teams'][k] for k in expected[1:3]):
    raise ValueError('Ranking step differs from the reviewed match '+key)
   link=review_link(row,fields,data['lookups'],reviews)
-  items.append(f'<li data-step="{step}">{link}</li>')
+  marker=' data-date-review' if key in date_reviews else ''
+  items.append(f'<li data-step="{step}"{marker}>{link}</li>')
  page=site/'rankings.html'
  text=page.read_text(encoding='utf-8')
  section='\n'.join(reversed(items))
@@ -197,8 +200,8 @@ def build(site, *, defer_sitemap=False):
  selected_teams=['Argentina','Australia','Chile','England','Fiji','France','Georgia','Ireland','Italy','Japan','New Zealand','Portugal','Samoa','Scotland','South Africa','Spain','Tonga','USA','Uruguay','Wales']
  specs=[('team/'+name.lower().replace(' ','-')+'.html',name,None) for name in selected_teams]
  specs += [('rivalry/japan-fiji.html','Japan','Fiji'),('rivalry/france-new-zealand.html','France','New Zealand'),('rivalry/australia-south-africa.html','Australia','South Africa')]
- reviews,coverage,gaps=current_reviews(site,data,specs)
- build_ranking_reviews(site,data,f,reviews,gaps)
+ reviews,coverage,gaps,date_reviews=current_reviews(site,data,specs,include_dates=True)
+ build_ranking_reviews(site,data,f,reviews,gaps,date_reviews)
  build_match_notes(site,data,f,reviews)
  pages=[]
  for filename,a,b in specs:

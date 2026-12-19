@@ -338,7 +338,7 @@ function scoringRowHTML(d) {
   var r = d.r;
   return '<div class="trow' + (d.flips ? " flip" : "") +
       '" style="grid-template-columns:' + fullGrid + '">' +
-      '<div class="date">' + fmtDate(r[F.date]) + window.RUGBY_SAFE.dateMarker(r[F.date_guessed]) + "</div>" +
+      '<div class="date">' + fmtDate(r[F.date]) + window.RUGBY_SAFE.dateMarker(reviewRules.uncertainDate(r)) + "</div>" +
       '<div title="' + esc(homeName(r)) + '">' + esc(homeName(r)) + "</div>" +
       '<div class="score">' + d.hs + "–" + d.as + "</div>" +
       '<div title="' + esc(awayName(r)) + '">' + esc(awayName(r)) + "</div>" +
@@ -650,7 +650,7 @@ function exportCSV() {
     out.push([d.r[F.date], homeName(d.r), awayName(d.r), d.hs, d.as,
       d.nh, d.na, d.swing, d.flips ? "yes" : "no"]
       .concat(d.b)
-      .concat([d.eh, d.ea, d.reconciles ? "yes" : "no", d.r[F.date_guessed] ? "TRUE" : "FALSE", d.r[F.match_id]])
+      .concat([d.eh, d.ea, d.reconciles ? "yes" : "no", reviewRules.uncertainDate(d.r) ? "TRUE" : "FALSE", d.r[F.match_id]])
       .map(q).join(","));
   });
   window.RUGBY_CSV.download(out, "scores-restated-" + S.target + ".csv", [

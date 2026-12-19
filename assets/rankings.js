@@ -326,6 +326,13 @@ function activeTable(table, day) {
 // change may be earlier, so it cannot tell us which reviews to include.
 var reviewBox = document.getElementById("ranking-reviews");
 var reviewEntries = Array.from(reviewBox.querySelectorAll("li[data-step]"));
+// Steps refer to the ranked subset. Convert each step to its archive index
+// only after the builder has checked its date, sides, scores and eligibility.
+reviewEntries.forEach(function (entry) {
+  if (entry.hasAttribute("data-date-review")) {
+    uncertainDates.add(SETS.official_no_lions.rows[Number(entry.dataset.step)]);
+  }
+});
 var selectedReviews = [];
 var missingBox = document.getElementById("ranking-omissions");
 var missingEntries = Array.from(missingBox.querySelectorAll("li[data-day]")).map(function (el) {
