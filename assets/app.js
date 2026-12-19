@@ -2259,7 +2259,7 @@ function refresh() {
   window.renderRankingRecords(S.team, S.opp);
   window.RugbyInsights.render(D, view, perspectiveIndex(), a, function(source,lo,hi){
     S.rankSource=source;S.oppRankMin=lo;S.oppRankMax=hi;syncControls();refresh();
-  });
+  },unplayedAward);
   drawHead();
   renderTable();
   /* Kept as a number, no longer painted on the page: how many milliseconds a
