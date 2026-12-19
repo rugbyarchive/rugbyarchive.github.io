@@ -1768,6 +1768,79 @@ function gotoMatch(excelRow) {
   return true;
 }
 
+/* Keep the return point on this history entry. Shared URLs and reloads
+   still use the ordinary filter or match defaults. */
+function rememberReturn(link) {
+  if (!link) return;
+  const report = link.matches('.report-link');
+  const coverage = link.closest('#selection-coverage');
+  const navigation = link.closest('.mainnav,.mobile-nav');
+  if (!report && !coverage && !navigation) return;
+  const chart = window.FilterCharts?.chartState?.();
+  if (navigation && (chart?.mode !== 'charts' || link.hasAttribute('aria-current'))) return;
+  const archiveReturn = {
+    url: location.href, source: link.href, chart,
+    kind: report ? 'report' : coverage ? 'coverage' : 'navigation'
+  };
+  try {
+    history.replaceState({ ...history.state, archiveReturn }, '');
+  } catch { /* Navigation still works if history storage is unavailable. */ }
+}
+
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+      event.ctrlKey || event.altKey || event.shiftKey) return;
+  const link = event.target.closest?.('a[href]');
+  if (link && (!link.target || link.target === '_self') && !link.hasAttribute('download')) rememberReturn(link);
+});
+window.addEventListener('pageshow', event => {
+  const saved = history.state?.archiveReturn;
+  if (!saved) return;
+  try {
+    const state = { ...history.state };
+    delete state.archiveReturn;
+    history.replaceState(state, '');
+  } catch { /* Ignore storage restrictions. */ }
+  if (saved.url !== location.href ||
+      (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward')) return;
+  requestAnimationFrame(() => {
+    if (saved.url !== location.href) return;
+    const focused = document.activeElement;
+    const canFocus = focused === document.body || focused.href === saved.source;
+    let link;
+    if (saved.kind === 'report') {
+      if (!canFocus && !focused.closest('.mobile-match,.fx.open')) return;
+      const report = new URL(saved.source, location.href);
+      if (report.origin !== location.origin || report.pathname !== new URL('report.html', location.href).pathname) return;
+      const id = report.searchParams.get('match');
+      if (!id) return;
+      if (!event.persisted && saved.chart?.mode === 'matches') window.FilterCharts?.restoreChart?.(saved.chart);
+      const findReport = () => Array.from(document.querySelectorAll('.report-link'))
+        .find(a => a.href === saved.source && a.getClientRects().length);
+      link = findReport();
+      if (!link && gotoMatch(id)) link = findReport();
+    } else {
+      const selector = saved.kind === 'coverage' ? '#selection-coverage:not([hidden]) a' : '.mainnav a,.mobile-nav a';
+      const links = Array.from(document.querySelectorAll(selector)).filter(a => a.href === saved.source);
+      link = links.find(a => !a.closest('details:not([open])') && a.getClientRects().length);
+      if (!link && canFocus && saved.kind === 'navigation') {
+        const mobile = links.find(a => a.closest('.mobile-menu'));
+        const menu = mobile?.closest('.mobile-menu');
+        if (menu?.getClientRects().length) {
+          menu.open = true;
+          link = mobile;
+        }
+      }
+      if (links.length && saved.chart && !event.persisted) window.FilterCharts?.restoreChart?.(saved.chart);
+      if (!canFocus) return;
+    }
+    if (link && link.getClientRects().length) {
+      link.focus({preventScroll:true});
+      link.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+  });
+});
+
 /* Called on first load AND on every hashchange. Pasting a link into the
    address bar of a page that is already open is a HASHCHANGE, not a load, and
    the first version of this only ran at init - so the very gesture the

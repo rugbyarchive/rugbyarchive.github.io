@@ -1,0 +1,83 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const b=await chromium.launch({channel:'msedge',headless:true});
+ const base=process.env.SITE_URL;assert(base);
+ try{
+  for(const width of [390,1440,320]){
+   const mobile=width<700;
+   const ctx=await b.newContext({viewport:{width,height:826},isMobile:mobile,hasTouch:mobile});
+   const p=await ctx.newPage();
+   const errors=[];
+   p.on('pageerror',e=>errors.push(e.message));
+   p.setDefaultTimeout(16000);
+   await p.route(/cloudflareinsights|formspree/,r=>r.abort());
+   await p.addInitScript(theme=>localStorage.setItem('rugby-theme',theme),width===390?'light':'terminal');
+   const ready=()=>p.waitForFunction(()=>!!window.__ARCHIVE);
+   const state=()=>p.evaluate(()=>({
+     url: location.href, mode: document.querySelector('[data-result-view][aria-pressed=true]').dataset.resultView,
+     count: document.querySelector('#rowcount').textContent, metric:document.querySelector('#chart-metric').value,
+     period:document.querySelector('#chart-group').value, bin:document.querySelector('#chart-period').selectedOptions[0]?.textContent,
+     title:document.querySelector('#chart-title').textContent, detail:document.querySelector('#chart-detail').textContent
+   }));
+   const checkFocus=async href=>{
+    await p.waitForFunction(h=>document.activeElement.getAttribute('href')===h,href);
+    await p.waitForTimeout(400);
+    const ok=await p.evaluate(h=>{
+     const a=document.activeElement,rect=a.getBoundingClientRect();
+     return a.getAttribute('href')===h&&rect.width>0&&rect.top>=-1&&rect.bottom<=innerHeight+1&&
+      document.documentElement.scrollWidth<=innerWidth+1&&!history.state?.archiveReturn;
+    },href);
+    assert(ok,'focus or viewport at '+width+' on '+href);
+   };
+   const openNav=async target=>{
+    if(mobile)await p.locator('.mobile-menu summary:visible').first().press('Enter');
+    await p.locator((mobile?'.mobile-nav':'.mainnav')+' a[href="'+target+'"]').press('Enter');
+    await p.waitForURL('**/'+target);
+   };
+   await p.goto(base+'index.html#team=France&opp=New%20Zealand&yearFrom=2010&yearTo=2019');
+   await ready();
+   await p.locator('[data-result-view="charts"]').press('Enter');
+   await p.locator('#chart-group').selectOption('1');
+   await p.locator('#chart-metric').selectOption('points');
+   const options=await p.locator('#chart-period option').allTextContents();
+   const option=options.findIndex(v=>v.includes('2011'));
+   assert(option>=0);
+   await p.locator('#chart-period').selectOption({index:option});
+   const before=await state();assert(before.bin.includes('2011'));assert.equal(before.mode,'charts');
+   const other=await p.context().newPage();
+   await other.route(/cloudflareinsights|formspree/,r=>r.abort());
+   await other.goto(before.url);
+   await other.waitForFunction(()=>!!window.__ARCHIVE);
+   assert.equal(await other.locator('[data-result-view][aria-pressed=true]').getAttribute('data-result-view'),'matches');
+   await other.close();
+   assert.deepEqual(await state(),before);
+   await openNav('about.html');await openNav('discover.html');
+   await p.goBack();await p.waitForURL('**/about.html');await p.goBack();await ready();
+   await checkFocus('about.html');assert.deepEqual(await state(),before);
+   console.log(width,'two steps back restored',before.bin,before.metric);
+   if(mobile)await p.locator('.mobile-menu summary:visible').first().press('Enter');
+   await p.locator('#chart-matches').press('Enter');
+   await p.waitForFunction(()=>document.querySelector('#rowcount').textContent.trim()==='2');
+   const filtered=p.url();
+   await p.locator('.fx [data-exp],.fx[data-exp]').first().click();
+   const link=p.locator('.report-link:visible').first();
+   const href=await link.getAttribute('href');assert(href.includes('NZL-FRA-2011-10-23-001'));
+   await link.evaluate(a=>{
+     a.addEventListener('click',e=>e.preventDefault(),{once:true});
+     a.dispatchEvent(new MouseEvent('click',{ctrlKey:true,bubbles:true,cancelable:true}));
+   });
+   assert(await p.evaluate(()=>!history.state?.archiveReturn));
+   await link.press('Enter');await p.waitForURL('**/report.html?match=*');
+   await p.goBack();await ready();await checkFocus(href);
+   assert.equal(await p.locator('.report-link:visible').count(),1);
+   assert.equal(p.url(),filtered);assert.equal((await state()).count,'2');
+   console.log(width,'report returned to',href,'after drilldown');
+   assert.equal((await state()).metric,'points');assert.equal((await state()).period,'1');
+   await p.reload();await ready();
+   assert.equal(await p.locator('.report-link:visible').count(),0);
+   assert.equal((await state()).mode,'matches');assert.deepEqual(errors,[]);
+   await ctx.close();
+  }
+ } finally {await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

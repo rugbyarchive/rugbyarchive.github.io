@@ -167,7 +167,7 @@ def build_match_notes(site, data, fields, reviews):
  target=site/'data/match-notes.csv'
  target.write_bytes(output.getvalue().encode('utf-8-sig'))
 
-def build(site):
+def build(site, *, defer_sitemap=False):
  data=json.loads((site/'data/archive-data.js').read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
  f={n:i for i,n in enumerate(data['fields'])};teams=data['lookups']['teams'];esc=html.escape
  download=runpy.run_path(str(site/'tools/build-download.py'))['build'](site)
@@ -223,9 +223,15 @@ def build(site):
   s=s.replace('</head>','<script id="archive-dataset" type="application/ld+json">'+json.dumps(dataset,ensure_ascii=False).replace('<','\\u003c')+'</script>\n</head>');s=re.sub(r'\n{3,}','\n\n',s);p.write_text(s,encoding='utf-8',newline='\n')
  runpy.run_path(str(site/'tools/build-navigation.py'))['build'](site)
  runpy.run_path(str(site/'tools/build-social.py'))['build'](site)
+ files=['index.html','about.html','head-to-head.html','rankings.html','scoring.html','discover.html']+[p for p,_,_ in pages]
+ if not defer_sitemap:
+  write_sitemap(site,files)
+ return files
+
+def write_sitemap(site,files):
  # lastmod changes only when non-cache-key page content changes.
  statefile=site/'data/discovery-state.json';old=json.loads(statefile.read_text()) if statefile.exists() else {};state={};urls=[]
- for filename in ['index.html','about.html','head-to-head.html','rankings.html','scoring.html','discover.html']+[p for p,_,_ in pages]:
+ for filename in files:
   raw=(site/filename).read_text(encoding='utf-8');raw=re.sub(r'\?v=[a-f0-9]{16}','',raw);raw=re.sub(r'>\s+<','><',raw)
   digest=hashlib.sha256(raw.encode()).hexdigest();prior=old.get(filename,{})
   modified=prior['lastmod'] if prior.get('sha256')==digest else date.today().isoformat();state[filename]={'sha256':digest,'lastmod':modified}
