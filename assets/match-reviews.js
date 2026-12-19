@@ -525,7 +525,47 @@ function coverage(teams, from, to, filters) {
   });
 }
 
+// A source may give a different day from the archive. Explain a search
+// that includes only the source day, without creating or counting a result.
+var alternativeDates;
+function dateContext(teams, from, to, accepts) {
+  if ((!from && !to) || (!teams.length && from !== to)) return [];
+  if (!alternativeDates) {
+    alternativeDates = [
+      {
+        target: 'PRT-WAL-1994-05-18-001',
+        date: '1994-05-17',
+        text: 'World Rugby lists Portugal v Wales on 17 May 1994 in its match record and 18 May in its press guide. The archive counts the match on 18 May.',
+        label: 'View the 18 May record'
+      },
+      {
+        target: 'FJI-TON-1988-05-31-001',
+        date: '1988-06-01',
+        text: 'World Rugby lists Fiji v Tonga on 1 June 1988. The archive lists Fiji v Tonga on 31 May and Samoa v Fiji on 1 June. Both records are under review.',
+        label: 'Compare the records'
+      }
+    ].filter(function (item) {
+      item.index = reviewIndex(item.target);
+      var row = ROWS[item.index], issue = row && matchReview(row);
+      if (!issue || !issue.dateUnderReview) return false;
+      item.teams = [homeName(row), awayName(row)];
+      item.href = 'index.html#match=' + item.target;
+      // Retire this context if a matching fixture is later published on that day.
+      return !ROWS.some(function (r) {
+        return r[F.date] === item.date && item.teams.includes(homeName(r)) &&
+          item.teams.includes(awayName(r));
+      });
+    });
+  }
+  function inRange(date) { return (!from || date >= from) && (!to || date <= to); }
+  return alternativeDates.filter(function (item) {
+    return inRange(item.date) && !inRange(ROWS[item.index][F.date]) &&
+      teams.every(function (team) { return item.teams.includes(team); }) &&
+      (!accepts || accepts(item.index, item.date));
+  });
+}
 function coverageNote(gap) {
+  if (gap.href) return ['Archive coverage', gap.text + ' https://rugbyarchive.github.io/' + gap.href];
   return ['Archive coverage', gap.text + ' https://rugbyarchive.github.io/about.html#' + gap.target];
 }
 
@@ -536,7 +576,7 @@ function uncertainDate(r) {
   const entry = reviewByMatch[r[F.match_id]];
   return !!(entry && entry.dateUnderReview && matchReview(r));
 }
-return { match: matchReview, uncertainDate: uncertainDate, exportNote: exportNote, coverage: coverage, coverageNote: coverageNote, byId: reviewByMatch, tourLinks: franceTourLinks };
+return { match: matchReview, dateContext: dateContext, uncertainDate: uncertainDate, exportNote: exportNote, coverage: coverage, coverageNote: coverageNote, byId: reviewByMatch, tourLinks: franceTourLinks };
 }
 
 window.RUGBY_MATCH_REVIEWS = { bind: bind };

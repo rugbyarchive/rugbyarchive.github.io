@@ -134,7 +134,7 @@ function teamIndexOf(name) {
 var idx = new Int32Array(N);      // filtered row indices, reused every pass
 var idxLen = 0;
 
-function passes(i) {
+function passes(i, contextDate) {
   var r = ROWS[i], t = S.teamI, o = S.oppI;
   var h = r[F.home], a = r[F.away];
 
@@ -158,8 +158,10 @@ function passes(i) {
   if (t >= 0 && o >= 0 && h !== o && a !== o) return false;
 
   var y = YEAR[i];
-  if (S.dateFrom && r[F.date] < S.dateFrom) return false;
-  if (S.dateTo && r[F.date] > S.dateTo) return false;
+  // The optional date is only used to decide whether to display a source note.
+  var date = contextDate || r[F.date];
+  if (S.dateFrom && date < S.dateFrom) return false;
+  if (S.dateTo && date > S.dateTo) return false;
   if (S.yearFrom !== null && y < S.yearFrom) return false;
   if (S.yearTo !== null && y > S.yearTo) return false;
   if (S.dows.length && (reviewRules.uncertainDate(r) || S.dows.indexOf(DOW[i]) === -1)) return false;
@@ -224,6 +226,9 @@ function myScores(r) {
 // Restricted to the affected opponent pairing or period. The note describes
 // gaps in the register, never an inferred count for the selected filters.
 function selectionCoverage() {
+  var context = reviewRules.dateContext([S.team, S.opp].filter(Boolean),
+    S.dateFrom, S.dateTo, passes);
+  if (context.length) return context[0];
   if (!S.team && !S.opp) return null;
   if (S.comp || S.wc === "1") return null;
   var selected = [S.team, S.opp].filter(Boolean);
@@ -242,7 +247,7 @@ function showSelectionCoverage() {
   if (!gap) return;
   var link = box.querySelector("a");
   box.querySelector("span").textContent = gap.text;
-  link.setAttribute("href", "about.html#" + gap.target);
+  link.setAttribute("href", gap.href || "about.html#" + gap.target);
   link.textContent = gap.label;
 }
 

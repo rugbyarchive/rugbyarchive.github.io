@@ -126,7 +126,7 @@ function showCoverage(gaps, search) {
   visible.forEach(function (gap) {
     var item = document.createElement('div');
     var link = document.createElement('a');
-    link.href = 'about.html#' + gap.target;
+    link.href = gap.href || 'about.html#' + gap.target;
     link.textContent = gap.label;
     item.append(document.createTextNode(gap.text + ' '), link);
     box.appendChild(item);
@@ -220,7 +220,8 @@ function renderComparison(){
   if(['a','b'].some(function(side){return !S[side+'From']||!S[side+'To']||S[side+'From']>S[side+'To'];})){target.innerHTML='<p role="alert">Choose a valid From and To date for each team. From must be on or before To.</p>';comparisonRows=[];showCoverage([]);showReviews([]);document.getElementById('export').disabled=true;return;}
   function displayDates(value){return String(value).replace(/\b\d{4}-\d{2}-\d{2}\b/g,fmtDate);}
   showCoverage(['a', 'b'].flatMap(function (side) {
-    return reviewRules.coverage([S[side]], S[side + 'From'], S[side + 'To']);
+    var teams = [S[side]], from = S[side + 'From'], to = S[side + 'To'];
+    return reviewRules.coverage(teams, from, to).concat(reviewRules.dateContext(teams, from, to));
   }));
   var profiles=[eraProfile('a'),eraProfile('b')];
   showReviews(profiles.flatMap(function (profile) { return profile.seq.map(function (m) { return m.i; }); }));
@@ -579,7 +580,8 @@ function renderRivalry() {
   var t0 = performance.now();
   var ai = teamIndexOf(S.a), bi = teamIndexOf(S.b);
   var list = meetings(ai, bi);
-  showCoverage(reviewRules.coverage([S.a, S.b], S.meetFrom, S.meetTo));
+  showCoverage(reviewRules.coverage([S.a, S.b], S.meetFrom, S.meetTo)
+    .concat(reviewRules.dateContext([S.a, S.b], S.meetFrom, S.meetTo)));
   showReviews(list);
   var st = analyse(list, ai);
 
