@@ -38,6 +38,57 @@
     const from=Math.max(bin.year,data.from||bin.year),to=Math.min(bin.year+grouping-1,data.to||bin.year+grouping-1);
     setMode('matches');data.open(from,to);toggle.querySelector('[data-result-view="matches"]').focus();
   });
+  // Remember the view only when following the visible coverage source
+  // in this tab. A shared link in a fresh tab still uses the normal defaults.
+  const coverage = $('selection-coverage');
+  if (coverage) {
+    const link = coverage.querySelector('a');
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.altKey || event.shiftKey || link.target === '_blank') return;
+      try {
+        const archiveReturn = {
+          url: location.href, source: link.href, mode, metric, grouping, rankSource,
+          period: selected === null ? null : bins[selected]?.year
+        };
+        history.replaceState({ ...history.state, archiveReturn }, '');
+      } catch { /* Navigation must also work without History API access. */ }
+    });
+    window.addEventListener('pageshow', event => {
+      const saved = history.state?.archiveReturn;
+      if (!saved) return;
+      try {
+        const state = { ...history.state };
+        delete state.archiveReturn;
+        history.replaceState(state, '');
+      } catch { /* Ignore storage restrictions. */ }
+      if (saved.url !== location.href || coverage.hidden || saved.source !== link.href ||
+          (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward')) return;
+      requestAnimationFrame(() => {
+        if (!data || coverage.hidden || saved.url !== location.href || saved.source !== link.href) return;
+        if (saved.mode === 'charts') {
+          grouping = saved.grouping === 1 ? 1 : 10;
+          rankSource = saved.rankSource === 'world' ? 'world' : 'archive';
+          metric = Array.from($('chart-metric').options).some(o => o.value === saved.metric) ? saved.metric : 'count';
+          $('chart-group').value = String(grouping);
+          $('chart-source').value = rankSource;
+          selected = null;
+          setMode('charts');
+          const index = bins.findIndex(bin => bin.year === saved.period);
+          if (index >= 0) {
+            selected = index;
+            $('chart-period').value = String(index);
+            detail();
+          }
+        }
+        if (document.activeElement === document.body || document.activeElement === link) {
+          link.focus({preventScroll:true});
+          link.scrollIntoView({block:'nearest'});
+        }
+      });
+    });
+  }
+
   function showReviews() {
     const box=$('chart-reviews');
     const reviews=data.rows.filter(r=>r.review).map(r=>r.review);
