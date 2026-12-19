@@ -232,7 +232,7 @@ function selectionCoverage() {
   if (selected.length < 2 && selected[0] !== "South America" && hi - lo > 10) return null;
   var from = S.dateFrom && +S.dateFrom.slice(0, 4) === lo ? S.dateFrom : lo + "-01-01";
   var to = S.dateTo && +S.dateTo.slice(0, 4) === hi ? S.dateTo : hi + "-12-31";
-  return reviewRules.coverage(selected, from, to)[0] || null;
+  return reviewRules.coverage(selected, from, to, S)[0] || null;
 }
 function showSelectionCoverage() {
   var box = document.getElementById("selection-coverage");
@@ -2873,6 +2873,12 @@ function exportCSV() {
   function selectedCrowd(id, expected) {
     var i = rowForExcel(id);
     return i >= 0 && view.indexOf(i) >= 0 && ROWS[i][F.attendance] === expected;
+  }
+  if (selectedCrowd('GIB-SWE-2026-03-21-001', 750)) {
+    details.push(['Gibraltar crowd estimate', 'Gibraltar v Sweden on 21 March 2026. The Gibraltar Chronicle estimated about 750 spectators.']);
+  }
+  if (selectedCrowd('GIB-FIN-2026-01-10-001', null)) {
+    details.push(['Gibraltar crowd lower bound', 'Gibraltar v Finland on 10 January 2026. The Gibraltar Chronicle reported more than 700 spectators. The exact attendance is unknown.']);
   }
   if (selectedCrowd('CHL-BRA-2024-10-06-001', null)) {
     var pintana = ROWS[rowForExcel('CHL-BRA-2024-10-06-001')];

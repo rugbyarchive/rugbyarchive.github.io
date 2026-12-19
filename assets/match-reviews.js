@@ -438,29 +438,64 @@ function exportNote(r, issue) {
 // Known omissions are context, never rows. A new game on a candidate
 // date invalidates that series note until the evidence is reconciled.
 var coverageNotes;
-function coverage(teams, from, to) {
+// Use the dates and grounds in the About comparisons to decide whether a
+// missing game could be in these filters. These are not result rows.
+// Each comparison is checked against the current archive below.
+function place(country, city, ...grounds) {
+  return {country, city, grounds};
+}
+
+function fitsSelection(date, location, filters) {
+  if (!filters) return true;
+  if (filters.dows && filters.dows.length &&
+      !filters.dows.includes(new Date(date + "T00:00:00Z").getUTCDay())) return false;
+  const city = filters.city === "Santiago de Chile" ? "Santiago" : filters.city;
+  return (!filters.country || filters.country === location.country) &&
+    (!city || city === location.city) &&
+    (!filters.venue || location.grounds.includes(filters.venue));
+}
+
+function coverage(teams, from, to, filters) {
   // null requests every current gap. An empty selection still means none.
   if (teams !== null && !teams.length) return [];
   if (!coverageNotes) {
+    const pretoria = place("South Africa", "Pretoria", "Loftus Versfeld", "Loftus Versfeld Stadium", "Loftus Versfeld, Pretoria");
+    const santiago = place("Chile", "Santiago", "Prince of Wales Country Club");
     coverageNotes = [
       {
         teams: ["South Africa", "South America"],
-        dates: ["1980-04-26", "1980-10-18", "1980-10-25", "1980-10-26",
-          "1982-03-27", "1982-04-03", "1984-10-20", "1984-10-27"],
+        places: {
+          "1980-04-26": place("South Africa", "Johannesburg", "Wanderers", "Wanderers Stadium"),
+          "1980-10-18": place("Uruguay", "Montevideo", "Wanderers Club"),
+          // One Santiago fixture with two candidate dates.
+          "1980-10-25": santiago, "1980-10-26": santiago,
+          "1982-03-27": pretoria,
+          "1982-04-03": place("South Africa", "Bloemfontein", "Free State Stadium", "Free State Stadium, Bloemfontein"),
+          "1984-10-20": pretoria,
+          "1984-10-27": place("South Africa", "Cape Town", "Newlands Stadium", "Newlands")
+        },
         target: "south-america-series", label: "Check the eight results",
         text: "Seven South Africa matches against South American selections from 1980 to 1984 are missing from the archive."
       },
       {
-        teams: ["USA", "France"], dates: ["1920-09-05"],
+        teams: ["USA", "France"], places: {
+          "1920-09-05": place("Belgium", "Antwerp", "Olympisch Stadion", "Olympic Stadium")
+        },
         target: "antwerp-final", label: "Compare the two games",
         text: "The 1920 Olympic final between the USA and France is missing from the archive. Their October rematch is recorded."
       },
       {
-        teams: ["New Zealand", "World XV"], dates: ["1992-04-18", "1992-04-22", "1992-04-25"],
+        teams: ["New Zealand", "World XV"], places: {
+          "1992-04-18": place("New Zealand", "Christchurch", "Lancaster Park", "Christchurch (Lancaster Park)"),
+          "1992-04-22": place("New Zealand", "Wellington", "Athletic Park"),
+          "1992-04-25": place("New Zealand", "Auckland", "Eden Park", "Eden Park, Auckland", "Auckland (Eden Park)", "Eden Park Auckland")
+        },
         target: "test-count-reconciliation", label: "Compare Test totals",
         text: "New Zealand Rugby counts three April 1992 matches against a World XV as Tests. They are missing from the archive."
       }
     ].filter(function (gap) {
+      // The static rankings builder uses the earliest date in the series.
+      gap.dates = Object.keys(gap.places);
       // A comparison also depends on the record still counted for that pair.
       var reference = gap.target === 'south-america-series' ? '1980-05-03' :
         gap.target === 'antwerp-final' ? '1920-10-10' : '';
@@ -478,7 +513,7 @@ function coverage(teams, from, to) {
   return coverageNotes.filter(function (gap) {
     return (teams === null || teams.every(function (team) { return gap.teams.includes(team); })) &&
       gap.dates.some(function (date) {
-        return (!from || date >= from) && (!to || date <= to);
+        return (!from || date >= from) && (!to || date <= to) && fitsSelection(date, gap.places[date], filters);
       });
   });
 }

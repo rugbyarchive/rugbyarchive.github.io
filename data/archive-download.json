@@ -1,6 +1,6 @@
 {
   "dateModified": "2026-12-19",
-  "sha256": "357633cfd350cb64e674d3bfaa51126d6f25e0d373110bf6c0322e96dc4dbdcc",
+  "sha256": "3ab10dd9ab81e7b7f89c0dcf3862d53cbee843f0870bfba4ddeef4e7e91e08c1",
   "rows": 11353,
   "columns": [
     "date",
@@ -48,5 +48,5 @@
     "away_marks",
     "away_pen_tries"
   ],
-  "bytes": 2048762
+  "bytes": 2048819
 }
