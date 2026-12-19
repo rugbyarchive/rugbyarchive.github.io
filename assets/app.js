@@ -1206,7 +1206,8 @@ function drawerHTML(i) {
   var ctx = "<dl>" +
     dd("Competition or tour", c.comp ? esc(c.comp) : null) +
     (c.trophy ? "<dt>Trophy</dt><dd>" + esc(c.trophy) + "</dd>" : "") +
-    dd("Stadium", c.stadium ? esc(c.stadium) : null) +
+    dd("Stadium", c.stadium ? esc(c.stadium) +
+      (evidence && evidence.venue_qualifier ? " · " + esc(evidence.venue_qualifier) : "") : null) +
     dd("City", c.city ? esc(c.city) : null) +
     dd("Country", c.country ? esc(c.country) : null) +
     /* 167 dates are typed as text in the workbook and could mean two days.
@@ -1214,7 +1215,8 @@ function drawerHTML(i) {
     dd("Weekday", r[F.date_guessed]
         ? '<span class="na">the date is ambiguous, so no weekday is claimed</span>'
         : DAYS[DOW[i]]) +
-    (evidence && evidence.kickoff_local ? dd("Scheduled kick-off", esc(evidence.kickoff_local) + " (local)") : "") +
+    (evidence && evidence.kickoff_local ? dd("Scheduled kick-off", esc(evidence.kickoff_local) + " (local)" +
+      (evidence.kickoff_qualifier ? " · " + esc(evidence.kickoff_qualifier) : "")) : "") +
     dd("Attendance", evidence && evidence.attendance_text ? esc(evidence.attendance_text)
         : c.crowd != null ? fmtNum(c.crowd)
         : awarded ? NA("An awarded or walkover match was never played") : null) +

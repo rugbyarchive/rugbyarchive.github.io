@@ -52,13 +52,22 @@
         dialog.close();
         closed();
         if (!results) return;
-        if ($('#tablewrap').getClientRects().length && $('#tablebody .trow')) goToMatches();
-        else {
-          // For an empty selection, keep the explanation and its source in reach.
-          var note = $('#rowcount').textContent === '0' && $('#selection-coverage:not([hidden])');
+        // A nonempty list or chart can also omit a known fixture. Keep
+        // its explanation visible before moving into the filtered results.
+        var note = $('#selection-coverage:not([hidden])');
+        if (note) {
+          var source = note.querySelector('a');
+          source.focus({preventScroll:true});
+          jump(note);
+          if (source.getBoundingClientRect().bottom > window.innerHeight) {
+            source.scrollIntoView({block:'center'});
+          }
+        } else if ($('#tablewrap').getClientRects().length && $('#tablebody .trow')) {
+          goToMatches();
+        } else {
           var controls = $('#match-controls');
-          (note ? note.querySelector('a') : controls).focus({preventScroll:true});
-          jump(note || controls);
+          controls.focus({preventScroll:true});
+          jump(controls);
         }
       }
       var closeButton=add(head,button('Close',function(){close(false);}));
