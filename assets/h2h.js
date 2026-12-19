@@ -71,9 +71,9 @@ var S = { a: "", b: "", basis: "played", era: null, find: "", mode:"meetings", m
 var comparisonRows=[];
 function initComparison(){
   var block=document.createElement('section');block.id='era-comparison-controls';block.hidden=true;
-  block.innerHTML='<div class="segbtns" id="comparison-mode" role="group" aria-label="Comparison mode"><button type="button" data-mode="meetings">Their meetings</button><button type="button" data-mode="compare">Compare eras</button></div><div id="comparison-dates" hidden><div class="era-date-grid">'+['a','b'].map(function(side){return '<fieldset><legend id="era-'+side+'-name"></legend><label>From<input type="date" id="'+side+'From"></label><label>To<input type="date" id="'+side+'To"></label></fieldset>';}).join('')+'</div><div class="era-options"><label><input type="checkbox" id="sameDates"> Use the same dates</label><label><input type="checkbox" id="testsOnly" checked> Full internationals only</label></div></div>';
+  block.innerHTML='<div class="segbtns" id="comparison-mode" role="group" aria-label="Comparison mode"><button type="button" data-mode="meetings">Their meetings</button><button type="button" data-mode="compare">Compare eras</button></div><div id="comparison-dates" hidden><span class="vh" id="era-status" role="status" aria-live="polite" aria-atomic="true"></span><div class="era-date-grid">'+['a','b'].map(function(side){return '<fieldset><legend id="era-'+side+'-name"></legend><label>From<input type="date" id="'+side+'From"></label><label>To<input type="date" id="'+side+'To"></label></fieldset>';}).join('')+'</div><div class="era-options"><label><input type="checkbox" id="sameDates"> Use the same dates</label><label><input type="checkbox" id="testsOnly" checked> Full internationals only</label></div></div>';
   document.querySelector('.pickbar').after(block);
-  var range=document.createElement('div');range.id='meeting-dates';range.className='meeting-dates';range.innerHTML='<label>Meetings from<input type="date" id="meetFrom"></label><label>To<input type="date" id="meetTo"></label><button type="button" class="ghostbtn" id="meet-all-dates">All dates</button><span id="meeting-range-note" role="status"></span>';block.append(range);
+  var range=document.createElement('div');range.id='meeting-dates';range.className='meeting-dates';range.innerHTML='<label>Meetings from<input type="date" id="meetFrom"></label><label>To<input type="date" id="meetTo"></label><button type="button" class="ghostbtn" id="meet-all-dates">All dates</button><span id="meeting-range-note"></span>';block.append(range);
   ['meetFrom','meetTo'].forEach(function(k){document.getElementById(k).addEventListener('change',function(){S[k]=this.value;refresh();writeHash();});});
   document.getElementById('meet-all-dates').addEventListener('click',function(){S.meetFrom=S.meetTo='';refresh();writeHash();});
   var content=document.createElement('section');content.id='era-comparison';content.hidden=true;block.after(content);
@@ -214,16 +214,65 @@ function eraProfile(side){
   ['archive','world'].forEach(function(source){var vals=list.map(function(i){var r=ROWS[i];if(source==='world'&&!r[F.wr_available])return null;return r[F[(r[F.home]===ti?'away':'home')+(source==='world'?'_wr_rank':'_rank_before')]];}).filter(function(v){return Number.isFinite(v)&&v>0;});st.ranks[source]=vals.length?(vals.reduce(function(a,b){return a+b;},0)/vals.length).toFixed(1)+' · '+vals.length+'/'+list.length+' matches ranked':'Unavailable · 0/'+list.length+' matches ranked';});
   st.list=list;return st;
 }
+function invalidMeetings() {
+  return !!(S.meetFrom && S.meetTo && S.meetFrom > S.meetTo);
+}
+function invalidEra(side) {
+  var from = S[side + 'From'], to = S[side + 'To'];
+  return !from || !to || from > to;
+}
+function rangeWords(from, to) {
+  if (from && from === to) return fmtDate(from);
+  if (from && to) return fmtDate(from) + ' to ' + fmtDate(to);
+  if (from) return 'from ' + fmtDate(from);
+  return to ? 'through ' + fmtDate(to) : 'all dates';
+}
+function coverageWords() {
+  return exportGaps.map(function (gap) { return ' ' + gap.text; }).join('');
+}
+function announceMeetings(n) {
+  var box = document.getElementById('meetcount').parentElement;
+  var start = 'Every meeting — ', count = num(n);
+  var note = invalidMeetings() ? '. From must be on or before To.' :
+    '. ' + S.a + ' v ' + S.b + ', ' + rangeWords(S.meetFrom, S.meetTo) + '.' + coverageWords();
+  if (box.textContent === start + count + note) return;
+  var number = document.createElement('b');
+  number.id = 'meetcount';
+  number.textContent = count;
+  var detail = document.createElement('span');
+  detail.className = 'vh';
+  detail.textContent = note;
+  box.replaceChildren(start, number, detail);
+}
+function announceEras(message) {
+  var status = document.getElementById('era-status');
+  if (status.textContent !== message) status.textContent = message;
+}
 function renderComparison(){
   document.getElementById('rivalry').hidden=true;document.getElementById('allopp').hidden=true;
   var target=document.getElementById('era-comparison');
-  if(['a','b'].some(function(side){return !S[side+'From']||!S[side+'To']||S[side+'From']>S[side+'To'];})){target.innerHTML='<p role="alert">Choose a valid From and To date for each team. From must be on or before To.</p>';comparisonRows=[];showCoverage([]);showReviews([]);document.getElementById('export').disabled=true;return;}
+  if (['a', 'b'].some(invalidEra)) {
+    var problem = 'Choose a valid From and To date for each team. From must be on or before To.';
+    target.textContent = problem;
+    comparisonRows = [];
+    showCoverage([]);
+    showReviews([]);
+    document.getElementById('export').disabled = true;
+    announceEras(problem);
+    return;
+  }
   function displayDates(value){return String(value).replace(/\b\d{4}-\d{2}-\d{2}\b/g,fmtDate);}
   showCoverage(['a', 'b'].flatMap(function (side) {
     var teams = [S[side]], from = S[side + 'From'], to = S[side + 'To'];
     return reviewRules.coverage(teams, from, to).concat(reviewRules.dateContext(teams, from, to));
   }));
   var profiles=[eraProfile('a'),eraProfile('b')];
+  announceEras((S.testsOnly ? 'Full internationals only. ' : 'All fixtures. ') +
+    ['a', 'b'].map(function (side, i) {
+      var n = profiles[i].played;
+      return S[side] + ', ' + rangeWords(S[side + 'From'], S[side + 'To']) +
+        ', ' + num(n) + (n === 1 ? ' match.' : ' matches.');
+    }).join(' ') + coverageWords());
   showReviews(profiles.flatMap(function (profile) { return profile.seq.map(function (m) { return m.i; }); }));
   function average(s,k){return s.played?(s[k]/s.played).toFixed(1):'—';}
   function match(record){if(!record)return '—';var r=ROWS[record.i];return annotatedDate(r)+' · '+homeName(r)+' '+r[F.home_score]+'–'+r[F.away_score]+' '+awayName(r);}
@@ -580,7 +629,8 @@ function renderRivalry() {
   var t0 = performance.now();
   var ai = teamIndexOf(S.a), bi = teamIndexOf(S.b);
   var list = meetings(ai, bi);
-  showCoverage(reviewRules.coverage([S.a, S.b], S.meetFrom, S.meetTo)
+  document.getElementById('export').disabled = invalidMeetings();
+  showCoverage(invalidMeetings() ? [] : reviewRules.coverage([S.a, S.b], S.meetFrom, S.meetTo)
     .concat(reviewRules.dateContext([S.a, S.b], S.meetFrom, S.meetTo)));
   showReviews(list);
   var st = analyse(list, ai);
@@ -745,7 +795,7 @@ var meetRowHeight = matchMedia('(max-width:700px)').matches ? 208 : 30;
 function renderMeetings(list, ai, st) {
   meetingRevision++;
   meetList = list; meetSt = st; meetAi = ai;
-  document.getElementById("meetcount").textContent = num(list.length);
+  announceMeetings(list.length);
   var head = document.getElementById("meethead");
   head.style.gridTemplateColumns = MGRID;
   head.innerHTML = MCOLS.map(function (c) {
@@ -1063,9 +1113,17 @@ function opponentQuery(value) {
   if (value.length <= 120 && !/[\u0000-\u001f\u007f-\u009f\ud800-\udfff]/u.test(value)) return value.trim();
 }
 function writeHash() {
+  // Keep the last usable link while editing the active date range.
+  if (S.a && S.b && (S.mode === 'compare' ? ['a','b'].some(invalidEra) : invalidMeetings())) return;
   var p = [];
   if(S.mode==="compare")p.push("mode=compare");
-  ["meetFrom","meetTo","aFrom","aTo","bFrom","bTo"].forEach(function(k){if(S[k])p.push(k+"="+encodeURIComponent(S[k]));});
+  ['meet', 'a', 'b'].forEach(function (prefix) {
+    if (prefix === 'meet' ? invalidMeetings() : invalidEra(prefix)) return;
+    ['From', 'To'].forEach(function (suffix) {
+      var key = prefix + suffix;
+      if (S[key]) p.push(key + '=' + encodeURIComponent(S[key]));
+    });
+  });
   if(S.sameDates)p.push("sameDates=1");
   if(!S.testsOnly)p.push("testsOnly=0");
   if (S.a) p.push("a=" + encodeURIComponent(S.a));
@@ -1163,10 +1221,35 @@ function init() {
   document.getElementById("f-era").addEventListener("change", function () {
     S.era = +this.value; refresh();
   });
+  var coverage = document.getElementById('comparison-coverage');
+  coverage.addEventListener('click', function (event) {
+    var link = event.target.closest('a');
+    if (!link || event.defaultPrevented || event.button || event.ctrlKey ||
+        event.metaKey || event.shiftKey || event.altKey || link.target) return;
+    var back = { url: location.href, href: link.href };
+    history.replaceState(Object.assign({}, history.state, { coverageReturn: back }), '');
+  });
   var finder = document.getElementById("opp-find");
   finder.maxLength = 120;
   // History traversal can restore form values after the initial render.
-  window.addEventListener("pageshow", function () {
+  window.addEventListener("pageshow", function (event) {
+    var back = history.state && history.state.coverageReturn;
+    if (back) {
+      var rest = Object.assign({}, history.state);
+      delete rest.coverageReturn;
+      history.replaceState(rest, '');
+      var nav = performance.getEntriesByType('navigation')[0];
+      if (event.persisted || (nav && nav.type === 'back_forward')) {
+        requestAnimationFrame(function () {
+          if (location.href !== back.url || coverage.hidden) return;
+          var link = Array.from(coverage.querySelectorAll('a')).find(function (a) { return a.href === back.href; });
+          if (link && link.getClientRects().length && (document.activeElement === document.body || document.activeElement === link)) {
+            link.focus({preventScroll:true});
+            link.scrollIntoView({block:'nearest'});
+          }
+        });
+      }
+    }
     requestAnimationFrame(function () {
       if (finder.value.trim() !== S.find) finder.value = S.find;
     });
