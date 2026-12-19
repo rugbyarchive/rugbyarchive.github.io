@@ -97,11 +97,12 @@ function setKey(mode, lions) {
 }
 
 /* Walk one rule set's recording up to and including `day`.
-   Returns ratings, when each team last moved, and how many counted matches
-   each team had played by then. */
+   Returns ratings, each team’s latest counted result, and totals
+   including any results awarded without play. */
 function tableAt(key, day, limit) {
   var set = SETS[key], rows = set.rows, r = set.r;
   var rating = {}, last = {}, lastUncertain = {}, played = {}, counted = 0;
+  var awards = {}, lastAward = {}, totalAwards = 0;
   for (var k = 0; k < rows.length; k++) {
     var m = M[rows[k]];
     if (m[0] > day || (limit !== undefined && k > limit)) break;
@@ -112,6 +113,12 @@ function tableAt(key, day, limit) {
     lastUncertain[h] = lastUncertain[a] = uncertainDates.has(rows[k]);
     played[h] = (played[h] || 0) + 1;
     played[a] = (played[a] || 0) + 1;
+    lastAward[h] = lastAward[a] = awardedResults.has(m);
+    if (lastAward[h]) {
+      awards[h] = (awards[h] || 0) + 1;
+      awards[a] = (awards[a] || 0) + 1;
+      totalAwards++;
+    }
     counted++;
   }
   var order = Object.keys(rating).map(Number);
@@ -121,7 +128,8 @@ function tableAt(key, day, limit) {
   var pos = {};
   for (var i = 0; i < order.length; i++) pos[order[i]] = i + 1;
   return { rating: rating, pos: pos, order: order, last: last, lastUncertain: lastUncertain,
-           played: played, counted: counted, cursor: k };
+           played: played, counted: counted, cursor: k,
+           awards: awards, lastAward: lastAward, totalAwards: totalAwards };
 }
 
 function recentMatches(key, day, n) {
@@ -143,8 +151,8 @@ var COLS = [
   { key: "impact", label: "Matchday Δ pts", cls: "num" },
   { key: "move",   label: "12m rank",     cls: "num" },
   { key: "chg",    label: "12m pts",      cls: "num" },
-  { key: "played", label: "Played",       cls: "num" },
-  { key: "last",   label: "Last played",  cls: "" }
+  { key: "played", label: "Results",       cls: "num" },
+  { key: "last",   label: "Last result",  cls: "" }
 ];
 var CMP_COLS = [
   { key: "cpos",  label: "Other rank", cls: "num" },
@@ -398,6 +406,7 @@ function refresh() {
       impact: beforeDay.rating[t] === undefined ? null : now.rating[t] - beforeDay.rating[t],
       rankImpact: beforeDay.pos[t] === undefined ? null : beforeDay.pos[t] - now.pos[t],
       played: now.played[t] || 0, last: now.last[t], lastUncertain: now.lastUncertain[t],
+      awards: now.awards[t] || 0, lastAward: now.lastAward[t],
       dormant: (S.day - now.last[t]) > DORMANT_DAYS,
       cpos: cmp ? (cmp.pos[t] === undefined ? null : cmp.pos[t]) : null,
       cdiff: cmp ? (cmp.pos[t] === undefined ? null : now.pos[t] - cmp.pos[t])
@@ -428,7 +437,7 @@ function refresh() {
         ? " · top of the table since " + shortDate(top1.since) + " (" +
           Math.round(top1.days / 365.25 * 10) / 10 + " years)"
         : " · highest-rated side still active on this date; another team is "
-          + "rated higher but has not played in four years")));
+          + "rated higher but has no counted result in four years")));
   } else {
     setText("k-no1", "—");
     setText("k-no1-sub", now.counted > 0
@@ -442,7 +451,7 @@ function refresh() {
   setText("k-teams", numberFormatter.format(now.order.length));
   setText("k-teams-sub", S.dormant === "hide" ? "active within four years; positions renumbered" : "all reconstructed ranking entries");
   setText("k-matches", numberFormatter.format(now.counted));
-  setText("k-matches-sub", "counted under these rules since 1871");
+  setText("k-matches-sub", now.totalAwards ? "since 1871 · " + now.totalAwards + " awarded without play" : "counted under these rules since 1871");
 
   var climbs = rows.filter(function (x) { return x.move !== null; });
   var up = climbs.slice().sort(function (a, b) { return b.move - a.move; })[0];
@@ -474,6 +483,7 @@ function refresh() {
     'Archive reconstruction using World Rugby points-exchange rules' +
     '. '+(S.dormant==='hide'?'Idle sides hidden after four years (archive policy, not a specified World Rugby cutoff). Active positions are renumbered. ':'')+'Matchday Δ is the cumulative change on the latest matchday to affect ratings, up to this step. Matches follow archive order; kickoff order may be unknown.';
   var note = document.getElementById('rulenote');
+  if (now.totalAwards) note.textContent += ' Results and Last result include awards without play. The CSV identifies them for each team.';
   note.textContent += ' Match-detail ranks always include idle sides and precede each match in archive order; this table shows the selected date or step.';
   if (wartime) {
     note.textContent += ' Wartime interruption: the four-year inactivity filter can remove highly rated sides, produce unusual leaders or leave no active teams. A displayed leader is not a claim of wartime sporting supremacy. Choose Show all to inspect retained ratings.';
@@ -732,7 +742,7 @@ function updateEmptyState(hasTeams, hasHistory, idleMatch) {
   var title, detail;
   if (idleMatch && hasTeams) {
     title = 'Only idle teams match your search.';
-    detail = 'Their last counted match was over four years ago. Show idle teams to see their ratings on this date.';
+    detail = 'Their last counted result was over four years ago. Show idle teams to see their ratings on this date.';
   } else if (S.find && hasTeams) {
     title = 'No teams match your search.';
     detail = 'Try another team name or clear the search. The selected date and other filters still apply.';
@@ -741,7 +751,7 @@ function updateEmptyState(hasTeams, hasHistory, idleMatch) {
     detail = 'Choose a later date or the latest available snapshot.';
   } else if (allIdle) {
     title = 'No active teams on this date.';
-    detail = 'Every team’s last counted match was over four years ago. Their ratings are still available.';
+    detail = 'Every team’s last counted result was over four years ago. Their ratings are still available.';
   } else {
     title = 'No team has played yet on this date.';
     detail = 'The first international was 27 March 1871.';
@@ -1102,17 +1112,19 @@ function exportCSV() {
   var columns = cols(), head = columns.map(function(c){return c.label;});
   var q = window.RUGBY_CSV.quote;
   var includeDateFlag = Array.isArray(D.uncertain_dates) && columns.some(function (c) { return c.key === "last"; });
-  if (includeDateFlag) head.push("Last played date uncertain");
+  if (includeDateFlag) head.push("Last result date uncertain");
+  if (S.source === "archive") head.push("Awarded without play", "Last result awarded without play");
   var out = ["As at," + q(dayToISO(S.day)),
              "Source," + (S.source === 'world' ? 'World Rugby published snapshots' : 'Archive reconstruction'),
              "Rule set," + q(S.source === 'world' ? 'World Rugby published' : SETS[key].label),
              "Step," + q(document.getElementById('step-status').textContent),
              "Idle teams," + q(S.source === 'world' ? 'World Rugby published membership and positions retained' : S.dormant === "hide"
-               ? "hidden (no match in four years)" : "shown"),
+               ? "hidden (no counted result in four years)" : "shown"),
              "", head.map(q).join(",")];
   rows.forEach(function (x) {
     var line = columns.map(function(c){return c.key==='team'?x.name:c.key==='last'?dayToISO(x.last):['rating','impact','chg'].indexOf(c.key)!==-1?window.RUGBY_CSV.rating(x[c.key]):x[c.key];});
     if (includeDateFlag) line.push(x.lastUncertain ? "TRUE" : "FALSE");
+    if (S.source === "archive") line.push(x.awards, x.lastAward ? "TRUE" : "FALSE");
     out.push(line.map(q).join(","));
   });
   var reviewMetadata = [];
