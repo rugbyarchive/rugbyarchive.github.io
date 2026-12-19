@@ -917,7 +917,9 @@ function renderAllOpponents() {
   document.getElementById("opp-title").textContent = S.a;
   document.getElementById("opp-sub").textContent =
     "Record against every opponent. Pick a second team above for the full " +
-    "rivalry, or click an opponent below.";
+    "rivalry, or click an opponent below." +
+    (oppRows.some(function (x) { return x.firstUncertain || x.lastUncertain; })
+      ? " A question mark means the meeting date is uncertain." : "");
 
   var view = oppRows;
   if (S.find) {
@@ -957,7 +959,7 @@ function renderAllOpponents() {
     if (opponentPhone) {
       return '<article class="mobile-opponent" data-opponent="'+esc(x.opp)+'"><h3>'+esc(x.opp)+'</h3>'+
         '<dl>'+[['Played',num(x.st.played)],['Wins',num(x.st.won)],['Draws',num(x.st.drawn)],['Losses',num(x.st.lost)],['Win rate',pct(x.st.won,x.st.played)],['Points for',num(x.st.pf)],['Points against',num(x.st.pa)]].map(function(v){return '<div><dt>'+v[0]+'</dt><dd>'+v[1]+'</dd></div>';}).join('')+'</dl>'+
-        '<p>First meeting: '+fmtDate(x.first)+'<br>Latest meeting: '+fmtDate(x.last)+'</p>'+
+        '<p>First meeting: '+fmtDate(x.first) + window.RUGBY_SAFE.dateMarker(x.firstUncertain)+'<br>Latest meeting: '+fmtDate(x.last) + window.RUGBY_SAFE.dateMarker(x.lastUncertain)+'</p>'+
         '<a class="ghostbtn" href="#a='+encodeURIComponent(S.a)+'&b='+encodeURIComponent(x.opp)+'" aria-label="View '+esc(S.a)+' versus '+esc(x.opp)+'">View rivalry →</a></article>';
     }
     return '<div class="trow" style="grid-template-columns:' + grid + '">' +
@@ -970,8 +972,8 @@ function renderAllOpponents() {
       '<div class="num">' + pct(x.st.won, x.st.played) + "</div>" +
       '<div class="num">' + num(x.st.pf) + "</div>" +
       '<div class="num">' + num(x.st.pa) + "</div>" +
-      '<div class="date">' + fmtDate(x.first) + "</div>" +
-      '<div class="date">' + fmtDate(x.last) + "</div></div>";
+      '<div class="date">' + fmtDate(x.first) + window.RUGBY_SAFE.dateMarker(x.firstUncertain) + "</div>" +
+      '<div class="date">' + fmtDate(x.last) + window.RUGBY_SAFE.dateMarker(x.lastUncertain) + "</div></div>";
   }).join("");
   document.getElementById("oppspacer").style.height = "0px";
   document.getElementById("oppbody").style.transform = "none";
