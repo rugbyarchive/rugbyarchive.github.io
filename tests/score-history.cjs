@@ -19,6 +19,7 @@ const assert = require('node:assert/strict');
         await page.route(/cloudflareinsights|formspree/, route => route.abort());
         await page.addInitScript(theme => {
           localStorage.setItem('rugby-theme', theme);
+          addEventListener('pagehide', () => { window.cachedReturn = undefined; });
           addEventListener('pageshow', e => {
             window.cachedReturn = e.persisted;
             if (sessionStorage.getItem('focus-check') && document.getElementById('f-target')) {
@@ -31,7 +32,8 @@ const assert = require('node:assert/strict');
           });
         }, width === 390 ? 'light' : 'terminal');
         const ready = async () => {
-          await page.waitForFunction(() => window.__SC && !document.getElementById('app').hidden);
+          // Match the application's pageshow lifecycle on fresh and cached navigation.
+          await page.waitForFunction(() => typeof window.cachedReturn === 'boolean' && window.__SC && !document.getElementById('app').hidden);
           await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
         };
         const snap = () => page.evaluate(() => ({

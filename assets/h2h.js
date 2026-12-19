@@ -145,7 +145,30 @@ function recordReviews(indices) {
   return Array.from(found.values());
 }
 
+var exportAwards = [];
+function awarded(r) {
+  var t = r[F.match_type];
+  return t != null && /\(Awarded\/(Forfeit|Walkover)\)$/i.test(LK.match_type[t] || "");
+}
+function awardRows(indices) {
+  return Array.from(new Set(indices)).map(function(i) { return ROWS[i]; }).filter(awarded);
+}
+function showAwards(indices, allIndices) {
+  var rows = awardRows(indices), box = document.getElementById('comparison-awards');
+  exportAwards = allIndices ? awardRows(allIndices) : rows;
+  box.hidden = !rows.length;
+  box.textContent = rows.length ? 'Totals include ' + rows.length +
+    (rows.length === 1 ? ' result' : ' results') + ' awarded without play. Dates and venues are fixture listings.' : '';
+  document.querySelector('#f-basis [data-v="played"]').textContent = rows.length ? 'As recorded' : 'As played';
+}
+function awardExportNotes() {
+  return exportAwards.map(function (r) {
+    return ['Awarded without play', r[F.match_id] + ' · ' + homeName(r) + ' v ' + awayName(r) +
+      ' · Dates and venues refer to fixture listings.'];
+  });
+}
 function showReviews(indices, allIndices) {
+  showAwards(indices, allIndices);
   var box = document.getElementById('comparison-reviews');
   var selected = recordReviews(indices);
   exportReviews = allIndices ? recordReviews(allIndices) : selected;
@@ -232,7 +255,7 @@ function renderComparison(){
   comparisonRows=[['Measure',S.a+' · '+S.aFrom+' to '+S.aTo,S.b+' · '+S.bFrom+' to '+S.bTo]];
   var body=metrics.map(function(m){var values=profiles.map(m[1]),numbers=m[2]?profiles.map(function(p){var v=m[2](p);return v===null?null:+v.toFixed(1);}):[null,null];comparisonRows.push([m[0]].concat(values));return '<tr><th scope="row">'+esc(m[0])+'</th>'+values.map(function(v,i){var rec=m[0]==='Biggest win'?profiles[i].big:m[0]==='Biggest defeat'?profiles[i].bigAgainst:null;var cls='',label='';if(numbers.every(function(n){return n!==null;})&&numbers[0]!==numbers[1]){var better=(numbers[i]-numbers[1-i])*m[3]>0;cls=better?'era-better':'era-worse';label=better?'Better figure':'Weaker figure';}return '<td class="'+cls+'"'+(label?' aria-label="'+label+': '+esc(displayDates(v))+'"':'')+'>'+(rec?'<a href="index.html#match='+encodeURIComponent(ROWS[rec.i][F.match_id])+'">'+esc(displayDates(v))+'</a>':esc(displayDates(v)))+(label?'<span class="era-comparison-label" aria-hidden="true">'+label+'</span>':'')+'</td>';}).join('')+'</tr>';}).join('');
   var links=['a','b'].map(function(side,i){var params=new URLSearchParams({team:S[side],dateFrom:S[side+'From'],dateTo:S[side+'To'],full:S.testsOnly?'1':'any'});return '<td><a class="ghostbtn" href="index.html#'+esc(params.toString().replace(/\+/g,'%20'))+'">View these matches ('+profiles[i].played+')</a></td>';}).join('');
-  target.innerHTML='<h2>Overall records against all opponents</h2><p class="note">'+(S.testsOnly?'Full internationals only':'All recorded fixtures')+' · scores as played · inclusive dates. Win percentage includes draws in the denominator. <span class="era-better">Better figure</span> and <span class="era-worse">weaker figure</span> labels compare the two selected periods. Ties, unavailable figures, match counts, draws and opponent-strength context stay neutral. Totals also reflect how many matches were played.</p><div class="era-table-wrap"><table class="era-table"><thead><tr>'+comparisonRows[0].map(function(v){return '<th scope="col">'+esc(displayDates(v))+'</th>';}).join('')+'</tr></thead><tbody>'+body+'<tr><th scope="row">Explore</th>'+links+'</tr></tbody></table></div><p class="note">Runs follow the selected fixture scope in date order; excluding non-Tests may join wins separated by those fixtures. A period with no matches has no rate or average. Rankings average known opponent positions per match: lower is stronger, unknown ranks are excluded. Archive ranks are reconstructed before each match and include idle sides; published match-date tables are available from October 2003 and may precede kickoff. Different opponents, schedules and historical scoring rules affect comparisons; these figures do not predict who would win.</p>';
+  target.innerHTML='<h2>Overall records against all opponents</h2><p class="note">'+(S.testsOnly?'Full internationals only':'All recorded fixtures')+' · '+(exportAwards.length?'scores as recorded':'scores as played')+' · inclusive dates. Win percentage includes draws in the denominator. <span class="era-better">Better figure</span> and <span class="era-worse">weaker figure</span> labels compare the two selected periods. Ties, unavailable figures, match counts, draws and opponent-strength context stay neutral. Totals also reflect how many matches were played.</p><div class="era-table-wrap"><table class="era-table"><thead><tr>'+comparisonRows[0].map(function(v){return '<th scope="col">'+esc(displayDates(v))+'</th>';}).join('')+'</tr></thead><tbody>'+body+'<tr><th scope="row">Explore</th>'+links+'</tr></tbody></table></div><p class="note">Runs follow the selected fixture scope in date order; excluding non-Tests may join wins separated by those fixtures. A period with no matches has no rate or average. Rankings average known opponent positions per match: lower is stronger, unknown ranks are excluded. Archive ranks are reconstructed before each match and include idle sides; published match-date tables are available from October 2003 and may precede kickoff. Different opponents, schedules and historical scoring rules affect comparisons; these figures do not predict who would win.</p>';
 }
 
 // ------------------------------------------------------------------ helpers
@@ -467,7 +490,7 @@ function drawChart(st, aName, bName) {
   html += '<circle id="cursor" r="4.5" class="cursor" hidden/>';
 
   var desc = "Running difference in wins between " + aName + " and " + bName +
-    " over " + st.played + " meetings. " +
+    " over " + st.played + (st.played === 1 ? " meeting. " : " meetings. ") +
     (lastV === 0 ? "The rivalry is level."
                  : lead + " leads by " + Math.abs(lastV) + ".") +
     " The full table of meetings is below.";
@@ -503,7 +526,8 @@ function drawChart(st, aName, bName) {
       (aAtHome ? "" : " (" + esc(aName) + " away)") +
       "<br><span class='muted'>" +
       (p.v === 0 ? "level" : (p.v > 0 ? esc(aName) : esc(bName)) + " +" +
-       Math.abs(p.v)) + " after this match</span>";
+       Math.abs(p.v)) + (awarded(r) ? " after this award" : " after this match") + "</span>" +
+      (awarded(r) && !window.matchMedia("(max-width: 700px)").matches ? "<br>Awarded without play" : "");
     var bx = box.getBoundingClientRect();
     var left = Math.min(Math.max(x(p.t) - 90, 4), bx.width - 190);
     tip.style.left = left + "px";
@@ -525,7 +549,7 @@ function drawChart(st, aName, bName) {
       var p=pts[i],r=ROWS[p.s.i];picker.value=String(i);
       inspector.dataset.match=r[F.match_id];
       svg.onmousemove({target:svg.querySelector('[data-i="'+i+'"]')});
-      var basis=p.s.restated?'Restated under '+S.era+' scoring':(S.basis==='restated'?'Original score · not eligible for points restatement':'Score as played');
+      var basis=awarded(r)?'Awarded without play':p.s.restated?'Restated under '+S.era+' scoring':(S.basis==='restated'?'Original score · not eligible for points restatement':'Score as played');
       readout.innerHTML=tip.innerHTML+'<p>'+esc(basis)+'</p><a class="ghostbtn" href="index.html#match='+encodeURIComponent(r[F.match_id])+'">Full match details</a>';
       tip.hidden=true;buttons[0].disabled=i===0;buttons[1].disabled=i===pts.length-1;
     }
@@ -564,10 +588,11 @@ function renderRivalry() {
   document.getElementById("a-wins").textContent = st.won;
   document.getElementById("b-wins").textContent = st.lost;
   document.getElementById("m-total").textContent = num(st.played);
+  document.getElementById("m-unit").textContent = st.played === 1 ? "meeting" : "meetings";
   document.getElementById("m-draws").textContent =
     st.drawn ? st.drawn + (st.drawn === 1 ? " draw" : " draws") : "no draws";
   document.getElementById("m-span").textContent = st.played
-    ? fmtDate(ROWS[list[0]][F.date]) + " – " + fmtDate(ROWS[list[list.length - 1]][F.date])
+    ? fmtDate(ROWS[list[0]][F.date]) + (ROWS[list[0]][F.date] === ROWS[list[list.length - 1]][F.date] ? "" : " – " + fmtDate(ROWS[list[list.length - 1]][F.date]))
     : "";
   var bar = document.getElementById("leadbar"), tot = st.played || 1;
   bar.children[0].style.width = (100 * st.won / tot) + "%";
@@ -584,9 +609,7 @@ function renderRivalry() {
 
   drawChart(st, S.a, S.b);
   document.getElementById("chart-note").textContent = st.played
-    ? "Draws hold the line flat. The " + (st.played) + " meetings are listed in "
-      + "full below — the chart is a picture of that table, not a separate "
-      + "source."
+    ? (st.played === 1 ? "The table below lists this result." : "Draws hold the line flat. The chart uses the " + st.played + " results listed below.")
     : "";
 
   var cards = [];
@@ -675,7 +698,7 @@ function renderSplits(list, ai, st) {
   var venue = {}, era = {}, comp = {};
   list.forEach(function (i) {
     var r = ROWS[i];
-    var vk = r[F.neutral] ? "Neutral venue"
+    var vk = awarded(r) ? "Awarded without play" : r[F.neutral] ? "Neutral venue"
            : (r[F.home] === ai ? "Home" : "Away");
     (venue[vk] = venue[vk] || []).push(i);
     var y = yearOf(r);
@@ -736,7 +759,7 @@ function meetingRowHTML(k, phone) {
     var sc = scores(i);
     if (phone) {
       var detailLabel = 'Full match details: ' + homeName(r) + ' v ' + awayName(r) + ', ' + fmtDate(r[F.date]);
-      var basis = sc[2] ? 'Restated score · details show the original record' :
+      var basis = awarded(r) ? 'Awarded without play' : sc[2] ? 'Restated score · details show the original record' :
         (S.basis === 'restated' ? 'Original score · not eligible for points restatement' : 'Score as played');
       return '<article class="mobile-meeting" data-match-id="'+esc(r[F.match_id])+'">' +
         '<div class="date">'+fmtDate(r[F.date])+window.RUGBY_SAFE.dateMarker(r[F.date_guessed])+'</div>' +
@@ -748,6 +771,7 @@ function meetingRowHTML(k, phone) {
     var venue = r[F.stadium] !== null ? LK.stadium[r[F.stadium]]
               : (r[F.city] !== null ? LK.city[r[F.city]]
               : (r[F.country] !== null ? LK.country[r[F.country]] : "—"));
+    if (awarded(r)) venue = "Awarded";
     var comp = r[F.competition] === null ? "—" : LK.competition[r[F.competition]];
     return '<div class="trow" style="grid-template-columns:' + meetingGrid + '">' +
       '<div class="date">' + fmtDate(r[F.date]) + window.RUGBY_SAFE.dateMarker(r[F.date_guessed]) + "</div>" +
@@ -760,7 +784,7 @@ function meetingRowHTML(k, phone) {
       '<div title="' + esc(comp) + '">' + esc(comp) +
         (r[F.world_cup] ? '<span class="tag rwc">RWC</span>' : "") +
         (r[F.neutral] ? '<span class="tag">N</span>' : "") + "</div>" +
-      '<div title="' + esc(venue) + '">' + esc(venue) + "</div>" +
+      '<div title="' + (awarded(r) ? 'Awarded without play' : esc(venue)) + '">' + esc(venue) + "</div>" +
       '<div class="rk">' + (r[F.home_rank_before] === null ? "–" : r[F.home_rank_before]) +
         " / " + (r[F.away_rank_before] === null ? "–" : r[F.away_rank_before]) +
       "</div></div>";
@@ -969,7 +993,7 @@ function applyBasisNote() {
     var selected = meetings(teamIndexOf(S.a), teamIndexOf(S.b));
     var restatable = selected.filter(function (i) { return BREAK[i] && ROWS[i][F.date] >= (SC.comparison_from || '1891-01-01'); }).length;
     note.innerHTML = 'Scores use the <b>' + S.era + '</b> scoring system (' + valueWords(v) + '). <b>' +
-      num(restatable) + ' of ' + num(selected.length) + ' meetings in this view</b> can be restated from recorded scoring breakdowns. ' +
+      num(restatable) + ' of ' + num(selected.length) + (selected.length === 1 ? ' meeting' : ' meetings') + ' in this view</b> can be restated from recorded scoring breakdowns. ' +
       'The remaining ' + num(selected.length - restatable) + ' retain their original scores. Records before 1891 are excluded from restatement pending historical review. Totals therefore mix restated and original scores when coverage is incomplete.';
     return;
   }
@@ -1209,12 +1233,12 @@ function exportCSV() {
   var q = window.RUGBY_CSV.quote;
   var out = [];
   if(S.mode==="compare"&&S.a&&S.b){
-    out.push(["Overall records against all opponents",S.testsOnly?"Full internationals":"All recorded fixtures","Scores as played"].map(q).join(","));
+    out.push(["Overall records against all opponents",S.testsOnly?"Full internationals":"All recorded fixtures",(exportAwards.length ? "Scores as recorded" : "Scores as played")].map(q).join(","));
     comparisonRows.forEach(function(r){out.push(r.map(q).join(","));});
   } else if (S.a && S.b) {
     out.push(["Rivalry", S.a + " v " + S.b].map(q).join(","));
     out.push(["Scores", S.basis === "restated"
-      ? "restated under the " + S.era + " system" : "as played"].map(q).join(","));
+      ? "restated under the " + S.era + " system" : (exportAwards.length ? "as recorded" : "as played")].map(q).join(","));
     out.push("");
     out.push(["Date", "Home", "Home Score", "Away Score", "Away",
               "Result (" + S.a + ")", "Margin", "Restated?", "Competition",
@@ -1249,7 +1273,7 @@ function exportCSV() {
     ['Mode', S.mode === 'compare' && S.b ? 'Compare overall records' : S.b ? 'Meetings' : 'All opponents'],
     ['Meeting dates', S.mode === 'compare' || !S.b ? 'Not applicable; see the record date ranges below' : (S.meetFrom || 'First recorded') + ' to ' + (S.meetTo || 'Latest recorded')],
     ['Opponent search', S.b ? 'Not applicable' : 'Export includes all opponents, regardless of the on-screen search']
-  ].concat(window.RUGBY_RELATED_TEAMS.exportNotes([S.a, S.b], TEAMS), exportGaps.map(reviewRules.coverageNote), reviewExportNotes()));
+  ].concat(window.RUGBY_RELATED_TEAMS.exportNotes([S.a, S.b], TEAMS), exportGaps.map(reviewRules.coverageNote), reviewExportNotes(), awardExportNotes()));
 }
 
 window.__H2H = {
