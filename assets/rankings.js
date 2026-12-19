@@ -31,6 +31,13 @@ var OWN = {};
 var uncertainDates = new Set(D.uncertain_dates || []);
 var M = D.matches;                 // [dayNumber, home, away, hs, as]
 var SETS = D.sets;
+// The two windows reuse the original match arrays, including in the published-table view.
+var awardedResults = new Set((D.awarded_results || []).map(function (i) { return M[i]; }));
+function recentResult(m) {
+  return '<li><span>' + shortDate(m[0]) + '</span> ' + esc(nameAt(m[1], m[0])) +
+    ' <b>' + m[3] + '–' + m[4] + '</b> ' + esc(nameAt(m[2], m[0])) +
+    (awardedResults.has(m) ? ' · Awarded without play' : '') + '</li>';
+}
 var ORDER = D.order;
 
 /* Era-correct names. TEAMS holds one entry per lineage - the identity the
@@ -450,11 +457,7 @@ function refresh() {
   var rec = lastIndex >= 0 ? SETS[key].rows.slice(dayStart,lastIndex+1).map(function(i){return M[i];}) : [];
   setText('recent-label', 'Latest matchday to change ratings' + (rec.length ? ' · ' + shortDate(rec[0][0]) : ''));
   document.getElementById("k-recent").innerHTML = rec.length
-    ? rec.map(function (m) {
-        return "<li><span>" + shortDate(m[0]) + "</span> " +
-          esc(nameAt(m[1], m[0])) + " <b>" + m[3] + "–" + m[4] + "</b> " +
-          esc(nameAt(m[2], m[0])) + "</li>";
-      }).join("")
+    ? rec.map(recentResult).join('')
     : "<li><span>none yet</span></li>";
 
   showRankCount();
@@ -761,7 +764,7 @@ function refreshOfficial(){
   var start=idx>0?WR_EVENTS[idx-1][0]:Infinity,end=idx>=0?WR_EVENTS[idx][0]:-Infinity;
   var rec=SETS.official_no_lions.rows.map(function(i){return M[i];}).filter(function(m){return m[0]>start&&m[0]<=end;});
   setText('recent-label','Archive matches in this update window');
-  document.getElementById('k-recent').innerHTML=rec.map(function(m){return '<li><span>'+shortDate(m[0])+'</span> '+esc(nameAt(m[1],m[0]))+' <b>'+m[3]+'–'+m[4]+'</b> '+esc(nameAt(m[2],m[0]))+'</li>';}).join('')+
+  document.getElementById('k-recent').innerHTML=rec.map(recentResult).join('')+
     '<li class="dnote">Archive context, not verified attribution of World Rugby’s exchange. Other matches or corrections may contribute.</li>';
   showRankCount();setText('asat-date',pretty(S.day));document.getElementById('datebox').value=dayToISO(S.day);document.getElementById('slider').value=S.day;document.getElementById('slider').setAttribute('aria-valuetext',pretty(S.day));
   setText('rulenote','World Rugby’s actual positions and ratings. Latest available snapshot: '+(now.snapshot===null?'none':pretty(now.snapshot))+'. '+(selectedMilestone&&selectedMilestone.target===S.day?'Update Δ compares with the saved match-date table for the selected milestone.':'Update Δ compares the latest changed snapshot with its predecessor.')+' No intermediate match ratings are invented.'+((D.official.missing_dates||[]).length?' Weekly backfill is incomplete; the timeline uses saved snapshots.':'')+(now.snapshot!==null&&S.day-now.snapshot>7?' Warning: this snapshot is more than a week older than your selected date.':''));

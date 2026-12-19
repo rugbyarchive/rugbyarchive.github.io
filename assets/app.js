@@ -374,10 +374,11 @@ function sortView() {
 
 // -------------------------------------------------------------- analysis
 function analyse(view) {
-  var played = view.length, won = 0, drawn = 0, lost = 0, pf = 0, pa = 0;
+  var played = view.length, awards = 0, won = 0, drawn = 0, lost = 0, pf = 0, pa = 0;
   var bigWin = null, bigLoss = null, highest = null;
   for (var k = 0; k < view.length; k++) {
     var r = ROWS[view[k]];
+    if (unplayedAward(r)) awards++;
     var sc = myScores(r), mine = sc[0], theirs = sc[1];
     pf += mine; pa += theirs;
     var diff = mine - theirs;
@@ -406,7 +407,7 @@ function analyse(view) {
   var form = chrono.slice(-30).map(function (i) { return outcome(ROWS[i]); });
 
   return {
-    played: played, won: won, drawn: drawn, lost: lost, pf: pf, pa: pa,
+    played: played, awards: awards, won: won, drawn: drawn, lost: lost, pf: pf, pa: pa,
     bigWin: bigWin, bigLoss: bigLoss, highest: highest,
     first: chrono.length ? ROWS[chrono[0]] : null,
     last: chrono.length ? ROWS[chrono[chrono.length - 1]] : null,
@@ -2165,7 +2166,9 @@ function renderAnalysis(a) {
   }
 
   document.getElementById("wdl-label").textContent =
-    "Played / Won / Drawn / Lost — from " + persp + "'s point of view";
+    (a.awards ? "Results" : "Played") + " / Won / Drawn / Lost — from " + persp + "'s point of view" +
+    (a.awards ? " · " + fmtNum(a.awards) + " awarded without play" : "");
+  document.querySelector("#k-played + span").textContent = a.awards ? "results" : "played";
   document.getElementById("result-label").textContent =
     "Result (" + persp + ")";
 
@@ -2275,7 +2278,7 @@ function refresh() {
     };
   }
   window.FilterCharts.render({team:perspectiveName()||null,from:S.yearFrom,to:S.yearTo,stats:a,
-    rows:view.map(function(i){var r=ROWS[i],sc=myScores(r);return {date:r[F.date],review:chartReview(r),pf:sc[0],pa:sc[1],archiveRank:r[r[F.home]===perspectiveIndex()?F.away_rank_before:F.home_rank_before],worldRank:r[F.wr_available]?r[r[F.home]===perspectiveIndex()?F.away_wr_rank:F.home_wr_rank]:null};}),
+    rows:view.map(function(i){var r=ROWS[i],sc=myScores(r);return {date:r[F.date],review:chartReview(r),award:unplayedAward(r),pf:sc[0],pa:sc[1],archiveRank:r[r[F.home]===perspectiveIndex()?F.away_rank_before:F.home_rank_before],worldRank:r[F.wr_available]?r[r[F.home]===perspectiveIndex()?F.away_wr_rank:F.home_wr_rank]:null};}),
     open:function(from,to){S.yearFrom=from;S.yearTo=to;syncControls();refresh();}
   });
   writeHash();
