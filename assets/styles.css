@@ -2354,9 +2354,15 @@ html[data-theme='terminal'] {
   flex-wrap: wrap;
   overflow-wrap: anywhere;
   border-color: var(--loss);
-  color: var(--loss);
+  color: var(--ink);
   cursor: default;
 }
+.fchip.warn a,
+.fchip.warn a:visited,
+.fchip.warn .linkbtn {
+  color: var(--t-accent);
+}
+.fchip.warn [type="button"].linkbtn,
 .fchip.warn a {
   display: inline-flex;
   align-items: center;

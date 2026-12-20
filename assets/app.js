@@ -1768,12 +1768,17 @@ function renderTable() {
 function dismissMatchLink(i) {
   var id = matchFromHash();
   if (id === null || i < 0 || rowForExcel(id) !== i) return;
+  clearMatchNotice();
   var rest = location.hash.slice(1).split('&').filter(function (part) {
     return part && part.slice(0, 6) !== 'match=';
   }).join('&');
   history.replaceState(history.state, '', location.pathname + location.search + (rest ? '#' + rest : ''));
 }
 function toggleRow(i, force) {
+  if (force === undefined) {
+    var notice = document.querySelector('#chipset [data-pending-match]');
+    if (notice && notice.dataset.pendingMatch === ROWS[i][F.match_id]) clearMatchNotice();
+  }
   if (force === undefined && window.__MOBILE_MATCH_OPEN) {
     window.__MOBILE_MATCH_OPEN(i); return;
   }
@@ -1952,17 +1957,22 @@ function loadLegacyLinks() {
     if (!window.RUGBY_LEGACY_MATCH_IDS || !window.RUGBY_MATCH_ID_ALIASES) throw new Error('Older match links could not load');
   });
 }
+function clearMatchNotice() {
+  var notice = document.querySelector('#chipset .fchip.warn');
+  if (!notice) return;
+  notice.remove();
+  if (!document.querySelector('#chipset [data-chip]')) document.getElementById('chipbar').hidden = true;
+}
 function openLinkedMatch(raw, retry) {
   var request = ++linkedRequest;
   var wanted = matchFromHash(raw);
-  var warn = document.querySelector(".fchip.warn");
-  if (warn && !retry) warn.remove();
+  if (!retry) clearMatchNotice();
   if (wanted === null) return;
   function open() {
     var focused = retry && document.activeElement === retry;
-    if (retry) retry.parentNode.remove();
+    if (retry) clearMatchNotice();
     if (rowForExcel(wanted) >= 0 && gotoMatch(wanted)) return;
-    notFoundMatch(wanted);
+    showMatchNotice(wanted);
     var status = document.querySelector('.fchip.warn');
     if (focused && status) {
       status.tabIndex = -1;
@@ -1980,8 +1990,15 @@ function openLinkedMatch(raw, retry) {
     retry.setAttribute('aria-disabled', 'true');
     retry.previousElementSibling.textContent = 'Looking up the older match link… ';
   }
+  var lookupHash = location.hash;
+  var lookupMode = window.FilterCharts.chartState().mode;
   loadLegacyLinks().then(function () {
     if (request !== linkedRequest || matchFromHash() !== wanted) return;
+    // A slow first lookup must not pull someone out of a new search or chart.
+    if (!retry && (location.hash !== lookupHash || window.FilterCharts.chartState().mode !== lookupMode)) {
+      showMatchNotice(wanted);
+      return;
+    }
     if (retry && !retry.isConnected) return;
     if (retry && document.activeElement !== retry && document.activeElement !== start &&
         rowForExcel(wanted) >= 0) {
@@ -2011,7 +2028,7 @@ function openLinkedMatch(raw, retry) {
   });
 }
 
-function notFoundMatch(excelRow) {
+function showMatchNotice(excelRow) {
   var bar = document.getElementById("chipbar");
   var set = document.getElementById("chipset");
   if (!bar || !set) return;
@@ -2023,12 +2040,28 @@ function notFoundMatch(excelRow) {
     return;
   }
   var linkedIndex = rowForExcel(excelRow);
+  if (linkedIndex >= 0 && view.indexOf(linkedIndex) >= 0) {
+    var available = document.createElement('span');
+    available.className = 'fchip warn';
+    available.setAttribute('role', 'status');
+    available.dataset.pendingMatch = ROWS[linkedIndex][F.match_id];
+    available.textContent = 'The linked match is now in your results. ';
+    var show = document.createElement('button');
+    show.type = 'button';
+    show.className = 'linkbtn';
+    show.textContent = 'Show linked match';
+    show.addEventListener('click', function () { openLinkedMatch(); });
+    available.appendChild(show);
+    set.appendChild(available);
+    return;
+  }
   set.insertAdjacentHTML("beforeend",
     '<span class="fchip warn" role="status">The linked match (' +
     esc(excelRow) + (linkedIndex < 0
       ? ") was not found in the archive. Check the match link.</span>"
       : ') is hidden by your current filters. <a href="#match=' +
         encodeURIComponent(ROWS[linkedIndex][F.match_id]) + '">Show match without filters</a></span>'));
+  if (linkedIndex >= 0) set.lastElementChild.dataset.pendingMatch = ROWS[linkedIndex][F.match_id];
 }
 
 function setText(id, v) { document.getElementById(id).textContent = v; }
@@ -2164,12 +2197,26 @@ function renderChips() {
   var bar = document.getElementById("chipbar");
   var set = document.getElementById("chipset");
   if (!bar || !set) return;
+  // Removing a filter redraws the chips. Keep an unresolved match available
+  // without reopening a dismissed match or stealing focus from the search.
+  var pending = set.querySelector('.fchip.warn');
   bar.hidden = !list.length;
   set.innerHTML = list.map(function (f, n) {
     return '<button type="button" class="fchip" data-chip="' + n + '"' +
       ' aria-label="Remove filter: ' + esc(f.label) + '">' + esc(f.label) +
       ' <span class="x" aria-hidden="true">×</span></button>';
   }).join("");
+  if (pending) {
+    var match = matchFromHash();
+    var index = match === null ? -1 : rowForExcel(match);
+    if (match !== null && !pending.hasAttribute('data-pending-match')) {
+      // Keep an in-flight retry attached to the same button and request.
+      set.appendChild(pending);
+      bar.hidden = false;
+    } else if (index >= 0 && ROWS[index][F.match_id] === pending.dataset.pendingMatch) {
+      showMatchNotice(match);
+    }
+  }
 }
 
 function renderAnalysis(a) {
@@ -2644,6 +2691,30 @@ function init() {
     toggleRow(+btn.getAttribute("data-exp"));
   });
 
+  // A repaint while Space is down replaces the focused button. The new
+  // button gets keyup but the browser never activates the removed one.
+  var heldExpander = null;
+  bodyEl.addEventListener('keydown', function (event) {
+    if (event.key !== ' ' || event.repeat) return;
+    heldExpander = !event.defaultPrevented && !event.altKey && !event.ctrlKey &&
+      !event.metaKey && event.target.matches('button[data-exp]') ? event.target : null;
+  });
+  window.addEventListener('blur', function () { heldExpander = null; });
+  document.addEventListener('focusin', function (event) {
+    if (heldExpander && event.target.id !== heldExpander.id) heldExpander = null;
+  });
+  document.addEventListener('keyup', function (event) {
+    if (event.key !== ' ' || !heldExpander) return;
+    var original = heldExpander;
+    heldExpander = null;
+    if (original.isConnected || event.defaultPrevented || document.activeElement !== event.target ||
+        !event.target.matches('button[data-exp]') || !bodyEl.contains(event.target) ||
+        event.target.id !== original.id || event.target.dataset.exp !== original.dataset.exp ||
+        event.target.getAttribute('aria-expanded') !== original.getAttribute('aria-expanded')) return;
+    event.preventDefault();
+    event.target.click();
+  });
+
   /* The heading cells are real <button>s now, so Enter and Space work without
      a keydown handler of their own; the click listener catches both. */
   head.addEventListener("click", function (e) {
@@ -2757,7 +2828,11 @@ function init() {
     if (restoreFocus) {
       var remaining = document.querySelectorAll('#chipset [data-chip]');
       if (remaining.length) remaining[Math.min(chipIndex,remaining.length-1)].focus({preventScroll:true});
-      else focusCurrentResults(true);
+      else {
+        var show = document.querySelector('#chipset [data-pending-match] button');
+        if (show) show.focus();
+        else focusCurrentResults(true);
+      }
     }
   });
   document.getElementById("chipclear").addEventListener("click", function () {
@@ -3039,6 +3114,8 @@ window.addEventListener("hashchange", function () {
   const fromCoverage = saved?.kind === 'coverage' && saved.url === location.href;
   var raw = location.hash;
   if (!readHash(raw)) { writeHash(); return; }
+  // This is a new navigation. The new link handles its own lookup and focus.
+  clearMatchNotice();
   syncControls();
   refresh();
   restoreFilterLayout();
@@ -3242,6 +3319,8 @@ window.__ARCHIVE = {
   },
   dismissMatchLink: dismissMatchLink,
   linkedRow: function () {
+    // Rotating a phone must not accept the invitation to open a match.
+    if (document.querySelector('#chipset [data-pending-match]')) return -1;
     var i = rowForExcel(matchFromHash());
     return view.indexOf(i) >= 0 ? i : -1;
   },

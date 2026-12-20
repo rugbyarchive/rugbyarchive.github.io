@@ -23,7 +23,12 @@ const id = 'ENG-NZL-2019-10-26-001', old = 'AUS-RSA-2021-09-12-001', corrected =
       const start=base+'index.html?via=share'+hash;
       const panel=p.locator(phone?'dialog.mobile-match[open]':'#tablebody .drawer:visible').first();
       const warn=p.locator('.fchip.warn'), action=warn.getByRole('link',{name:'Show match without filters'});
-      const row=p.locator('#exp-'+expected);
+      // Compare the live button and focus in one DOM read. Async evidence
+      // can replace a button between locator resolution and evaluation.
+      const focused=()=>p.evaluate(key=>{
+        const row=document.getElementById('exp-'+key);
+        return !!row && row.isConnected && row===document.activeElement;
+      },expected);
       await p.goto(start,{waitUntil:'domcontentloaded'});
       if(width===700) await warn.getByRole('button',{name:'Try again'}).tap();
       await action.waitFor({state:'visible'});
@@ -54,12 +59,12 @@ const id = 'ENG-NZL-2019-10-26-001', old = 'AUS-RSA-2021-09-12-001', corrected =
       if (phone) {
         await p.getByRole('button',{name:'Back to matches'}).tap();
       } else {
-        assert(await row.evaluate(el=>el===document.activeElement));
+        assert(await focused());
         await p.keyboard.press('Space');
       }
       await panel.waitFor({state:'hidden'});
       await p.waitForTimeout(400);
-      assert(await row.evaluate(el=>el===document.activeElement));
+      assert(await focused());
       assert(p.url().endsWith('?via=share'));
       await p.goBack();
       await action.waitFor({state:'visible'});
