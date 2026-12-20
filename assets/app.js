@@ -2002,9 +2002,9 @@ function openLinkedMatch(raw, retry) {
     if (retry && !retry.isConnected) return;
     if (retry && document.activeElement !== retry && document.activeElement !== start &&
         rowForExcel(wanted) >= 0) {
-      retry.previousElementSibling.textContent = 'Match found. ';
-      retry.textContent = 'Open match';
-      retry.removeAttribute('aria-disabled');
+      // Respect the current filters when the reader has moved on.
+      clearMatchNotice();
+      showMatchNotice(wanted);
       return;
     }
     open();
@@ -2017,7 +2017,7 @@ function openLinkedMatch(raw, retry) {
       var warning = document.createElement('span'); warning.className = 'fchip warn';
       warning.setAttribute('role', 'status');
       warning.appendChild(document.createElement('span'));
-      retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Try again';
+      retry = document.createElement('button'); retry.type = 'button'; retry.className = 'linkbtn'; retry.textContent = 'Try again';
       retry.addEventListener('click', function () {
         if (!retry.hasAttribute('aria-disabled')) openLinkedMatch(undefined, retry);
       });
