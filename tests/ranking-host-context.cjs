@@ -117,11 +117,49 @@ const fs = require('node:fs/promises');
         'KEN-UGA-2025-07-08-001',
       ]);
       await check(p, 'source=world&date=2021-07-19', [], true);
+      await p.emulateMedia({ reducedMotion: 'no-preference' });
+      await check(
+        p,
+        'source=archive&date=2025-07-19&unit=calendar-day&find=Uganda',
+        [
+          'KEN-UGA-2025-07-08-001',
+          'MAR-UGA-2025-07-13-001',
+          'CIV-UGA-2025-07-19-001',
+        ],
+      );
+      const play = p.locator('#play');
+      if (!(await play.isVisible()))
+        await p.locator('#time-travel-toggle').click();
+      const links = p.locator('#rulenote a');
+      await links.first().evaluate((link) => {
+        const panel = link.closest('details');
+        if (panel) panel.open = true;
+      });
+      const initialDay = await p.evaluate(() => window.__TM.state().day);
+      for (const target of [links.first(), links.last()]) {
+        await play.click();
+        assert.equal(await play.getAttribute('aria-pressed'), 'true');
+        await target.focus();
+        assert.equal(await play.getAttribute('aria-pressed'), 'false');
+        await p.keyboard.press('ArrowRight');
+        assert(await target.evaluate((a) => a === document.activeElement));
+        assert.equal(
+          await p.evaluate(() => window.__TM.state().day),
+          initialDay,
+        );
+      }
+      await play.click();
+      await p.waitForFunction((d) => window.__TM.state().day > d, initialDay);
+      await play.click();
+      assert.equal(await play.getAttribute('aria-pressed'), 'false');
+      await links.last().press('Enter');
+      await p.waitForURL('**/index.html#match=CIV-UGA-2025-07-19-001');
+      await p.waitForFunction(() => !!window.__ARCHIVE);
       await p.close();
     }
     assert.deepEqual(errors, []);
     console.log(
-      'Passed 16 ranking link cases and 10 CSV checks across two widths.',
+      'Passed 16 ranking link cases and 10 CSV checks plus replay focus, restart and activation across two widths.',
     );
   } finally {
     await browser.close();

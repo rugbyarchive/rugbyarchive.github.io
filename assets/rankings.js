@@ -984,7 +984,11 @@ function init() {
   window.addEventListener("resize", paint);
   var travel = document.getElementById('time-travel-toggle');
   var lastFocused = document.activeElement;
-  document.addEventListener('focusin', function (event) { lastFocused = event.target; });
+  document.addEventListener('focusin', function (event) {
+    lastFocused = event.target;
+    // Each replay step rebuilds these links. Pause before it removes the focused one.
+    if (timer && event.target.closest('#rulenote a')) stop();
+  });
   travel.addEventListener('click', function () {
     var open = travel.getAttribute('aria-expanded') !== 'true';
     setTimeTravelOpen(open);
