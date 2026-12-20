@@ -39,6 +39,7 @@ const path = require('node:path');
       'filtered-link',
       'link-recovery',
       'link-retry',
+      'filtered-back',
       'expanded-discovery',
       'data-check-notes',
       'filter-groups',

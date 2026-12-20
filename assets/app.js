@@ -1878,13 +1878,14 @@ function rememberReturn(link) {
   if (!link) return;
   const report = link.matches('.report-link');
   const coverage = link.closest('#selection-coverage');
+  const recovery = link.closest('#chipset [data-pending-match]');
   const navigation = link.closest('.mainnav,.mobile-nav');
-  if (!report && !coverage && !navigation) return;
+  if (!report && !coverage && !recovery && !navigation) return;
   const chart = window.FilterCharts?.chartState?.();
   if (navigation && (chart?.mode !== 'charts' || link.hasAttribute('aria-current'))) return;
   const archiveReturn = {
     url: location.href, source: link.href, chart,
-    kind: report ? 'report' : coverage ? 'coverage' : 'navigation'
+    kind: report ? 'report' : coverage ? 'coverage' : recovery ? 'recovery' : 'navigation'
   };
   try {
     history.replaceState({ ...history.state, archiveReturn }, '');
@@ -1899,7 +1900,7 @@ document.addEventListener('click', event => {
 });
 window.addEventListener('pageshow', event => {
   const saved = history.state?.archiveReturn;
-  if (!saved) return;
+  if (!saved || saved.kind === 'recovery') return;
   try {
     const state = { ...history.state };
     delete state.archiveReturn;
@@ -3111,7 +3112,9 @@ window.addEventListener("hashchange", function () {
   // A link to a match in this document changes just the fragment.
   // Returning to its search does not fire pageshow.
   const saved = history.state?.archiveReturn;
-  const fromCoverage = saved?.kind === 'coverage' && saved.url === location.href;
+  const returning = saved?.url === location.href;
+  const fromCoverage = returning && saved.kind === 'coverage';
+  const fromRecovery = returning && saved.kind === 'recovery';
   var raw = location.hash;
   if (!readHash(raw)) { writeHash(); return; }
   // This is a new navigation. The new link handles its own lookup and focus.
@@ -3120,12 +3123,15 @@ window.addEventListener("hashchange", function () {
   refresh();
   restoreFilterLayout();
   openLinkedMatch(raw);
-  if (fromCoverage) {
+  if (fromCoverage || fromRecovery) {
     const url = location.href;
     requestAnimationFrame(() => {
       if (location.href !== url || document.activeElement !== document.body) return;
-      const link = document.querySelector('#selection-coverage:not([hidden]) a');
+      const link = document.querySelector(fromRecovery
+        ? '#chipset [data-pending-match] a'
+        : '#selection-coverage:not([hidden]) a');
       if (link?.href !== saved.source || !link.getClientRects().length) return;
+      if (fromRecovery && saved.chart?.mode === 'charts') window.FilterCharts.restoreChart(saved.chart);
       link.focus({preventScroll:true});
       link.scrollIntoView({block:'nearest',inline:'nearest'});
     });
