@@ -230,6 +230,8 @@
     var actionBar = focused && focused.closest('.results > .tablebar .tablebar-right');
     var action = actionBar && focused.matches('#expandall, #export, .export-help');
     var wasSummary = actionBar && focused.matches('.mobile-group > summary');
+    var rankSearch = document.activeElement.matches('.tmoptions #f-find, .mobile-rank-tools #f-find');
+    var rankJump = document.activeElement.matches('.mobile-rank-tools button[aria-controls="tablewrap"]');
     var wasNav=focused&&focused.closest('.mainnav,.static-menu');
     var href=wasNav&&focused.getAttribute('href');
     if(stop){stop.abort();while(undo.length)undo.pop()();stop=null;}
@@ -250,6 +252,12 @@
       focused.focus();
     }else if(wasSummary && !mq.matches){
       $('#expandall').focus();
+    }else if(rankSearch && focused.isConnected){
+      var options = focused.closest('details.tmoptions');
+      if (options) options.open = true;
+      focused.focus();
+    }else if(rankJump && !mq.matches){
+      $('#tablewrap').focus();
     }else if(wasNav){
       var nav=$(mq.matches?'.mobile-nav':'.mainnav');
       var target=nav&&Array.from(nav.querySelectorAll('a')).find(function(a){return a.getAttribute('href')===href;});
