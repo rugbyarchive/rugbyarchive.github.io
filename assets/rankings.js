@@ -495,6 +495,13 @@ function refresh() {
   if (wartime) {
     note.textContent += ' Wartime interruption: the four-year inactivity filter can remove highly rated sides, produce unusual leaders or leave no active teams. A displayed leader is not a claim of wartime sporting supremacy. Choose Show all to inspect retained ratings.';
   }
+  if (S.day >= isoToDay('2025-07-08') && S.day <= isoToDay('2025-07-21')) {
+    var hostLink = document.createElement('a');
+    hostLink.href = 'about.html#host-allowance';
+    hostLink.textContent = 'Why Uganda receives home advantage when listed second';
+    note.appendChild(document.createTextNode(' '));
+    note.appendChild(hostLink);
+  }
   showRankingReviews(now.cursor);
   syncTimeline(now.cursor-1);
 
