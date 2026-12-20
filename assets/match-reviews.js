@@ -5,6 +5,15 @@
 /* The comparison is valid only while the archive still holds these values.
    Keep historical changes in the data pipeline. Remove resolved entries. */
 var reviewByMatch = {
+  "SLE-GIN-2023-12-17-001": {
+    "dateUnderReview": true,
+    "current": ["Sierra Leone", "Guinea", 0, 49, "National Stadium", "Bo", "Sierra Leone"],
+    "pressOnly": true,
+    "evidenceOnly": true,
+    "title": "Winner and date under review",
+    "note": "This result counts as a Guinea win in the archive totals and rankings. Both teams have been credited with the win in different reports. The date may be one day later.",
+    "exportNote": "Winner and date under review. Guinea is credited with the 49–0 win on 17 December 2023. Rugby International credits Sierra Leone. Another listing gives 18 December."
+  },
   "BMU-GUY-1994-05-15-001": {
     "dateUnderReview": true,
     "current": [
@@ -532,6 +541,12 @@ function dateContext(teams, from, to, accepts) {
   if ((!from && !to) || (!teams.length && from !== to)) return [];
   if (!alternativeDates) {
     alternativeDates = [
+      {
+        target: 'SLE-GIN-2023-12-17-001',
+        date: '2023-12-18',
+        text: 'An earlier listing gives 18 December for Sierra Leone v Guinea in Bo. The Roon Ba and Rugby International both give 17 December but disagree about the winner. The archive counts one match on 17 December.',
+        label: 'View the disputed 17 December result'
+      },
       {
         target: 'PRT-WAL-1994-05-18-001',
         date: '1994-05-17',

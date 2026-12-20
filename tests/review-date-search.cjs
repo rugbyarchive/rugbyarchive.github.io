@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const base=process.env.SITE_URL, before=!!process.env.CHECK_OLD_DATE_SEARCH;
 const cases=[
+ ['Sierra Leone','Guinea','2023-12-18','2023-12-17','SLE-GIN-2023-12-17-001'],
  ['Portugal','Wales','1994-05-17','1994-05-18','PRT-WAL-1994-05-18-001'],
  ['Fiji','Tonga','1988-06-01','1988-05-31','FJI-TON-1988-05-31-001']
 ];
@@ -27,7 +28,7 @@ const cases=[
     const link=box.locator('a');
     assert.equal(await link.count(),1);
     assert.equal(await link.getAttribute('href'),'index.html#match='+id);
-    assert((await box.innerText()).includes('World Rugby'));
+    assert((await box.innerText()).includes(id==='SLE-GIN-2023-12-17-001'?'Rugby International':'World Rugby'));
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    };
    for(const [a,b,day,stored,id]of cases){
@@ -91,7 +92,7 @@ const cases=[
     }
    }
    assert.deepEqual(errors,[]);
-   console.log(before?'BEFORE':'PASS',width,theme,'two disputed dates, date range, both team orders, filters, downloads and comparisons');
+   console.log(before?'BEFORE':'PASS',width,theme,'three disputed dates, date range, both team orders, filters, downloads and comparisons');
    await p.close();
   }
  }finally{await b.close();}

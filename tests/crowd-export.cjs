@@ -42,6 +42,11 @@ async function check(browser, width, theme) {
   }
   const one = (tag, team, opp, d) => download(tag, { team, opp, dateFrom: d, dateTo: d });
   const chile = () => ['Chile', 'Romania', '2025-07-05'];
+  assert.match(await one('winnipeg-opener','Tonga','Portugal','2026-07-18'), /TON-PRT-2026-07-18-001 — More than 4,000/);
+  assert.match(await one('winnipeg-main','Canada','Zimbabwe','2026-07-18'), /CAN-ZWE-2026-07-18-001 — 6,712/);
+  assert.match(await one('range','Ukraine','Turkey','2026-09-26'), /UKR-TUR-2026-09-26-001 — 50–75/);
+  await page.evaluate(() => { RUGBY_DATA.crowd_labels['TON-PRT-2026-07-18-001'][0] = 4000; });
+  assert.doesNotMatch(await one('stale-lower-bound','Tonga','Portugal','2026-07-18'), /More than 4,000/);
   assert.match(await one('chile', ...chile()), /CHL-ROU-2025-07-05-001 — 20,000 \(estimate, reports differ\)/);
   assert.match(await one('england', 'England', 'France', '2023-03-11'), /ENG-FRA-2023-03-11-001 — 81,000 \(provisional; disputed\)/);
   assert.match(await one('zero', 'Zimbabwe', 'Zambia', '2021-06-05'), /0 \(provisional\)/);

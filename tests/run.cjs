@@ -32,6 +32,7 @@ const path = require('node:path');
       'ranking-comparison',
       'ranking-host-context',
       'ranking-note-focus', 'ranking-source-focus',
+      'result-and-crowds',
       'expanded-discovery',
       'data-check-notes',
       'filter-groups',

@@ -40,13 +40,14 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
     const d=window.RUGBY_RANKINGS,aw=new Set(d.awarded_results),set=d.sets.official_no_lions;
     const iso=n=>new Date(Date.parse(d.epoch+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
     const out=[];
-    // The seven current date disputes are additional to ambiguous source dates.
+    // The eight current date disputes are additional to ambiguous source dates.
     // Build the expected indices from fixture identities, not the UI markers.
     const disputed = new Set([
       '1988-05-31|Fiji|Tonga|16|13', '1988-06-01|Samoa|Fiji|13|16',
       '1993-05-15|Trinidad and Tobago|Bermuda|5|78',
       '1994-05-15|Bermuda|Guyana|28|3', '1994-05-16|Bermuda|Martinique|28|3',
       '1994-05-17|Bermuda|Trinidad and Tobago|78|5', '1994-05-18|Portugal|Wales|11|102',
+      '2023-12-17|Sierra Leone|Guinea|0|49',
     ]);
     const uncertain = new Set(d.uncertain_dates);
     const additions = set.rows.filter(j=>{
@@ -56,6 +57,8 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
     if(additions.length!==disputed.size)throw Error('Recheck disputed dates against the current review list');
     additions.forEach(j=>uncertain.add(j));
     const cases=[...aw].map(i=>({i,day:d.matches[i][0]}));
+    const boDay=d.matches[additions.find(j=>iso(d.matches[j][0])==='2023-12-17')][0];
+    cases.push({day:boDay-1},{day:boDay});
     for(const test of [...cases,{day:d.matches[0][0]},{day:d.matches.at(-1)[0]}]){
       const {day,i}=test;
       const date=iso(day);
@@ -78,7 +81,7 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict'),fs=
     }
     return out;
    });
-   assert.equal(tests.length,17);
+   assert.equal(tests.length,19);
    for(const v of tests){ assert.equal(v.bad,0,JSON.stringify(v));assert.equal(v.n,v.teams);assert(v.overflow<=1);assert.equal(v.sub.includes(v.total+' awarded without play'),v.total>0,JSON.stringify(v)); }
    assert.equal(tests.at(-1).total,15);
    await p.goto(new URL('rankings.html#source=world&date=2023-04-24',process.env.SITE_URL).href);

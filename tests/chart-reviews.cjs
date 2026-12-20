@@ -55,16 +55,17 @@ const base=process.env.SITE_URL, id='AUS-NZL-1929-07-06-001';
       [{team:'Australia',opp:'New Zealand',dateFrom:'1929-07-07',dateTo:'1929-12-31'},0],
       [{team:'Australia',opp:'New Zealand',yearFrom:1929,yearTo:1929,dateTo:'1929-07-05'},0],
       [{team:'USA',opp:'France',yearFrom:1920,yearTo:1920},0],
-      [{},27],
+      [{team:'Sierra Leone',opp:'Guinea',yearFrom:2023,yearTo:2023},1],
+      [{},28],
       [{team:'Australia',opp:'New Zealand',dateFrom:'1929-07-06',dateTo:'1929-07-06'},1]
     ]){
      await apply(filter);
      if('true'!==await charts.getAttribute('aria-pressed'))await charts.click();
      assert.equal(await links.count(),count,JSON.stringify(filter));
      assert.equal(await info.isVisible(),!!count);
-     if(count===27){
+     if(count===28){
       await sum.click();
-      assert.equal(new Set(await links.evaluateAll(a=>a.map(l=>l.hash))).size,27);
+      assert.equal(new Set(await links.evaluateAll(a=>a.map(l=>l.hash))).size,28);
       await checkWidth();
      }
     }

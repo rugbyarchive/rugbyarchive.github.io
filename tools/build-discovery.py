@@ -158,6 +158,9 @@ def build_match_notes(site, data, fields, reviews):
    if not re.search(r'(?<![\d,])'+re.escape(f'{attendance:,}')+r'(?![\d,])',label):
     raise ValueError('Check the attendance label against the numeric crowd for '+key)
    crowd_labels[key]=[attendance,label]
+  elif attendance is None and label and re.search(r'[0-9]',label):
+   # Keep reported limits and shared gates out of the numeric column.
+   crowd_labels[key]=[None,label]
   notes=list(extra.get('notes') or [])
   if early:
    scores=[row[fields['home_score']],row[fields['away_score']]]

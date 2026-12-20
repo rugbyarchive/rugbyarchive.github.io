@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 const source=process.env.SITE_URL, baseline=!!process.env.COLLECT_DATE_BASELINE;
-const ids=['FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01-001','TTO-BMU-1993-05-15-001','BMU-GUY-1994-05-15-001','BMU-MTQ-1994-05-16-001','BMU-TTO-1994-05-17-001','PRT-WAL-1994-05-18-001'];
+const ids=['SLE-GIN-2023-12-17-001','FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01-001','TTO-BMU-1993-05-15-001','BMU-GUY-1994-05-15-001','BMU-MTQ-1994-05-16-001','BMU-TTO-1994-05-17-001','PRT-WAL-1994-05-18-001'];
 (async()=>{
  const b=await chromium.launch({channel:'msedge',headless:true});
  const results=[];
@@ -44,12 +44,12 @@ const ids=['FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01-001','TTO-BMU-1993-05-15
  }
  const all=await page.evaluate(wanted=>{
   __ARCHIVE.reset();
-  const n=__ARCHIVE.setFilters({yearFrom:1988,yearTo:1994}).count;
+  const n=__ARCHIVE.setFilters({yearFrom:1988,yearTo:2023}).count;
   const d=RUGBY_DATA,ix=Object.fromEntries(d.fields.map((k,i)=>[k,i]));
   const rows=d.rows.filter(r=>wanted.includes(r[ix.match_id]));
   return {n,rows:rows.map(r=>[r[ix.match_id],r[ix.date_guessed]])};
  },ids);
- assert.equal(all.rows.length,7);assert(all.rows.every(x=>x[1]===0));
+ assert.equal(all.rows.length,8);assert(all.rows.every(x=>x[1]===0));
  const rows=await csv();
  const flags=ids.map(id=>rows.find(x=>x.endsWith(','+id)));
  assert(flags.every((v,i)=>v&&v.endsWith(','+expected+','+ids[i])),JSON.stringify(flags));
@@ -76,7 +76,7 @@ const ids=['FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01-001','TTO-BMU-1993-05-15
   }
   return out;
  },ids);
- assert.equal(snapshot.ranks.length,7);
+ assert.equal(snapshot.ranks.length,8);
  for(const c of snapshot.ranks){assert.equal(c.pair.length,2);assert(c.pair.every(x=>x[1]&&x[2]===!baseline),JSON.stringify(c));}
  const rank=await csv(), header=rank.find(x=>x.includes('Last result date uncertain')).split(',');
  const idx=header.indexOf('Last result date uncertain');
@@ -84,7 +84,7 @@ const ids=['FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01-001','TTO-BMU-1993-05-15
  assert(rankDates.length===2&&rankDates.every(x=>x.split(',')[idx]===expected),JSON.stringify(rankDates));
  snapshot.rankCSV=rankDates;
  assert.deepEqual(errors,[]);
- console.log('PASS',width,theme,expected,'seven disputed dates and a control, both team orders, weekdays, adjacent day, H2H and rankings');
+ console.log('PASS',width,theme,expected,'eight disputed dates and a control, both team orders, weekdays, adjacent day, H2H and rankings');
  results.push(snapshot);await page.close();
  }
  if(baseline)fs.writeFileSync(process.env.COLLECT_DATE_BASELINE,JSON.stringify(results,null,2));

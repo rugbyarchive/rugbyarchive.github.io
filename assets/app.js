@@ -973,6 +973,11 @@ function reviewHTML(r) {
       '<li><a href="https://ferugby.es/wp-content/uploads/2020/03/Bolet%C3%ADn-0-02-10-1994.pdf#page=15" target="_blank" rel="noopener noreferrer">Spanish federation bulletin, France tour (PDF, page 15)</a></li></ul>' +
       '<p class="dnote">Rothmans Rugby Union Yearbook 1994–95, pages 21 and 76, and 1995–96, pages 70–73.</p></section>';
   }
+  // The evidence section already compares these sources and links to each report.
+  if (item.evidenceOnly) {
+    return '<section class="dgroup wide match-review"><h4>' + esc(item.title) + '</h4>' +
+      '<p class="dnote">' + esc(item.note) + '</p></section>';
+  }
   var key = item.source ? encodeURIComponent(item.source) : "";
   var related = item.related ? '<li><a href="index.html#match=' + encodeURIComponent(item.related) +
     '">Compare with ' + esc(reviewByMatch[item.related].current[0]) + '</a></li>' : '';
@@ -3089,7 +3094,7 @@ function exportCSV() {
   function selectedCrowd(id, expected) {
     var i = rowForExcel(id);
     var selected = i >= 0 && view.indexOf(i) >= 0 && ROWS[i][F.attendance] === expected;
-    if (selected && expected != null) describedCrowds.add(id);
+    if (selected) describedCrowds.add(id);
     return selected;
   }
   if (selectedCrowd('BHR-JOR-2025-05-23-001', 2000)) {
@@ -3142,11 +3147,17 @@ function exportCSV() {
   if (selectedCrowd('ROU-CAN-2024-11-16-001', null)) {
     details.push(['Bucharest crowd', 'Romania v Canada on 16 November 2024 drew more than 4,500 spectators. The exact figure is unknown.']);
   }
-  if (selectedCrowd('JPN-URY-2024-11-16-001', null) || selectedCrowd('USA-TON-2024-11-16-001', null)) {
+  var chamberyJapan = selectedCrowd('JPN-URY-2024-11-16-001', null);
+  var chamberyUSA = selectedCrowd('USA-TON-2024-11-16-001', null);
+  if (chamberyJapan || chamberyUSA) {
     details.push(['Chambéry crowd', 'The city reported 6,000 spectators for the double-header on 16 November 2024. Separate figures for Japan v Uruguay and USA v Tonga are unknown.']);
   }
-  if (view.some(function (n) { return ROWS[n][F.attendance] != null; })) {
-    var crowdNote = 'Attendance may include estimates. See match details for sources and uncertainty.';
+  // Report ranges and shared gates as notes even when every exact crowd is blank.
+  var hasCrowds = view.some(function (n) { return ROWS[n][F.attendance] != null; });
+  if (hasCrowds || D.crowd_labels) {
+    var crowdNote = hasCrowds
+      ? 'Attendance may include estimates. See match details for sources and uncertainty.'
+      : 'No individual attendance figure is available. See match details for the reported context.';
     // Keep the shared figure attached to one fixture in numeric exports.
     var osaka = rowForExcel('FJI-JPN-2024-09-21-001');
     if (osaka >= 0 && view.indexOf(osaka) >= 0 && ROWS[osaka][F.attendance] === 14437 &&
@@ -3154,7 +3165,7 @@ function exportCSV() {
       describedCrowds.add('FJI-JPN-2024-09-21-001');
       crowdNote += ' The 14,437 listed for Fiji v Japan on 21 September 2024 covers both matches at Hanazono.';
     }
-    // Only use labels generated for this match and this numeric attendance.
+    // A null-bound label describes missing attendance and cannot supply a number.
     // A missing lookup (older dataset) still leaves the general warning.
     var selectedNotes = [];
     if (D.crowd_labels) view.forEach(function (n) {
@@ -3169,7 +3180,7 @@ function exportCSV() {
     } else if (selectedNotes.length) {
       details.push([selectedNotes.length === 1 ? 'Attendance note' : 'Attendance notes', selectedNotes.join('; ')]);
     }
-    details.push(['Crowd figures', crowdNote]);
+    if (hasCrowds || selectedNotes.length) details.push(['Crowd figures', crowdNote]);
   }
   if (SC && view.some(function (n) { return ROWS[n][F.date] < (SC.comparison_from || '1891-01-01'); })) {
     details.push(['Early scores', 'Before 1891, recorded figures may represent goals, points or a result marker. See the match details for the scoring unit and disputed results.']);
