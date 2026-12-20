@@ -151,10 +151,23 @@
     var rivalry=$('#rivalry');
     if(rivalry){
       var links=add(rivalry,make('div','mobile-jumps'));rivalry.prepend(links);
-      var meetings=$('#meetwrap');var go=add(links,button('View meetings',function(){jump(meetings);}));
+      var meetings=$('#meetwrap');var go=add(links,button('View meetings',function(){
+        meetings.focus({preventScroll:true});
+        jump(meetings);
+      }));
+      go.setAttribute('aria-controls','meetwrap');
       function meetingCount(){var n=$('#meetcount').textContent;go.textContent='View '+n+(n==='1'?' meeting':' meetings');}
-      var mo=new MutationObserver(meetingCount);mo.observe($('#meetcount'),{childList:true});undo.push(function(){mo.disconnect();});meetingCount();
-      var back=add(rivalry,button('Back to comparison',function(){jump($('.h2h .pickbar'));}));$('#meethead').before(back);
+      // Date changes replace the count itself. Observe its stable heading.
+      var mo=new MutationObserver(meetingCount);
+      mo.observe($('#meetcount').parentElement,{childList:true,subtree:true,characterData:true});
+      undo.push(function(){mo.disconnect();});
+      meetingCount();
+      var back=add(rivalry,button('Back to comparison',function(){
+        $('#f-a').focus({preventScroll:true});
+        jump($('.h2h .pickbar'));
+      }));
+      back.setAttribute('aria-controls','f-a');
+      $('#meethead').before(back);
       var hint=add(rivalry,make('p','mobile-table-hint','Open a match for venue, statistics and sources. Home and away follow the listed fixture.'));$('#meethead').before(hint);
     }
     var context = $('#tmcontext'), rules = $('#rulenote');
@@ -231,6 +244,8 @@
     var action = actionBar && focused.matches('#expandall, #export, .export-help');
     var wasSummary = actionBar && focused.matches('.mobile-group > summary');
     var rankSearch = document.activeElement.matches('.tmoptions #f-find, .mobile-rank-tools #f-find');
+    var comparisonTarget = document.activeElement.matches('#rivalry button[aria-controls="meetwrap"], #rivalry button[aria-controls="f-a"]')
+      ? document.activeElement.getAttribute("aria-controls") : null;
     var rankJump = document.activeElement.matches('.mobile-rank-tools button[aria-controls="tablewrap"]');
     var wasNav=focused&&focused.closest('.mainnav,.static-menu');
     var href=wasNav&&focused.getAttribute('href');
@@ -256,6 +271,8 @@
       var options = focused.closest('details.tmoptions');
       if (options) options.open = true;
       focused.focus();
+    }else if(comparisonTarget && !mq.matches){
+      document.getElementById(comparisonTarget).focus();
     }else if(rankJump && !mq.matches){
       $('#tablewrap').focus();
     }else if(wasNav){
@@ -264,6 +281,18 @@
       if(mq.matches){var menu=$('.static-menu');if(target)menu.open=true;else target=menu.querySelector('summary');}
       else if(!target&&nav)target=nav.querySelector('[aria-current="page"],a');
       if(target)target.focus({preventScroll:true});
+    }
+    // Zoom or rotation can leave the focused meetings region off screen
+    // after the chart and controls reflow. Respect a subsequent focus change.
+    var result = document.activeElement;
+    if (result && result.matches('#meetwrap, .h2h #f-a, .h2h #f-b')) {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (document.activeElement !== result || !result.getClientRects().length) return;
+          var rect = result.getBoundingClientRect();
+          if (rect.top >= innerHeight || rect.bottom <= 0) result.scrollIntoView({block:'nearest'});
+        });
+      });
     }
   }
   mq.addEventListener('change',update);update();

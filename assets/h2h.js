@@ -957,7 +957,29 @@ function paintMeetings() {
   var first=meetingOffsets?meetingIndex(Math.max(0,wrap.scrollTop-400),meetingOffsets):Math.max(0,Math.floor(wrap.scrollTop/meetRowHeight)-6);
   var last=meetingOffsets?Math.min(meetList.length,meetingIndex(wrap.scrollTop+wrap.clientHeight+600,meetingOffsets)+1):Math.min(meetList.length,first+Math.ceil(wrap.clientHeight/meetRowHeight)+12);
   var out='';for(var k=first;k<last;k++)out+=meetingRowHTML(k,phone);
-  body.style.transform='translateY('+(meetingOffsets?meetingOffsets[first]:first*meetRowHeight)+'px)';body.innerHTML=out;
+  body.style.transform='translateY('+(meetingOffsets?meetingOffsets[first]:first*meetRowHeight)+'px)';
+  // Keep the focused match link connected across virtual list redraws.
+  var card=body.contains(document.activeElement) && document.activeElement.closest('.mobile-meeting');
+  if (card) {
+    var template=document.createElement('template');
+    template.innerHTML=out;
+    var fragment=template.content;
+    var replacement=phone && Array.from(fragment.children).find(function(row){
+      return row.dataset.matchId===card.dataset.matchId && row.isEqualNode(card);
+    });
+    if (replacement) {
+      while(card.previousSibling)card.previousSibling.remove();
+      while(card.nextSibling)card.nextSibling.remove();
+      while(replacement.previousSibling)body.insertBefore(fragment.firstChild,card);
+      replacement.remove();
+      body.appendChild(fragment);
+    } else {
+      wrap.focus({preventScroll:true});
+      body.replaceChildren(fragment);
+    }
+  } else {
+    body.innerHTML=out;
+  }
   window.RUGBY_TABLE(document.getElementById('meethead'),body,meetList.length,first,'Head-to-head meetings',phone);
   setTableFocus(document.getElementById('meethead'));
 }
