@@ -2631,6 +2631,17 @@ function init() {
     observeRowGeometry();
   }
   wrap.addEventListener("scroll", paint, { passive: true });
+  // Tab can leave a partially visible details button clipped at the table edge.
+  // Move just the table, leaving the page and the current row in place.
+  wrap.addEventListener("focusin", function (e) {
+    var button = e.target;
+    if (!button.matches(".expbtn:focus-visible") || wrap.scrollWidth <= wrap.clientWidth) return;
+    var rect = button.getBoundingClientRect();
+    var left = wrap.getBoundingClientRect().left + wrap.clientLeft;
+    var right = left + wrap.clientWidth;
+    if (rect.right > right) wrap.scrollLeft += Math.ceil(rect.right - right);
+    else if (rect.left < left) wrap.scrollLeft -= Math.ceil(left - rect.left);
+  });
   // Rapid Tab repeats can reach the edge of the rendered rows before the
   // browser delivers its queued scroll event. Supply the next real row now.
   // Leave Tab to the browser, including at both ends of the filtered list.
