@@ -1022,6 +1022,35 @@ var opponentPhone = matchMedia('(max-width:700px)').matches;
 function opponentSortValue(x,column){
   return [x.opp,x.st.played,x.st.won,x.st.drawn,x.st.lost,x.st.played?x.st.won/x.st.played:0,x.st.pf,x.st.pa,x.first,x.last][column];
 }
+// The card and table layouts have different controls. Keep the same rivalry
+// or the selected sort when the old control is replaced at the breakpoint.
+function resizeOpponentList() {
+  var active = document.activeElement || document.body;
+  var link = active.closest('#oppbody a[href]');
+  var href = link && link.getAttribute('href');
+  var sort = active.matches('#mobile-opp-sort, #mobile-opp-order, #opphead [data-opp-sort]');
+  renderAllOpponents();
+  var target;
+  if (href) {
+    target = Array.from(document.querySelectorAll('#oppbody a[href]')).find(function (a) {
+      return a.getAttribute('href') === href;
+    });
+  } else if (sort) {
+    target = document.querySelector(opponentPhone ? '#mobile-opp-sort' : '#opphead button.sorted');
+  }
+  if (target) target.focus();
+}
+
+// A quick resize can end in the original layout but leave its control clipped.
+// Wait for the new row and column sizes, and respect focus moving elsewhere.
+function revealOpponentControl() {
+  var target = document.activeElement;
+  if (!target || !target.matches('#opp-find, #oppbody a[href], #opphead button, #opphead select')) return;
+  requestAnimationFrame(function () {
+    if (document.activeElement !== target) return;
+    target.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'instant'});
+  });
+}
 function renderAllOpponents() {
   opponentRevision++;
   var t0 = performance.now();
@@ -1373,7 +1402,10 @@ function init() {
   window.addEventListener("resize", function () {
     paintMeetings();
     fitOpponentColumns();
-    if (opponentPhone !== matchMedia('(max-width:700px)').matches && S.a && !S.b) renderAllOpponents();
+    if (S.a && !S.b) {
+      if (opponentPhone !== matchMedia('(max-width:700px)').matches) resizeOpponentList();
+      revealOpponentControl();
+    }
     if (!document.getElementById("rivalry").hidden && S.a && S.b) {
       drawChart(analyse(meetings(teamIndexOf(S.a), teamIndexOf(S.b)), teamIndexOf(S.a)),
                 S.a, S.b);
