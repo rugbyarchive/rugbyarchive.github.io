@@ -2882,14 +2882,20 @@ html.dense .expbtn {
     font-size: 12px;
   }
   .hero-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: 8px;
     padding: 8px 0 0;
     border-left: 0;
     border-top: 1px solid var(--line-soft);
     max-width: none;
+  }
+  /* Keep the three totals together while their labels fit. */
+  .hero-stats > div {
+    flex: 1 0 calc((100% - 16px) / 3);
+    max-width: 100%;
+    overflow-wrap: break-word;
   }
   .hero-stats b {
     font-size: 18px;
@@ -5279,7 +5285,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 
 @media (max-width:700px) {
   .archive-enlarged-names #tablebody .trow.fx {
-    grid-template-columns: minmax(0,1fr) 34px !important;
+    grid-template-columns: minmax(0,1fr) 44px !important;
     grid-template-rows: auto minmax(0,1fr) auto minmax(0,1fr);
   }
   .archive-enlarged-names #tablebody .c-date { grid-area:1/1/2/2; }
