@@ -30,6 +30,7 @@ const path = require('node:path');
       'enlarged-controls',
       'control-spacing',
       'ranking-comparison',
+      'ranking-host-context',
       'expanded-discovery',
       'data-check-notes',
       'filter-groups',

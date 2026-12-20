@@ -349,9 +349,60 @@ function showRankingGaps(teamIds) {
   if (!selectedGaps.length) missingBox.open = false;
   missingBox.hidden = !selectedGaps.length;
 }
+// Short explanations for the archive's second-listed hosts. Bind by match,
+// never by a stored row or a replay position that a new match could shift.
+var hostContexts = [
+  ["TPE-THA-2011-05-07-001", "Chinese Taipei", "Thailand", "2011-05-09"],
+  ["BFA-ZWE-2021-07-18-001", "Burkina Faso", "Zimbabwe", "2021-07-19"],
+  ["ROU-ESP-2023-03-19-001", "Romania", "Spain", "2023-03-20"],
+  ["SAM-JPN-2024-09-15-001", "Samoa", "Japan", "2024-09-23"],
+  ["FJI-JPN-2024-09-21-001", "Fiji", "Japan", "2024-09-23"],
+  ["KEN-UGA-2025-07-08-001", "Kenya", "Uganda", "2025-07-21"],
+  ["MAR-UGA-2025-07-13-001", "Morocco", "Uganda", "2025-07-21"],
+  ["CIV-UGA-2025-07-19-001", "Ivory Coast", "Uganda", "2025-07-21"],
+  ["ROU-ESP-2026-03-15-001", "Romania", "Spain", "2026-03-16"]
+].map(function (entry) {
+  var id = entry[0], day = isoToDay(id.slice(-14, -4));
+  var home = TEAMS.indexOf(entry[1]), away = TEAMS.indexOf(entry[2]);
+  var steps = [];
+  SETS.official_no_lions.rows.forEach(function (row, index) {
+    var fixture = M[row];
+    if (fixture[0] === day && fixture[1] === home && fixture[2] === away) steps.push(index);
+  });
+  if (steps.length !== 1) return null;
+  return {
+    step: steps[0], until: isoToDay(entry[3]), home: home, away: away,
+    host: entry[2], url: 'index.html#match=' + id,
+    label: entry[1] + ' v ' + entry[2] + ', ' + pretty(day)
+  };
+}).filter(Boolean);
+var selectedHosts = [];
+
+function showHostContext(cursor, teamIds) {
+  selectedHosts = hostContexts.filter(function (entry) {
+    return S.source === 'archive' && rows.length > 0 && entry.step < cursor &&
+      S.day <= entry.until && (!teamIds || teamIds.has(entry.home) || teamIds.has(entry.away));
+  });
+  if (!selectedHosts.length) return;
+  var note = document.getElementById('rulenote');
+  var link = document.createElement('a');
+  link.href = 'about.html#host-allowance';
+  link.textContent = 'Why ' + selectedHosts[0].host + ' receives home advantage when listed second';
+  note.appendChild(document.createTextNode(' '));
+  note.appendChild(link);
+  selectedHosts.forEach(function (entry) {
+    var match = document.createElement('a');
+    match.href = entry.url;
+    match.textContent = entry.label;
+    note.appendChild(document.createTextNode(' · '));
+    note.appendChild(match);
+  });
+}
+
 function showRankingReviews(cursor) {
   var teamIds = S.find ? new Set(rows.map(function (row) { return row.id; })) : null;
   showRankingGaps(teamIds);
+  showHostContext(cursor, teamIds);
   var included = SETS[setKey(S.mode, S.lions)].rows;
   selectedReviews = reviewEntries.filter(function (entry) {
     var step = Number(entry.dataset.step), match = M[included[step]];
@@ -494,26 +545,6 @@ function refresh() {
   note.textContent += ' Match-detail ranks always include idle sides and precede each match in archive order; this table shows the selected date or step.';
   if (wartime) {
     note.textContent += ' Wartime interruption: the four-year inactivity filter can remove highly rated sides, produce unusual leaders or leave no active teams. A displayed leader is not a claim of wartime sporting supremacy. Choose Show all to inspect retained ratings.';
-  }
-  var listedSecondHost = '';
-  if (S.day >= isoToDay('2011-05-07') && S.day <= isoToDay('2011-05-09')) {
-    listedSecondHost = 'Thailand';
-  } else if (S.day >= isoToDay('2021-07-18') && S.day <= isoToDay('2021-07-19')) {
-    listedSecondHost = 'Zimbabwe';
-  } else if (S.day >= isoToDay('2025-07-08') && S.day <= isoToDay('2025-07-21')) {
-    listedSecondHost = 'Uganda';
-  } else if (S.day >= isoToDay('2024-09-15') && S.day <= isoToDay('2024-09-23')) {
-    listedSecondHost = 'Japan';
-  } else if ((S.day >= isoToDay('2023-03-19') && S.day <= isoToDay('2023-03-20')) ||
-             (S.day >= isoToDay('2026-03-15') && S.day <= isoToDay('2026-03-16'))) {
-    listedSecondHost = 'Spain';
-  }
-  if (listedSecondHost) {
-    var hostLink = document.createElement('a');
-    hostLink.href = 'about.html#host-allowance';
-    hostLink.textContent = 'Why ' + listedSecondHost + ' receives home advantage when listed second';
-    note.appendChild(document.createTextNode(' '));
-    note.appendChild(hostLink);
   }
   showRankingReviews(now.cursor);
   syncTimeline(now.cursor-1);
@@ -1155,6 +1186,10 @@ function exportCSV() {
     out.push(line.map(q).join(","));
   });
   var reviewMetadata = [];
+  if (S.source === 'archive') selectedHosts.forEach(function (entry) {
+    reviewMetadata.push(['Home advantage', entry.label + ' · ' + entry.host +
+      ' hosted despite being listed second. https://rugbyarchive.github.io/' + entry.url]);
+  });
   if (S.source === "archive") selectedGaps.forEach(function (gap) {
     var link = gap.el.querySelector("a");
     reviewMetadata.push(["Archive coverage", gap.el.firstChild.textContent +
