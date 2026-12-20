@@ -296,8 +296,20 @@ function paint() {
   var html = "";
   for (var k = first; k < last; k++) html += rowHTML(rows[k]);
   bodyEl.style.transform = "translateY(" + (first * ROW_H) + "px)";
+  // Repainting virtual rows can detach the focused link even on a small scroll.
+  var active = document.activeElement;
+  var team = bodyEl.contains(active) && active.getAttribute('href');
   bodyEl.innerHTML = html;
   window.RUGBY_TABLE(headEl, bodyEl, rows.length, first, 'Rankings on the selected date');
+  if (team && document.activeElement === document.body) {
+    var link = Array.from(bodyEl.querySelectorAll('.teamcell a')).find(function (a) {
+      return a.getAttribute('href') === team;
+    });
+    var row = link && link.getBoundingClientRect(), area = wrap.getBoundingClientRect();
+    // Preserve the reader's scroll when the old team has left the visible rows.
+    var inView = row && row.bottom > area.top && row.top < area.bottom;
+    (inView ? link : wrap).focus({preventScroll:true});
+  }
 }
 
 function setText(id, v) { var el = document.getElementById(id), text = String(v); if (el.textContent !== text) el.textContent = text; }
@@ -670,6 +682,9 @@ var WR = [], WR_EVENTS = [], sourceRequest = 0;
 function officialAt(day) { return window.RUGBY_SNAPSHOTS.at(WR, day); }
 function chooseSource(source, link) {
   var request = ++sourceRequest, status = document.getElementById('official-status');
+  if (status.contains(document.activeElement)) {
+    document.querySelector('#f-source [data-v="' + source + '"]').focus();
+  }
   stop(); status.hidden = true; rankingLinkBusy=source==='world'&&!WR.length;
   function apply() {
     if (request !== sourceRequest) return;
@@ -680,7 +695,8 @@ function chooseSource(source, link) {
     }
     // A source choice is a navigation. Date steps and typing continue to
     // update that entry, so Back returns to the exact view the reader left.
-    var switching = !link && S.source !== source;
+    var changedSource = S.source !== source;
+    var switching = !link && changedSource;
     rankingLinkNotice('');
     var followLatest = link ? link.day === null : S.day >= bounds()[1];
     S.source=source;S.unit=source==='world'?'snapshot':'day';calendarAnchor=null;S.cursor=null;S.compare='';S.sort='rank';S.dir=1;
@@ -694,6 +710,10 @@ function chooseSource(source, link) {
     document.querySelectorAll('#f-source button').forEach(function(b){b.classList.toggle('on',b.dataset.v===S.source);b.setAttribute('aria-pressed',String(b.dataset.v===S.source));});
     if (switching) writeRankingLink(true);
     sourceControls();refresh();
+    if (changedSource) {
+      setText('source-notice', (source === 'world' ? 'World Rugby rankings' : 'Archive rankings') +
+        ' shown for ' + shortDate(S.day) + '.');
+    }
   }
   if(source!=='world'||WR.length){apply();return;}
   status.textContent='Loading World Rugby snapshots… Archive rankings remain available.';status.hidden=false;
@@ -787,6 +807,11 @@ function syncTimeline(index){
   setText('buildinfo',official?'Official snapshots · October 2003 to '+shortDate(bounds()[1]):'Archive reconstruction · 1871 to '+shortDate(DAY_LAST));
 }
 function sourceControls(){
+  // Check focus at completion. Readers may keep using the archive while
+  // the official file loads, and a pre-2003 milestone can disappear.
+  var active = document.activeElement;
+  var idle = active.closest('#f-dormant');
+  var jump = active.closest('#jumps button');
   var official=S.source==='world',b=bounds();
   ['f-dormant'].forEach(function(id){document.getElementById(id).closest('.rule').hidden=official;});
   var unit=document.getElementById('step-unit');
@@ -795,6 +820,8 @@ function sourceControls(){
   ['datebox','slider'].forEach(function(id){var el=document.getElementById(id);el.min=id==='datebox'?dayToISO(b[0]):b[0];el.max=id==='datebox'?dayToISO(b[1]):b[1];});
   document.getElementById('sliderticks').innerHTML='';
   document.querySelectorAll('#jumps button').forEach(function(el){el.hidden=isoToDay(el.dataset.d)<b[0];});
+  if (official && idle) document.getElementById('f-find').focus();
+  if (jump && jump.hidden) document.querySelector('#timeline-milestones summary').focus();
 }
 function showRankCount() {
   setText("rowcount", numberFormatter.format(rows.length));
@@ -1001,7 +1028,7 @@ function init() {
   document.addEventListener('focusin', function (event) {
     lastFocused = event.target;
     // Each replay step rebuilds these links. Pause before it removes the focused one.
-    if (timer && event.target.closest('#rulenote a')) stop();
+    if (timer && event.target.closest('#rulenote a, #tablebody .teamcell a')) stop();
   });
   travel.addEventListener('click', function () {
     var open = travel.getAttribute('aria-expanded') !== 'true';
