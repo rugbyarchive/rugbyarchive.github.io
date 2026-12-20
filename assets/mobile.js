@@ -102,7 +102,21 @@
         if(!panel.open)return;
         panel.close();document.body.classList.remove('mobile-modal-open');
         if(clearLink&&activeRow!==null){var linked=window.__ARCHIVE.linkedRow();if(linked===activeRow){var params=new URLSearchParams(location.hash.slice(1));params.delete('match');history.replaceState(null,'',location.pathname+location.search+(params.toString()?'#'+params.toString():''));}}
-        if(position){$('#tablewrap').scrollTop=position.table;window.scrollTo(position.x,position.y);var trigger=$('#tablebody [data-exp="'+activeRow+'"]');if(trigger)trigger.focus({preventScroll:true});}
+        if(position){
+          var table=$('#tablewrap');
+          table.scrollTop=position.table;
+          window.scrollTo(position.x,position.y);
+          var trigger=$('#tablebody [data-exp="'+activeRow+'"]');
+          if(trigger){
+            trigger.focus({preventScroll:true});
+            // A shared link may open before the results have entered the viewport.
+            // Keep the reader's original position whenever the row is already visible.
+            var row=trigger.getBoundingClientRect(), box=table.getBoundingClientRect();
+            if(row.top<Math.max(0,box.top)||row.bottom>Math.min(innerHeight,box.bottom)){
+              trigger.scrollIntoView({block:'center',inline:'nearest'});
+            }
+          }
+        }
         content.replaceChildren();activeRow=null;position=null;
       }
       var back=add(panelHead,button('Back to matches',function(){closeMatch(true);}));

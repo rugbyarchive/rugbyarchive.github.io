@@ -34,6 +34,7 @@ const path = require('node:path');
       'ranking-note-focus', 'ranking-source-focus',
       'result-and-crowds',
       'evidence-retry-empty',
+      'mobile-match-return',
       'expanded-discovery',
       'data-check-notes',
       'filter-groups',
