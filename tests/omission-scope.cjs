@@ -66,7 +66,7 @@ async function inspect(page,selector,targets,csv=false){
     await choose({team:''});await score([world,south,final],csv);
     await p.goto(site+'index.html?omissions='+theme+'#match=MLI-GIN-2026-06-28-001');
     const details=p.locator(width<701?'.mobile-match':'.drawer');
-    await details.locator('.match-evidence').first().waitFor({state:'visible'});
+    await details.locator('.match-evidence .dnotes').first().waitFor({state:'visible'});
     assert((await details.first().innerText()).includes('Sunday 28 June'));
     assert.equal(await details.count(),1);
     console.log('PASS',width,theme,'cutoff, searches, official isolation, scoring scope, links and corrected-date alias');

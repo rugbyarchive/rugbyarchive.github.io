@@ -33,6 +33,7 @@ const path = require('node:path');
       'ranking-host-context',
       'ranking-note-focus', 'ranking-source-focus',
       'result-and-crowds',
+      'evidence-retry-empty',
       'expanded-discovery',
       'data-check-notes',
       'filter-groups',

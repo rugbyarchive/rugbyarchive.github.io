@@ -27,7 +27,7 @@ const base=process.env.SITE_URL, id='SLE-GIN-2023-12-17-001';
    await fits();
    await page.goto(base+'index.html#match='+id);
    const panel=page.locator(width===390?'.mobile-match':'.drawer');
-   await panel.locator('.match-evidence').first().waitFor({state:'visible'});
+   await panel.locator('.match-evidence .dnotes').first().waitFor({state:'visible'});
    assert.equal(await panel.locator('.match-review h4').first().innerText().then(t=>t.toLowerCase()),'winner and date under review');
    assert.match(await panel.locator('.match-evidence').first().innerText(),/winner is disputed/);
    assert.equal(await panel.locator('a[href$="/match/"]').count(),0);

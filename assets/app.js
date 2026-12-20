@@ -1236,6 +1236,7 @@ function scoringBlock(r, i) {
 }
 
 var evidenceLoading = false, evidenceError = false;
+var retriedEvidenceId = null;
 function loadMatchEvidence(retry) {
   if (window.RUGBY_MATCH_EVIDENCE || evidenceLoading || (evidenceError && !retry)) return;
   evidenceLoading = true; evidenceError = false;
@@ -1250,7 +1251,9 @@ function loadMatchEvidence(retry) {
   });
 }
 document.addEventListener('click', function (event) {
-  if (event.target.closest && event.target.closest('[data-evidence-retry]')) {
+  var retry = event.target.closest && event.target.closest('[data-evidence-retry]');
+  if (retry) {
+    retriedEvidenceId = retry.getAttribute('data-evidence-retry');
     loadMatchEvidence(true); paint();
     document.dispatchEvent(new Event('rugby-evidence-change'));
   }
@@ -1395,7 +1398,11 @@ function drawerHTML(i) {
     return "<li>" + t + "</li>";
   }).join("") + "</ul>";
 
-  var evidenceHTML = window.RUGBY_MATCH_EVIDENCE ? "" : '<section class="dgroup wide match-evidence"><h4>Sources and additional details</h4><p role="status">' + (evidenceError ? 'Additional details could not load. ' : 'Loading sources and additional details…') + '</p>' + (evidenceError ? '<button type="button" class="linkbtn" data-evidence-retry>Retry additional details</button>' : '') + '</section>';
+  var evidenceHTML = window.RUGBY_MATCH_EVIDENCE ? "" : '<section class="dgroup wide match-evidence"><h4>Sources and additional details</h4><p role="status">' + (evidenceError ? 'Additional details could not load. ' : 'Loading sources and additional details…') + '</p>' + (evidenceError ? '<button type="button" class="linkbtn" data-evidence-retry="' + esc(r[F.match_id]) + '">Retry additional details</button>' : '') + '</section>';
+  // Keep a focus destination when a successful retry finds no extra notes.
+  if (window.RUGBY_MATCH_EVIDENCE && !evidence && retriedEvidenceId === r[F.match_id]) {
+    evidenceHTML = '<section class="dgroup wide match-evidence"><h4>No additional notes for this match</h4></section>';
+  }
   if (evidence) {
     var sourceLinks = (evidence.sources || []).filter(function (source) {
       return /^https?:\/\//i.test(source.url);

@@ -86,9 +86,9 @@ const cases = [
       }
       await page.goto(base+'index.html#match=CRI-PER-2024-07-28-001');
       await page.locator('.match-review').first().waitFor({state:'hidden'});
-      await page.locator((width<700?'dialog.mobile-match[open]':'.drawer')+' .match-evidence').first().waitFor();
+      await page.locator((width<700?'dialog.mobile-match[open]':'.drawer')+' .match-evidence .dnotes').first().waitFor();
       assert.equal(await page.locator('.match-review').count(),0);
-      console.log('PASS',width,'21 reviews and unaffected control');
+      console.log('PASS',width,'reviewed matches and unaffected control');
       await page.close();
     }
     const p=await browser.newPage({viewport:{width:1440,height:900}});
