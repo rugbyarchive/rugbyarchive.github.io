@@ -36,6 +36,7 @@ const path = require('node:path');
       'evidence-retry-empty',
       'mobile-match-return',
       'linked-close',
+      'filtered-link',
       'expanded-discovery',
       'data-check-notes',
       'filter-groups',

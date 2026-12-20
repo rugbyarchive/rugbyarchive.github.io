@@ -2350,9 +2350,20 @@ html[data-theme='terminal'] {
   color: var(--loss);
 }
 .fchip.warn {
+  max-width: 100%;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   border-color: var(--loss);
   color: var(--loss);
   cursor: default;
+}
+.fchip.warn a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 4px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .fchip.warn:hover {
   border-color: var(--loss);

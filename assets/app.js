@@ -1845,6 +1845,7 @@ function gotoMatch(excelRow) {
   if (i < 0) return false;
   var k = view.indexOf(i);
   if (k < 0) return false;           // filtered out of the current view
+  if (window.FilterCharts.chartState().mode === 'charts') window.FilterCharts.matches();
   if (window.__MOBILE_MATCH_OPEN) {
     wrap.scrollTop = Math.max(0, yOf(k) - ROW_H * 2);
     paint(); window.__MOBILE_MATCH_OPEN(i); return true;
@@ -2021,11 +2022,13 @@ function notFoundMatch(excelRow) {
       '<span class="fchip warn" role="status">Chile XV v Brazil XV, 25 Oct 2020. Both were representative sides. <a href="about.html#montevideo-2020">Why this match is excluded</a></span>');
     return;
   }
+  var linkedIndex = rowForExcel(excelRow);
   set.insertAdjacentHTML("beforeend",
     '<span class="fchip warn" role="status">The linked match (' +
-    esc(excelRow) + (rowForExcel(excelRow) < 0
+    esc(excelRow) + (linkedIndex < 0
       ? ") was not found in the archive. Check the match link.</span>"
-      : ") is hidden by your current filters. Clear the filters to view it.</span>"));
+      : ') is hidden by your current filters. <a href="#match=' +
+        encodeURIComponent(ROWS[linkedIndex][F.match_id]) + '">Show match without filters</a></span>'));
 }
 
 function setText(id, v) { document.getElementById(id).textContent = v; }
@@ -3238,7 +3241,10 @@ window.__ARCHIVE = {
       title:homeName(r)+' '+r[F.home_score]+' – '+r[F.away_score]+' '+awayName(r)};
   },
   dismissMatchLink: dismissMatchLink,
-  linkedRow: function () { return rowForExcel(matchFromHash()); },
+  linkedRow: function () {
+    var i = rowForExcel(matchFromHash());
+    return view.indexOf(i) >= 0 ? i : -1;
+  },
   collapseRow: function (i) { toggleRow(i, false); },
   copyMatchLink: function (button) {
     copyText(new URL(button.getAttribute('data-link'),location.href).href,button);
