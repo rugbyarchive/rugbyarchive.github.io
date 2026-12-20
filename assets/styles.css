@@ -1187,6 +1187,13 @@ main#app.tm {
   line-height: 1.5;
 }
 
+.rulenote a,
+.rulenote a:visited {
+  color: var(--t-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .tmbody {
   display: grid;
   grid-template-columns: 290px minmax(0, 1fr);
