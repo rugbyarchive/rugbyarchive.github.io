@@ -438,6 +438,21 @@ function relatedRankingTeams() {
 }
 
 function refresh() {
+  // History navigation can replace a focused note, even on a paused replay.
+  // Keep the same link if it still applies. Otherwise read from the new note.
+  var note = document.getElementById('rulenote');
+  var active = document.activeElement;
+  var href = note.contains(active) && active.getAttribute('href');
+  renderRankings();
+  if (!href || document.activeElement !== document.body) return;
+  var link = Array.from(note.querySelectorAll('a')).find(function (a) {
+    return a.getAttribute('href') === href;
+  });
+  if (!link) note.tabIndex = -1;
+  (link || note).focus();
+}
+
+function renderRankings() {
   writeRankingLink();
   window.RUGBY_RELATED_TEAMS.render(relatedRankingTeams(), TEAMS, true);
   if (S.source === 'world') { showRankingReviews(0); refreshOfficial(); return; }
@@ -767,8 +782,7 @@ function syncTimeline(index){
   if ((focused === previous || focused === next) && focused.disabled) {
     document.getElementById('step-unit').focus();
   }
-  document.getElementById('play').disabled=!days.length || reducedMotion.matches;
-  document.getElementById('motion-note').hidden=!reducedMotion.matches;
+  syncPlaybackControls(days.length);
   document.querySelector('.asat-label').textContent=official?'World Rugby snapshot available by':'Archive rankings after counted matches on';
   setText('buildinfo',official?'Official snapshots · October 2003 to '+shortDate(bounds()[1]):'Archive reconstruction · 1871 to '+shortDate(DAY_LAST));
 }
@@ -1090,6 +1104,9 @@ function readRankingLink(){
     matchSteps(source).forEach(function (i, k) {
       if (M[i][0] === day && rankingMatchKey(M[i]) === after) candidates.push(k);
     });
+    if (!candidates.length && date === '2020-10-25' && after === JSON.stringify(['Brazil','Chile',13,26])) {
+      return rejectRankingLink('This replay step was removed. Chile XV and Brazil XV were both representative sides on 25 October 2020. The current view is unchanged.');
+    }
     if (candidates.length !== 1) return invalid();
     cursor = candidates[0];
   }
@@ -1144,7 +1161,20 @@ function setTimeTravelOpen(open) {
 }
 var timer = null;
 var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-reducedMotion.addEventListener("change", function () { if (reducedMotion.matches) stop(); refresh(); });
+function syncPlaybackControls(steps) {
+  var play = document.getElementById('play');
+  var disabled = !steps || reducedMotion.matches;
+  document.getElementById('motion-note').hidden = !reducedMotion.matches;
+  if (disabled && document.activeElement === play) {
+    document.getElementById('step-unit').focus();
+  }
+  play.disabled = disabled;
+}
+reducedMotion.addEventListener('change', function () {
+  if (reducedMotion.matches) stop();
+  // No rankings changed. Keep the reader's place in the notes and table.
+  syncPlaybackControls(eventDays().length);
+});
 S.speed = "1";
 function toggle() { if (timer) stop(); else start(); }
 function start() {

@@ -31,6 +31,7 @@ const path = require('node:path');
       'control-spacing',
       'ranking-comparison',
       'ranking-host-context',
+      'ranking-note-focus',
       'expanded-discovery',
       'data-check-notes',
       'filter-groups',

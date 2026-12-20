@@ -1,26 +1,26 @@
 {
   "index.html": {
-    "sha256": "c025c27dbd6315894ed120e5def1946c44ebd350ae275603da935076fe5f1740",
+    "sha256": "f985533b833297a4bd6cc6bbcf10c35ab4c2ef9aad6c2de13fb261d25b25ab3c",
     "lastmod": "2026-12-20"
   },
   "about.html": {
-    "sha256": "457cdc7cd0a45896743e278e56aca23166c7b72a0f1d46b4b472ff393133e9b2",
+    "sha256": "a34bfb605e47073c145600e6d6748b447863c9bc8ad79e75de5bb07f0f4bd68b",
     "lastmod": "2026-12-20"
   },
   "head-to-head.html": {
-    "sha256": "778b1fc56f8437fcc8ae1319f4047424b10eac1eaa40ced7909414ccee8bf171",
+    "sha256": "a7ce5d5b2e6159c4a0391372beb4651b53feedd8d3bfe638fde07fca8414a1aa",
     "lastmod": "2026-12-20"
   },
   "rankings.html": {
-    "sha256": "ca246a365211982360c9d0070d17c91ad05076980c740a0cab61b1900d32e91a",
+    "sha256": "b332e301c055ce5715945db609f2f1374358b9a07a0d002659a677d0bc9e51fd",
     "lastmod": "2026-12-20"
   },
   "scoring.html": {
-    "sha256": "9dd5754b843734f73a34c97e5654e872b685fd78adc20b353709efdecda49f2b",
+    "sha256": "e0d4e81359f476a1854946691a76eccf77c9a72c1fd1ffa8e864970a4118cac6",
     "lastmod": "2026-12-20"
   },
   "discover.html": {
-    "sha256": "767d325c7df21980e0b45aa4a5b2b51c32078fe21e02bb5df8b28ce34b113734",
+    "sha256": "0bf26f4c79b34602ed0b0c4908a4c4f2b5c1eab8414c1c61f92f802498c3ab18",
     "lastmod": "2026-12-20"
   },
   "team/argentina.html": {
@@ -32,7 +32,7 @@
     "lastmod": "2026-12-20"
   },
   "team/chile.html": {
-    "sha256": "479ee0cb84d570e169ff424054cbb55407524658121be432d6172baf14a861d6",
+    "sha256": "194714bfed19ccdd117018eee93c3bf055f316108ab07f3338f3ec86bcf6b81a",
     "lastmod": "2026-12-20"
   },
   "team/england.html": {

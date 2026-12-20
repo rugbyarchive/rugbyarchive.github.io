@@ -1983,6 +1983,12 @@ function notFoundMatch(excelRow) {
   var set = document.getElementById("chipset");
   if (!bar || !set) return;
   bar.hidden = false;
+  var matchId = typeof excelRow === 'number' ? (window.RUGBY_LEGACY_MATCH_IDS || {})[excelRow] : excelRow;
+  if (matchId === 'BRA-CHL-2020-10-25-001') {
+    set.insertAdjacentHTML('beforeend',
+      '<span class="fchip warn" role="status">Chile XV v Brazil XV, 25 Oct 2020. Both were representative sides. <a href="about.html#montevideo-2020">Why this match is excluded</a></span>');
+    return;
+  }
   set.insertAdjacentHTML("beforeend",
     '<span class="fchip warn" role="status">The linked match (' +
     esc(excelRow) + (rowForExcel(excelRow) < 0
