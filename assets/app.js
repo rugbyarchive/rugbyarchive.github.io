@@ -2634,6 +2634,9 @@ function init() {
   // Headings move with the rows, but sit outside the scroll container.
   // Reveal the focused control by moving the rows and heading together.
   function revealTableControl(e) {
+    // Focus can arrive before the scroll event. Align the heading even
+    // when the focused button already fits and needs no further scrolling.
+    syncHeadScroll();
     var target = e.target;
     if (target === wrap || wrap.scrollWidth <= wrap.clientWidth || !target.matches(":focus-visible")) return;
     var rect = target.getBoundingClientRect();
