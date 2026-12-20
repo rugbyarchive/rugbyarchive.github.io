@@ -101,7 +101,7 @@
       function closeMatch(clearLink){
         if(!panel.open)return;
         panel.close();document.body.classList.remove('mobile-modal-open');
-        if(clearLink&&activeRow!==null){var linked=window.__ARCHIVE.linkedRow();if(linked===activeRow){var params=new URLSearchParams(location.hash.slice(1));params.delete('match');history.replaceState(null,'',location.pathname+location.search+(params.toString()?'#'+params.toString():''));}}
+        if(clearLink&&activeRow!==null)window.__ARCHIVE.dismissMatchLink(activeRow);
         if(position){
           var table=$('#tablewrap');
           table.scrollTop=position.table;

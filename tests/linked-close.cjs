@@ -1,0 +1,87 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+const path = require('node:path');
+const base = process.env.SITE_URL || pathToFileURL(path.resolve(__dirname, '..')).href + '/';
+const id = 'ENG-NZL-2019-10-26-001';
+const alias = 'AUS-RSA-2021-09-12-001';
+const canonical = 'AUS-RSA-2021-09-11-001';
+const filter = 'team=England&yearFrom=2019&yearTo=2019';
+(async () => {
+  const b = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge', headless: true });
+  try {
+    for (const width of [1280, 390]) {
+      const phone = width === 390;
+      const p = await b.newPage({ viewport: { width, height: 800 }, isMobile: phone, hasTouch: phone });
+      p.setDefaultTimeout(32000);
+      const errors = [];
+      p.on('pageerror', e => errors.push(e.message));
+      await p.route(/cloudflareinsights|formspree/, r => r.abort());
+      await p.addInitScript(light => localStorage.setItem('rugby-theme', light ? 'light' : 'terminal'),phone);
+      const link = (hash) => base + 'index.html?via=share#' + hash;
+      const panel = p.locator(phone ? 'dialog.mobile-match[open]' : '.drawer:visible').first();
+      const trigger = p.locator('#exp-' + id);
+      const dismiss = async row => {
+        if (phone) await p.getByRole('button', {name: 'Back to matches'}).tap();
+        else await row.press('Enter');
+        await panel.waitFor({state:'hidden'});
+      };
+      await p.goto(base + 'about.html',{waitUntil:'domcontentloaded'});
+      await p.goto(link(filter+'&match='+id),{waitUntil:'domcontentloaded'});
+      await panel.waitFor({state:'visible'});
+      assert((await panel.locator('.copylink').first().getAttribute('data-link')).endsWith('#match='+id));
+      const original = p.url();
+      if (!phone) {
+        assert.match(await trigger.getAttribute('aria-label'), /^Hide match details for England versus New Zealand/);
+        assert.equal(await trigger.getAttribute('aria-expanded'),'true');
+        const other = p.locator('[data-exp][aria-expanded="false"]').first();
+        const control = p.locator('#'+await other.getAttribute('id'));
+        await control.press('Enter');
+        await control.press('Enter');
+        assert.equal(p.url(),original);
+      }
+      await dismiss(trigger);
+      assert.match(await trigger.getAttribute('aria-label'), /^Show match details for England versus New Zealand/);
+      assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+      assert.equal(await trigger.evaluate(el=>document.activeElement===el),true);
+      const closed = new URL(p.url());
+      assert.equal(closed.search,'?via=share');
+      assert.equal(closed.hash, new URL(original).hash.replace('&match='+id,''));
+      assert.equal(await p.locator('#f-team').inputValue(),'England');
+      await p.reload({waitUntil:'domcontentloaded'});
+      await p.waitForFunction(()=>!!window.__ARCHIVE);
+      assert.equal(await panel.isVisible(),false);
+      assert.equal(await p.locator('#f-team').inputValue(),'England');
+      await p.goBack({waitUntil:'domcontentloaded'});
+      assert(p.url().endsWith('/about.html'));
+      await p.goto(link('match='+alias),{waitUntil:'domcontentloaded'});
+      await panel.waitFor({state:'visible'});
+      assert((await panel.locator('.copylink').first().getAttribute('data-link')).endsWith('#match='+canonical));
+      await dismiss(p.locator('#exp-'+canonical));
+      assert.equal(new URL(p.url()).hash,'');
+      if (!phone) {
+        await p.goto(link(filter+'&match='+id));
+        await panel.waitFor({state:'visible'});
+        const all=p.locator('#expandall');
+        await all.press('Enter');
+        assert.equal((await all.innerText()).trim().toLowerCase(),'collapse all');
+        assert(p.url().includes('match='+id));
+        await all.press('Enter');
+        await panel.waitFor({state:'hidden'});
+        assert(!p.url().includes('match=')&&p.url().includes('team=England'));
+        await p.goto(link('match='+id));
+        await panel.waitFor({state:'visible'});
+        await p.setViewportSize({width:390,height:785});
+        await p.locator('dialog.mobile-match[open]').waitFor();
+        assert(p.url().includes('match='+id));
+        await p.keyboard.press('Escape');
+        await p.locator('dialog.mobile-match[open]').waitFor({state:'hidden'});
+        assert.equal(new URL(p.url()).hash,'');
+      }
+      assert.deepEqual(errors,[]);
+      console.log('PASS',width,'link, canonical copy target, explicit close, reload, Back, alias',phone?'phone':'other drawer, collapse all, resize');
+      await p.close();
+    }
+  } finally { await b.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });
+

@@ -1047,7 +1047,7 @@ function rowHTML(i, k) {
       '<button type="button" class="expbtn" data-exp="' + i + '"' +
       ' id="exp-' + esc(r[F.match_id]) + '"' +
       ' aria-expanded="' + isOpen + '" aria-controls="det-' + i + '"' +
-      ' aria-label="Show match details for ' + esc(hn) + " versus " +
+      ' aria-label="' + (isOpen ? 'Hide' : 'Show') + ' match details for ' + esc(hn) + " versus " +
       esc(an) + " on " + rowDate(r[F.date]) +
       (unplayedAward(r) ? ". Awarded without play" : "") +
       (review ? '. ' + esc(review.title) : '') + '">' +
@@ -1763,11 +1763,23 @@ function renderTable() {
   syncExpandAll();
 }
 
+// Closing a linked match should also close it on reload. Preserve the exact
+// filter fragment, including encoded team names, and the current history entry.
+function dismissMatchLink(i) {
+  var id = matchFromHash();
+  if (id === null || i < 0 || rowForExcel(id) !== i) return;
+  var rest = location.hash.slice(1).split('&').filter(function (part) {
+    return part && part.slice(0, 6) !== 'match=';
+  }).join('&');
+  history.replaceState(history.state, '', location.pathname + location.search + (rest ? '#' + rest : ''));
+}
 function toggleRow(i, force) {
   if (force === undefined && window.__MOBILE_MATCH_OPEN) {
     window.__MOBILE_MATCH_OPEN(i); return;
   }
   var want = force === undefined ? !open[i] : !!force;
+  // A forced collapse can transfer the same open match to the phone panel.
+  if (!want && force === undefined) dismissMatchLink(i);
   if (want) open[i] = true; else delete open[i];
   renderTable();
 }
@@ -1790,7 +1802,15 @@ function expandAll() {
   for (var k = 0; k < view.length; k++) open[view[k]] = true;
   renderTable();
 }
-function collapseAll() { open = {}; renderTable(); }
+function collapseAll() {
+  var id = matchFromHash();
+  if (id !== null) {
+    var linked = rowForExcel(id);
+    if (open[linked] && view.indexOf(linked) >= 0) dismissMatchLink(linked);
+  }
+  open = {};
+  renderTable();
+}
 function allOpen() {
   if (!view.length) return false;
   for (var k = 0; k < view.length; k++) if (!open[view[k]]) return false;
@@ -3217,6 +3237,7 @@ window.__ARCHIVE = {
     return {html:drawerHTML(i),id:r[F.match_id],date:fmtDate(r[F.date]) + (unplayedAward(r) ? " · Awarded without play" : ""),
       title:homeName(r)+' '+r[F.home_score]+' – '+r[F.away_score]+' '+awayName(r)};
   },
+  dismissMatchLink: dismissMatchLink,
   linkedRow: function () { return rowForExcel(matchFromHash()); },
   collapseRow: function (i) { toggleRow(i, false); },
   copyMatchLink: function (button) {
