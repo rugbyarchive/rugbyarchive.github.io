@@ -84,7 +84,7 @@
       var ob=new MutationObserver(count);ob.observe($('#rowcount'),{childList:true,subtree:true,characterData:true});undo.push(function(){ob.disconnect();});count();
       toggle.addEventListener('click',function(e){e.stopImmediatePropagation();document.body.classList.add('filters-open','mobile-modal-open');toggle.setAttribute('aria-expanded','true');placeCountInDialog();dialog.showModal();closeButton.focus();},{capture:true,signal:stop.signal});
       on(dialog,'cancel',function(e){e.preventDefault();close(false);});
-      undo.push(function(){if(dialog.open)dialog.close();closed();});
+      undo.push(function(){if(dialog.open){dialog.close();closed();}});
       var cards=$('.analysis .cards');if(cards){var extras=Array.from(cards.children).slice(4);if(extras.length)group(cards,extras,'Records, streaks and rankings');}
       var analysis=$('#analysis');if(analysis)add(analysis,button('Back to matches',function(){if(document.body.classList.contains('stats-open'))$('#statstoggle').click();jump($('.results > .tablebar'));}));
       var actions=$('.results > .tablebar .tablebar-right');
@@ -205,14 +205,52 @@
       var st=$('.sctable');if(st){var full=add(st,button('Show full scoring table',function(){var open=sc.classList.toggle('mobile-full-table');full.textContent=open?'Show compact score comparison':'Show full scoring table';full.setAttribute('aria-expanded',String(open));window.dispatchEvent(new Event('resize'));}));full.setAttribute('aria-expanded','false');st.prepend(full);undo.push(function(){sc.classList.remove('mobile-full-table');});}
     }
   }
+  // The same controls move between a dialog, a collapsed panel and a sidebar.
+  // Retain a visible field, or hand focus to the new way to open the filters.
+  function restoreFilterFocus(previous) {
+    var toggle = $('#filtertoggle');
+    if (!toggle) return;
+    if (previous.isConnected && previous.getClientRects().length) {
+      previous.focus();
+    } else if (toggle.getClientRects().length) {
+      toggle.focus();
+    } else {
+      $('#filters .filter-group > summary').focus();
+    }
+  }
+  function currentFocus() {
+    var active = document.activeElement;
+    return active === document.body && lastFocused && lastFocused.isConnected ? lastFocused : active;
+  }
   function update(){
-    var focused=document.activeElement;
-    if((!focused||focused===document.body)&&lastFocused&&lastFocused.isConnected)focused=lastFocused;
+    var focused = currentFocus();
+    var wasFilter = focused && focused.closest('#filters, #filtertoggle, .mobile-filters');
+    var wasOpen = document.body.classList.contains('filters-open');
+    // Remember the actual control before moving it into or out of More actions.
+    var actionBar = focused && focused.closest('.results > .tablebar .tablebar-right');
+    var action = actionBar && focused.matches('#expandall, #export, .export-help');
+    var wasSummary = actionBar && focused.matches('.mobile-group > summary');
     var wasNav=focused&&focused.closest('.mainnav,.static-menu');
     var href=wasNav&&focused.getAttribute('href');
     if(stop){stop.abort();while(undo.length)undo.pop()();stop=null;}
-    if(mq.matches)mount();
-    if(wasNav){
+    if(mq.matches) {
+      // Tablet filters are inline. Their open state cannot open a modal dialog.
+      if (wasOpen && $('#filtertoggle')) {
+        document.body.classList.remove('filters-open');
+        $('#filtertoggle').setAttribute('aria-expanded', 'false');
+        $('#filtertoggle').textContent = 'Filters';
+      }
+      mount();
+    }
+    if(wasFilter){
+      restoreFilterFocus(focused);
+    }else if(action && focused.isConnected){
+      var group = focused.closest('details.mobile-group');
+      if(group)group.open=true;
+      focused.focus();
+    }else if(wasSummary && !mq.matches){
+      $('#expandall').focus();
+    }else if(wasNav){
       var nav=$(mq.matches?'.mobile-nav':'.mainnav');
       var target=nav&&Array.from(nav.querySelectorAll('a')).find(function(a){return a.getAttribute('href')===href;});
       if(mq.matches){var menu=$('.static-menu');if(target)menu.open=true;else target=menu.querySelector('summary');}
@@ -221,4 +259,11 @@
     }
   }
   mq.addEventListener('change',update);update();
+  // A tablet can switch to the sidebar without crossing the phone breakpoint.
+  matchMedia('(min-width:861px)').addEventListener('change', function () {
+    var focused = currentFocus();
+    if (!mq.matches && focused && focused.closest('#filters, #filtertoggle') && !focused.getClientRects().length) {
+      restoreFilterFocus(focused);
+    }
+  });
 })();

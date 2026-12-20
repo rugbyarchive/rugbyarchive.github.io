@@ -2750,29 +2750,44 @@ function init() {
   /* ---- optional columns ---- */
   var colbtn = document.getElementById("colbtn");
   var colpanel = document.getElementById("colpanel");
+  var colmenu = colbtn.closest(".colmenu");
+  function showColumns(open) {
+    colpanel.hidden = !open;
+    colbtn.setAttribute("aria-expanded", String(open));
+  }
   colbtn.addEventListener("click", function () {
-    var openNow = colpanel.hidden;
-    colpanel.hidden = !openNow;
-    colbtn.setAttribute("aria-expanded", String(openNow));
+    showColumns(colpanel.hidden);
   });
-  document.addEventListener("click", function (e) {
-    if (colpanel.hidden) return;
-    if (colpanel.contains(e.target) || colbtn.contains(e.target)) return;
-    colpanel.hidden = true;
-    colbtn.setAttribute("aria-expanded", "false");
+  function dismissColumnsOutside(e) {
+    if (!colpanel.hidden && !colmenu.contains(e.target)) showColumns(false);
+  }
+  document.addEventListener("click", dismissColumnsOutside);
+  document.addEventListener("focusin", dismissColumnsOutside);
+  colmenu.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || colpanel.hidden) return;
+    showColumns(false);
+    colbtn.focus();
   });
-  colpanel.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") {
-      colpanel.hidden = true;
-      colbtn.setAttribute("aria-expanded", "false");
-      colbtn.focus();
-    }
+
+  // The mobile layout hides the chooser. Keep its keyboard user at the
+  // results controls, without moving focus away from any other widget.
+  var phoneColumns = window.matchMedia("(max-width: 700px)");
+  function leaveHiddenColumns() {
+    showColumns(false);
+    requestAnimationFrame(function () {
+      if (phoneColumns.matches &&
+          (document.activeElement === document.body || colmenu.contains(document.activeElement))) {
+        document.getElementById("match-controls").focus();
+      }
+    });
+  }
+  colmenu.addEventListener("focusout", function (e) {
+    if (!e.relatedTarget && phoneColumns.matches) leaveHiddenColumns();
   });
-  colbtn.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !colpanel.hidden) {
-      colpanel.hidden = true;
-      colbtn.setAttribute("aria-expanded", "false");
-    }
+  phoneColumns.addEventListener("change", function () {
+    if (!phoneColumns.matches) return;
+    if (colmenu.contains(document.activeElement)) leaveHiddenColumns();
+    else showColumns(false);
   });
   colpanel.addEventListener("change", function (e) {
     var cb = e.target.closest("input[data-col]"); if (!cb) return;
