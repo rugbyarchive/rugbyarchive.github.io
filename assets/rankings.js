@@ -498,6 +498,8 @@ function refresh() {
   var listedSecondHost = '';
   if (S.day >= isoToDay('2011-05-07') && S.day <= isoToDay('2011-05-09')) {
     listedSecondHost = 'Thailand';
+  } else if (S.day >= isoToDay('2021-07-18') && S.day <= isoToDay('2021-07-19')) {
+    listedSecondHost = 'Zimbabwe';
   } else if (S.day >= isoToDay('2025-07-08') && S.day <= isoToDay('2025-07-21')) {
     listedSecondHost = 'Uganda';
   } else if (S.day >= isoToDay('2024-09-15') && S.day <= isoToDay('2024-09-23')) {
