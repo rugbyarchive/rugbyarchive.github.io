@@ -496,7 +496,9 @@ function refresh() {
     note.textContent += ' Wartime interruption: the four-year inactivity filter can remove highly rated sides, produce unusual leaders or leave no active teams. A displayed leader is not a claim of wartime sporting supremacy. Choose Show all to inspect retained ratings.';
   }
   var listedSecondHost = '';
-  if (S.day >= isoToDay('2025-07-08') && S.day <= isoToDay('2025-07-21')) {
+  if (S.day >= isoToDay('2011-05-07') && S.day <= isoToDay('2011-05-09')) {
+    listedSecondHost = 'Thailand';
+  } else if (S.day >= isoToDay('2025-07-08') && S.day <= isoToDay('2025-07-21')) {
     listedSecondHost = 'Uganda';
   } else if (S.day >= isoToDay('2024-09-15') && S.day <= isoToDay('2024-09-23')) {
     listedSecondHost = 'Japan';

@@ -7,7 +7,10 @@
   // https://api.wr-rims-prod.pulselive.com/rugby/v3/match/14184/timeline
   // England, 12:11 penalty try and 12:36 conversion. Slot 0 home, 1 away.
   var convertedPenaltyTries = {
-    'ENG-FJI-2015-09-18-001': [1, 0]
+    'ENG-FJI-2015-09-18-001': [1, 0],
+    // Chinese Taipei went from 20 to 27 with a penalty try and its conversion.
+    // https://rugby-international.blogspot.com/2011/05/hosts-thailand-meet-chinese-taipei-in.html
+    'TPE-IRN-2011-05-04-001': [1, 0]
   };
 
   window.RUGBY_POINTS = function (counts, values, matchId, side) {

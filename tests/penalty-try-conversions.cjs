@@ -26,7 +26,15 @@ const assert = require('node:assert/strict');
           window.RUGBY_POINTS([2,2,0,0,0,1],rule,'unrelated',0),
           window.RUGBY_POINTS([2,2,0,0,0,1],rule,d.rows[i][mid],1)];
       });
-      assert.deepEqual(result,[[3,3,3,0,0,1,1,0,2,0,0,0],'35 – 11',0,['ENG-FJI-2015-09-18-001'],21,21]);
+      assert.deepEqual(result,[[3,3,3,0,0,1,1,0,2,0,0,0],'35 – 11',0,['TPE-IRN-2011-05-04-001','ENG-FJI-2015-09-18-001'],21,21]);
+      const taipei=await p.evaluate(()=>{
+        const d=window.RUGBY_DATA, mid=d.fields.indexOf('match_id');
+        const i=d.rows.findIndex(r=>r[mid]==='TPE-IRN-2011-05-04-001');
+        const t=document.createElement('div');
+        t.innerHTML=window.__ARCHIVE.matchDetail(i).html;
+        return [d.breakdowns[i],t.querySelector('.restate .tot').textContent,t.querySelectorAll('.bad').length];
+      });
+      assert.deepEqual(taipei,[[4,3,1,0,0,1,5,3,0,0,0,0],'34 – 31',0]);
       await p.goto(process.env.SITE_URL+'scoring.html');
       await p.waitForFunction(()=>!!window.__SC);
       for (const [target,home,away] of [[2017,35,11],[1992,35,11],[1971,31,10]]) {
@@ -35,6 +43,9 @@ const assert = require('node:assert/strict');
           return window.__SC.rows(20000).filter(r=>r[0]==='2015-09-18'&&r[1]==='England');
         },target);
         assert.deepEqual(actual,[['2015-09-18','England',35,11,'Fiji',home,away,false]]);
+        const restored=await p.evaluate(()=>window.__SC.rows(20000).filter(r=>r[0]==='2011-05-04'&&r[4]==='Iran'));
+        const [a,b]=target===1971?[29,26]:[34,31];
+        assert.deepEqual(restored,[['2011-05-04','Chinese Taipei',34,31,'Iran',a,b,false]]);
       }
       assert.deepEqual(errors,[]);
       console.log(width,'match detail and 3 scoring eras agree');
