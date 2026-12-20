@@ -2631,17 +2631,21 @@ function init() {
     observeRowGeometry();
   }
   wrap.addEventListener("scroll", paint, { passive: true });
-  // Tab can leave a partially visible details button clipped at the table edge.
-  // Move just the table, leaving the page and the current row in place.
-  wrap.addEventListener("focusin", function (e) {
-    var button = e.target;
-    if (!button.matches(".expbtn:focus-visible") || wrap.scrollWidth <= wrap.clientWidth) return;
-    var rect = button.getBoundingClientRect();
+  // Headings move with the rows, but sit outside the scroll container.
+  // Reveal the focused control by moving the rows and heading together.
+  function revealTableControl(e) {
+    var target = e.target;
+    if (target === wrap || wrap.scrollWidth <= wrap.clientWidth || !target.matches(":focus-visible")) return;
+    var rect = target.getBoundingClientRect();
     var left = wrap.getBoundingClientRect().left + wrap.clientLeft;
     var right = left + wrap.clientWidth;
-    if (rect.right > right) wrap.scrollLeft += Math.ceil(rect.right - right);
-    else if (rect.left < left) wrap.scrollLeft -= Math.ceil(left - rect.left);
-  });
+    if (rect.left < left) wrap.scrollLeft -= Math.ceil(left - rect.left);
+    else if (rect.right > right) wrap.scrollLeft += Math.ceil(rect.right - right);
+    else return;
+    syncHeadScroll();
+  }
+  head.addEventListener("focusin", revealTableControl);
+  wrap.addEventListener("focusin", revealTableControl);
   // Rapid Tab repeats can reach the edge of the rendered rows before the
   // browser delivers its queued scroll event. Supply the next real row now.
   // Leave Tab to the browser, including at both ends of the filtered list.
