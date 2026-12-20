@@ -3126,7 +3126,11 @@ window.addEventListener("hashchange", function () {
   if (fromCoverage || fromRecovery) {
     const url = location.href;
     requestAnimationFrame(() => {
-      if (location.href !== url || document.activeElement !== document.body) return;
+      // Closing a match on a narrower layout can leave focus inside its
+      // hidden dialog for one frame. Preserve any real focus change.
+      const focused = document.activeElement;
+      if (location.href !== url || (focused !== document.body &&
+          !focused?.closest('dialog.mobile-match:not([open])'))) return;
       const link = document.querySelector(fromRecovery
         ? '#chipset [data-pending-match] a'
         : '#selection-coverage:not([hidden]) a');
@@ -3329,6 +3333,9 @@ window.__ARCHIVE = {
     if (document.querySelector('#chipset [data-pending-match]')) return -1;
     var i = rowForExcel(matchFromHash());
     return view.indexOf(i) >= 0 ? i : -1;
+  },
+  restoreWideMatch: function (i) {
+    if (ROWS[i] && !window.__MOBILE_MATCH_OPEN) gotoMatch(ROWS[i][F.match_id]);
   },
   collapseRow: function (i) { toggleRow(i, false); },
   copyMatchLink: function (button) {

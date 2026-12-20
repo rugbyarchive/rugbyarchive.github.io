@@ -157,7 +157,10 @@
         }
       });
       on(window,'hashchange',function(){if(window.__ARCHIVE.linkedRow()<0)closeMatch(false);});
-      undo.push(function(){closeMatch(false);delete window.__MOBILE_MATCH_OPEN;});
+      undo.push(function(){
+        if(panel.open && !mq.matches) wideMatch=activeRow;
+        closeMatch(false);delete window.__MOBILE_MATCH_OPEN;
+      });
       var linkedRow=window.__ARCHIVE.linkedRow();
       if(linkedRow>=0){window.__ARCHIVE.collapseRow(linkedRow);window.__MOBILE_MATCH_OPEN(linkedRow);}
     }
@@ -249,6 +252,7 @@
     var active = document.activeElement;
     return active === document.body && lastFocused && lastFocused.isConnected ? lastFocused : active;
   }
+  var wideMatch = null;
   function update(){
     var focused = currentFocus();
     var wasFilter = focused && focused.closest('#filters, #filtertoggle, .mobile-filters');
@@ -272,6 +276,13 @@
         $('#filtertoggle').textContent = 'Filters';
       }
       mount();
+    }
+    // Restore only the match that was actually open before the layout changed.
+    if(wideMatch !== null){
+      var row = wideMatch;
+      wideMatch = null;
+      window.__ARCHIVE.restoreWideMatch(row);
+      return;
     }
     if(wasFilter){
       restoreFilterFocus(focused);
