@@ -42,14 +42,17 @@ async function test(browser, desktop, phone, touch) {
     await button.focus();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
-    // A scroll repaint can replace the link between resolution and
-    // evaluation. Compare the live element and focus in one browser task.
-    const focused=nodes=>nodes.length===1 && nodes[0].isConnected && nodes[0]===document.activeElement;
-    assert(await link.evaluateAll(focused));
+    // Locate the current link and check focus inside one document evaluation.
+    // Scroll can replace nodes between Playwright locator resolution and evaluateAll.
+    const focused=index=>page.evaluate(({selector,index})=>{
+      const list=Array.from(document.querySelectorAll(selector+' a')).filter(a=>a.getClientRects().length);
+      return list[index]===document.activeElement;
+    },{selector:group,index});
+    assert(await focused(1));
     await resize(phone,group+' a',true);
     await resize(desktop,group+' a',true);
     await page.keyboard.press('Shift+Tab');
-    assert(await page.locator(group+' a:visible').first().evaluateAll(focused));
+    assert(await focused(0));
     await evidence.focus();
     await resize(phone,'.match-evidence a',true);
     await resize(desktop,'.match-evidence a',true);
