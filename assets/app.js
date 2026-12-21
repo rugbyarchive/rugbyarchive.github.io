@@ -3184,6 +3184,10 @@ function exportCSV() {
     BD_HEAD.slice(0, HALF).forEach(function (h) { bdHead.push(side + " " + h); });
   });
   if (BO.length) bdHead = BO.map(window.RUGBY_CSV.breakdownHeading);
+  // Bundle only published times and their qualifications. Export must give
+  // the same result whether or not someone opened a match before downloading.
+  var clocks = D.scheduled_kickoffs;
+  var timeHead = clocks ? ["Scheduled kick-off (local)", "Kick-off note"] : [];
   var head = ["Date", "Day", "Home", "Home Score", "Away Score", "Away",
               "Result (" + (perspectiveName() || "home") + ")", "Margin", "Competition",
               "Trophy", "Match Type", "Stadium", "City", "Country", "Attendance",
@@ -3191,7 +3195,7 @@ function exportCSV() {
               "Sides",
               "Home rank before",
               "Home rating before", "Away rank before", "Away rating before"]
-             .concat(bdHead, ["Date uncertain", "Match ID"]);
+             .concat(bdHead, timeHead, ["Date uncertain", "Match ID"]);
   var q = window.RUGBY_CSV.quote;
   var out = [head.map(q).join(",")];
   for (var k = 0; k < view.length; k++) {
@@ -3200,6 +3204,8 @@ function exportCSV() {
        days, so the table prints no weekday for them. The export must not
        assert what the table refuses to. */
     var b = BREAK[i] || [];
+    var start = clocks && clocks[r[F.match_id]];
+    var timeCells = clocks ? (start || ["", ""]) : [];
     var bd = [];
     for (var c2 = 0; c2 < HALF * 2; c2++) {
       bd.push(b.length > c2 ? b[c2] : "");
@@ -3222,7 +3228,7 @@ function exportCSV() {
       window.RUGBY_CSV.rating(r[F.home_rating_before]),
       r[F.away_rank_before] === null ? "" : r[F.away_rank_before],
       window.RUGBY_CSV.rating(r[F.away_rating_before])]
-      .concat(bd, [reviewRules.uncertainDate(r) ? "TRUE" : "FALSE", r[F.match_id]]).map(q).join(","));
+      .concat(bd, timeCells, [reviewRules.uncertainDate(r) ? "TRUE" : "FALSE", r[F.match_id]]).map(q).join(","));
   }
   var details = [
     ['Tool', 'Super Filter'],

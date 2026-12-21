@@ -141,6 +141,7 @@ def build_match_notes(site, data, fields, reviews):
  writer.writerow(['match_id','date','review','kickoff_local','attendance_note','match_notes','match_url'])
  seen=set()
  crowd_labels={}
+ scheduled_kickoffs={}
  readings=early_readings(site)
  cutoff=data['scoring']['comparison_from']
  for index,row in enumerate(data['rows']):
@@ -150,6 +151,17 @@ def build_match_notes(site, data, fields, reviews):
   if key in seen: raise ValueError('Duplicate match notes key '+key)
   seen.add(key)
   extra=evidence.get(key,{})
+  # Bind clocks to the same published IDs as the notes, independent of row order.
+  start=extra.get('kickoff_local')
+  qualifier=extra.get('kickoff_qualifier') or ''
+  if start:
+   if not isinstance(start,str) or not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]',start):
+    raise ValueError('Invalid local kick-off for '+key)
+   if not isinstance(qualifier,str) or qualifier.lstrip().startswith(('=','+','-','@')):
+    raise ValueError('Invalid kick-off note for '+key)
+   scheduled_kickoffs[key]=[start,qualifier]
+  elif qualifier:
+   raise ValueError('Kick-off note without a scheduled start for '+key)
   # Keep the numeric column usable while surfacing reported qualifiers in
   # filtered downloads, without requesting the full evidence bundle.
   attendance=row[fields['attendance']]
@@ -182,8 +194,9 @@ def build_match_notes(site, data, fields, reviews):
  target=site/'data/match-notes.csv'
  target.write_bytes(output.getvalue().encode('utf-8-sig'))
  # Derive this lookup afresh from the same published IDs used for the notes.
- if data.get('crowd_labels')!=crowd_labels:
+ if data.get('crowd_labels')!=crowd_labels or data.get('scheduled_kickoffs')!=scheduled_kickoffs:
   data['crowd_labels']=crowd_labels
+  data['scheduled_kickoffs']=scheduled_kickoffs
   payload='window.RUGBY_DATA='+json.dumps(data,separators=(',',':'))+';\n'
   (site/'data/archive-data.js').write_text(payload,encoding='utf-8',newline='\n')
 

@@ -47,6 +47,7 @@ const path = require('node:path');
       'manual-link',
       'manual-link-resize',
       'filter-lookup',
+      'kickoff-export',
       'expanded-discovery',
       'data-check-notes',
       'filter-groups',
