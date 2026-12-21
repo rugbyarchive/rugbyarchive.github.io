@@ -3112,7 +3112,7 @@ function writeHash() {
 function readHash(raw) {
   var oldGround = 'Kalevi Keskstaadion';
   var L=window.RUGBY_LINK, schema={team:L.team(D),opp:L.team(D),dateFrom:L.date,dateTo:L.date,
-    country:L.choice([''].concat(LK.country)),city:L.choice([''].concat(LK.city)),venue:L.choice(['',oldGround].concat(LK.stadium)),comp:L.choice([''].concat(LK.competition)),
+    country:L.choice([''].concat(LK.country)),city:L.choice(['','Tallinn'].concat(LK.city)),venue:L.choice(['',oldGround].concat(LK.stadium)),comp:L.choice([''].concat(LK.competition)),
     side:L.choice(['any','home','away','neutral']),result:L.choice(['any','W','D','L']),rankSource:L.choice(['archive','world']),
     sort:L.choice(Object.keys(SORTERS).concat(Object.keys(TEXT_SORT),['result'])),dir:function(v){return v==='1'||v==='-1'?+v:undefined;},
     dows:function(v){if(!v)return [];var a=v.split(',');return a.every(function(n){return /^[0-6]$/.test(n);})?Array.from(new Set(a.map(Number))):undefined;}
@@ -3136,6 +3136,26 @@ function readHash(raw) {
     link.href = '#match=EST-NOR-2026-05-02-001';
     link.textContent = 'Open the corrected match';
     document.getElementById('link-notice').append(document.createElement('br'), link);
+    return false;
+  }
+  // Before the venue review five games at this field used Tallinn.
+  // Offer the corrected location without replacing an active search.
+  var nationalField = 'Estonian National Cricket and Rugby Field';
+  if (patch.city === 'Tallinn' && (!LK.city.includes('Tallinn') || patch.venue === nationalField)) {
+    if ((patch.country && patch.country !== 'Estonia') || (patch.venue && patch.venue !== nationalField)) {
+      L.notice('The locations in this link do not go together in the archive. Your filters are unchanged.');
+      return false;
+    }
+    L.notice('The national cricket and rugby field is in Tiskre, outside Tallinn. Your filters are unchanged.');
+    var corrected = Object.assign({}, patch, {city:'Tiskre', venue:nationalField});
+    var target = '#' + Object.keys(corrected).filter(function (k) {
+      return corrected[k] != null && corrected[k] !== '';
+    }).map(function (k) { return k + '=' + encodeURIComponent(corrected[k]); }).join('&');
+    var route = document.createElement('a');
+    route.href = target;
+    route.textContent = 'Search this ground in Tiskre';
+    route.addEventListener('click', function () { L.notice(''); });
+    document.getElementById('link-notice').append(document.createElement('br'), route);
     return false;
   }
   if ([patch.country, patch.city, patch.venue].filter(Boolean).length > 1) {
@@ -3171,7 +3191,19 @@ window.addEventListener("hashchange", function () {
   const fromCoverage = returning && saved.kind === 'coverage';
   const fromRecovery = returning && saved.kind === 'recovery';
   var raw = location.hash;
-  if (!readHash(raw)) { writeHash(); return; }
+  if (!readHash(raw)) {
+    writeHash();
+    // A pasted search may arrive while the reader is far down the results.
+    requestAnimationFrame(function () {
+      var note = document.getElementById('link-notice');
+      if (!note || note.hidden) return;
+      var box = note.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > innerHeight) {
+        note.scrollIntoView({block:'center',inline:'nearest'});
+      }
+    });
+    return;
+  }
   // This is a new navigation. The new link handles its own lookup and focus.
   clearMatchNotice();
   syncControls();
