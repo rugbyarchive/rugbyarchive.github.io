@@ -60,6 +60,24 @@ const { pathToFileURL } = require('node:url');
     assert(!p.url().includes('NaN'));
     assert.deepEqual(p.errors, []);
   }
+  for (const mixed of [
+    'country=Estonia&city=Helsinki',
+    'city=Helsinki&venue=Ruutisavu%20Areena',
+    'country=Finland&venue=Estonian%20National%20Cricket%20and%20Rugby%20Field',
+  ]) {
+    await hash(p, mixed);
+    assert.equal(await p.evaluate(() => __ARCHIVE.stats().played), france);
+    assert.match(await p.locator('#link-notice').innerText(), /locations/);
+  }
+  await hash(p, 'venue=Kalevi%20Keskstaadion');
+  assert.equal(await p.evaluate(() => __ARCHIVE.state().team), 'France');
+  assert.equal(
+    await p.locator('#link-notice a').getAttribute('href'),
+    '#match=EST-NOR-2026-05-02-001',
+  );
+  await hash(p, 'country=Estonia&city=Tiskre&venue=Estonian%20National%20Cricket%20and%20Rugby%20Field');
+  assert.equal(await p.evaluate(() => __ARCHIVE.state().city), 'Tiskre');
+  assert.equal(await p.locator('#link-notice').isVisible(), false);
   await hash(p, 'team=Soviet%20Union');
   assert.equal(await p.evaluate(() => __ARCHIVE.state().team), 'Russia');
   await hash(p, '');

@@ -3110,8 +3110,9 @@ function writeHash() {
    hashchange the hash may no longer say what the reader typed - see the
    listener below. */
 function readHash(raw) {
+  var oldGround = 'Kalevi Keskstaadion';
   var L=window.RUGBY_LINK, schema={team:L.team(D),opp:L.team(D),dateFrom:L.date,dateTo:L.date,
-    country:L.choice([''].concat(LK.country)),city:L.choice([''].concat(LK.city)),venue:L.choice([''].concat(LK.stadium)),comp:L.choice([''].concat(LK.competition)),
+    country:L.choice([''].concat(LK.country)),city:L.choice([''].concat(LK.city)),venue:L.choice(['',oldGround].concat(LK.stadium)),comp:L.choice([''].concat(LK.competition)),
     side:L.choice(['any','home','away','neutral']),result:L.choice(['any','W','D','L']),rankSource:L.choice(['archive','world']),
     sort:L.choice(Object.keys(SORTERS).concat(Object.keys(TEXT_SORT),['result'])),dir:function(v){return v==='1'||v==='-1'?+v:undefined;},
     dows:function(v){if(!v)return [];var a=v.split(',');return a.every(function(n){return /^[0-6]$/.test(n);})?Array.from(new Set(a.map(Number))):undefined;}
@@ -3126,6 +3127,29 @@ function readHash(raw) {
   if (patch.team && patch.team === patch.opp) {
     L.notice('This link selects the same Team and Opponent. Choose different teams. Your current filters are unchanged.');
     return false;
+  }
+  // Reject incompatible place names before the cascading pickers can
+  // silently discard one of them and broaden a shared search.
+  if (patch.venue === oldGround && !LK.stadium.includes(oldGround)) {
+    L.notice('Kalevi Keskstaadion was listed in error for Estonia v Norway on 2 May 2026. The match was played in Tiskre. Your filters are unchanged.');
+    var link = document.createElement('a');
+    link.href = '#match=EST-NOR-2026-05-02-001';
+    link.textContent = 'Open the corrected match';
+    document.getElementById('link-notice').append(document.createElement('br'), link);
+    return false;
+  }
+  if ([patch.country, patch.city, patch.venue].filter(Boolean).length > 1) {
+    var ci = LK.country.indexOf(patch.country);
+    var cy = LK.city.indexOf(patch.city);
+    var ground = LK.stadium.indexOf(patch.venue);
+    if (!ROWS.some(function (row) {
+      return (ci < 0 || row[F.country] === ci) &&
+        (cy < 0 || row[F.city] === cy) &&
+        (ground < 0 || row[F.stadium] === ground);
+    })) {
+      L.notice('The locations in this link do not go together in the archive. Check the country, city and stadium. Your filters are unchanged.');
+      return false;
+    }
   }
   Object.assign(S,LINK_DEFAULTS,{dows:[]},patch);return true;
 }
