@@ -43,6 +43,7 @@ const path = require('node:path');
       'width-back',
       'match-action-resize',
       'reference-resize',
+      'retry-resize',
       'expanded-discovery',
       'data-check-notes',
       'filter-groups',

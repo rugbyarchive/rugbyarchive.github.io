@@ -1683,12 +1683,20 @@ function syncHeadScroll() {
 // they chose, even when the original drawer has already been detached.
 function matchActionKey(el) {
   var control = el && el.closest('.copylink, [data-recorded-references], a[href]');
-  return { copy:control && control.matches('.copylink'),
+  return { recovery:el.matches('[data-evidence-retry], .match-evidence h4'),
+    copy:control && control.matches('.copylink'),
     references:control && control.hasAttribute('data-recorded-references'),
     href:control && control.getAttribute('href'),
     evidence:!!el.closest('.match-evidence'), group:!!el.closest('[data-reference-panel]') };
 }
 function findMatchAction(drawer, sel) {
+  // During a retry the error button is replaced by a status and heading.
+  // Keep the reader in that section while loading, on failure and on success.
+  if (sel.recovery) {
+    var target = drawer.querySelector('[data-evidence-retry]') || drawer.querySelector('.match-evidence h4');
+    if (target && target.tagName === 'H4') target.tabIndex = -1;
+    return target;
+  }
   if (sel.copy) return drawer.querySelector('.copylink');
   if (sel.references) return drawer.querySelector('[data-recorded-references]');
   if (!sel.href) return null;
