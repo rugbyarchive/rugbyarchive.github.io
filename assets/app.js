@@ -2017,7 +2017,11 @@ function openLinkedMatch(raw, retry) {
     if (request !== linkedRequest || matchFromHash() !== wanted) return;
     // Opening or closing another match can leave the original URL intact.
     // Honour that choice even if the reader has since closed the details.
-    if (lookupRevision !== manualMatchRevision) {
+    // The reader can be editing a filter before the URL changes. Never
+    // move focus from a field or stack match details over the filter dialog.
+    var editingFilters = document.querySelector('.mobile-filters[open]') ||
+      (document.activeElement && document.activeElement.closest('#filters, #filtertoggle, .mobile-filters'));
+    if (lookupRevision !== manualMatchRevision || editingFilters) {
       clearMatchNotice();
       showMatchNotice(wanted);
       return;
