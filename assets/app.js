@@ -3111,8 +3111,9 @@ function writeHash() {
    listener below. */
 function readHash(raw) {
   var oldGround = 'Kalevi Keskstaadion';
+  var oldCity = 'Yverdon', oldSwissGround = 'Stade Yverdon';
   var L=window.RUGBY_LINK, schema={team:L.team(D),opp:L.team(D),dateFrom:L.date,dateTo:L.date,
-    country:L.choice([''].concat(LK.country)),city:L.choice(['','Tallinn'].concat(LK.city)),venue:L.choice(['',oldGround].concat(LK.stadium)),comp:L.choice([''].concat(LK.competition)),
+    country:L.choice([''].concat(LK.country)),city:L.choice(['','Tallinn',oldCity].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround].concat(LK.stadium)),comp:L.choice([''].concat(LK.competition)),
     side:L.choice(['any','home','away','neutral']),result:L.choice(['any','W','D','L']),rankSource:L.choice(['archive','world']),
     sort:L.choice(Object.keys(SORTERS).concat(Object.keys(TEXT_SORT),['result'])),dir:function(v){return v==='1'||v==='-1'?+v:undefined;},
     dows:function(v){if(!v)return [];var a=v.split(',');return a.every(function(n){return /^[0-6]$/.test(n);})?Array.from(new Set(a.map(Number))):undefined;}
@@ -3127,6 +3128,22 @@ function readHash(raw) {
   if (patch.team && patch.team === patch.opp) {
     L.notice('This link selects the same Team and Opponent. Choose different teams. Your current filters are unchanged.');
     return false;
+  }
+  // These two retired labels identify the same town and ground.
+  // Stade Municipal alone would also select matches in Toulouse.
+  var renameCity = patch.city === oldCity && !LK.city.includes(oldCity);
+  var renameGround = patch.venue === oldSwissGround && !LK.stadium.includes(oldSwissGround);
+  if (renameCity || renameGround) {
+    if (renameCity) patch.city = 'Yverdon-les-Bains';
+    if (renameGround) patch.venue = 'Stade Municipal';
+    if ((patch.country && patch.country !== 'Switzerland') ||
+        (patch.city && patch.city !== 'Yverdon-les-Bains') ||
+        (patch.venue && patch.venue !== 'Stade Municipal')) {
+      L.notice('The locations in this link do not go together in the archive. Your filters are unchanged.');
+      return false;
+    }
+    patch.country = 'Switzerland';
+    patch.city = 'Yverdon-les-Bains';
   }
   // Reject incompatible place names before the cascading pickers can
   // silently discard one of them and broaden a shared search.
@@ -3170,6 +3187,9 @@ function readHash(raw) {
       L.notice('The locations in this link do not go together in the archive. Check the country, city and stadium. Your filters are unchanged.');
       return false;
     }
+  }
+  if (renameCity || renameGround) {
+    L.notice('We now list Stade Yverdon as Stade Municipal in Yverdon-les-Bains, Switzerland. This search includes matches listed under both names.');
   }
   Object.assign(S,LINK_DEFAULTS,{dows:[]},patch);return true;
 }
