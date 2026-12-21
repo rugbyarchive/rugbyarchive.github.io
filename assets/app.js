@@ -3334,6 +3334,14 @@ window.__ARCHIVE = {
     var i = rowForExcel(matchFromHash());
     return view.indexOf(i) >= 0 ? i : -1;
   },
+  // Only carry an open row from the visible results into the phone dialog.
+  focusedOpenMatch: function (control) {
+    if (!control || !bodyEl.contains(control) || document.querySelector('#chipset [data-pending-match]')) return -1;
+    var drawer = control.closest('.drawer');
+    var i = drawer ? Number(drawer.id.slice(4)) :
+      control.hasAttribute('data-exp') ? Number(control.getAttribute('data-exp')) : -1;
+    return open[i] && view.indexOf(i) >= 0 ? i : -1;
+  },
   restoreWideMatch: function (i) {
     if (ROWS[i] && !window.__MOBILE_MATCH_OPEN) gotoMatch(ROWS[i][F.match_id]);
   },

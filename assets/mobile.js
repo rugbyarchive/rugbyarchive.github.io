@@ -7,7 +7,24 @@
   // CSS may hide a focused navigation link before the media-change event fires.
   var lastFocused = document.activeElement;
   document.addEventListener('focusin',function(e){lastFocused=e.target;});
-  function mount() {
+  // The two layouts render separate copies of the match. Transfer a control
+  // by its role or exact destination, never by its position in the source list.
+  function focusMatchAction(previous, root) {
+    if (!previous || !root) return;
+    var target;
+    if (previous.matches('.copylink')) target=root.querySelector('.copylink');
+    else if (previous.matches('[data-recorded-references]')) target=root.querySelector('[data-recorded-references]');
+    else if (previous.matches('a[href]')) {
+      target=Array.from(root.querySelectorAll('a[href]')).find(function(link){
+        return link.getAttribute('href')===previous.getAttribute('href');
+      });
+    }
+    if (target) {
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center',inline:'nearest'});
+    }
+  }
+  function mount(focused) {
     stop = new AbortController();
     function on(el, event, fn) { el.addEventListener(event, fn, {signal:stop.signal}); }
     function make(tag, cls, text) { var el=document.createElement(tag);el.className=cls||'';if(text)el.textContent=text;return el; }
@@ -162,7 +179,15 @@
         closeMatch(false);delete window.__MOBILE_MATCH_OPEN;
       });
       var linkedRow=window.__ARCHIVE.linkedRow();
-      if(linkedRow>=0){window.__ARCHIVE.collapseRow(linkedRow);window.__MOBILE_MATCH_OPEN(linkedRow);}
+      var active=window.__ARCHIVE.focusedOpenMatch(focused);
+      // Readers can open another result after following a link. Their focused
+      // result takes priority without replacing the original share URL.
+      var selected=active>=0 ? active : linkedRow;
+      if(selected>=0){
+        window.__ARCHIVE.collapseRow(selected);
+        window.__MOBILE_MATCH_OPEN(selected);
+        if(active===selected)focusMatchAction(focused,content);
+      }
     }
 
     var rivalry=$('#rivalry');
@@ -275,13 +300,14 @@
         $('#filtertoggle').setAttribute('aria-expanded', 'false');
         $('#filtertoggle').textContent = 'Filters';
       }
-      mount();
+      mount(document.activeElement);
     }
     // Restore only the match that was actually open before the layout changed.
     if(wideMatch !== null){
       var row = wideMatch;
       wideMatch = null;
       window.__ARCHIVE.restoreWideMatch(row);
+      focusMatchAction(focused,document.getElementById('det-'+row));
       return;
     }
     if(wasFilter){
