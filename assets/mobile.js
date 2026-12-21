@@ -326,12 +326,16 @@
     // Zoom or rotation can leave the focused meetings region off screen
     // after the chart and controls reflow. Respect a subsequent focus change.
     var result = document.activeElement;
-    if (result && result.matches('#meetwrap, .h2h #f-a, .h2h #f-b')) {
+    // A closed result should stay closed when switching layouts. Keep its
+    // focused trigger reachable after the surrounding controls reflow.
+    if (result && result.matches('#meetwrap, .h2h #f-a, .h2h #f-b, #tablebody [data-exp][aria-expanded="false"]')) {
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           if (document.activeElement !== result || !result.getClientRects().length) return;
           var rect = result.getBoundingClientRect();
-          if (rect.top >= innerHeight || rect.bottom <= 0) result.scrollIntoView({block:'nearest'});
+          if (result.matches('[data-exp]')) {
+            if (rect.top < 0 || rect.bottom > innerHeight) result.scrollIntoView({block:'center',inline:'nearest'});
+          } else if (rect.top >= innerHeight || rect.bottom <= 0) result.scrollIntoView({block:'nearest'});
         });
       });
     }

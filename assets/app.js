@@ -3366,10 +3366,15 @@ window.__ARCHIVE = {
   },
   // Only carry an open row from the visible results into the phone dialog.
   focusedOpenMatch: function (control) {
-    if (!control || !bodyEl.contains(control) || document.querySelector('#chipset [data-pending-match]')) return -1;
+    // Carry a manual selection when the delayed result is in the list.
+    // A link hidden by filters still requires an explicit filter change.
+    if (!control || !bodyEl.contains(control)) return -1;
     var drawer = control.closest('.drawer');
     var i = drawer ? Number(drawer.id.slice(4)) :
       control.hasAttribute('data-exp') ? Number(control.getAttribute('data-exp')) : -1;
+    var pending = document.querySelector('#chipset [data-pending-match]');
+    if (pending && (!pending.querySelector('button') ||
+        (ROWS[i] && pending.dataset.pendingMatch === ROWS[i][F.match_id]))) return -1;
     return open[i] && view.indexOf(i) >= 0 ? i : -1;
   },
   restoreWideMatch: function (i) {

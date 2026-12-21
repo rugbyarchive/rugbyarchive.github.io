@@ -45,6 +45,7 @@ const path = require('node:path');
       'reference-resize',
       'retry-resize',
       'manual-link',
+      'manual-link-resize',
       'expanded-discovery',
       'data-check-notes',
       'filter-groups',
