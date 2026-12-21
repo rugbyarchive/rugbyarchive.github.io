@@ -84,6 +84,11 @@ var VENUE = new Array(N);   // "stadium city country", lower-cased, for search
 })();
 
 // ----------------------------------------------------------------- filters
+var aprilAwards = 'Conference 1 awards (April 2023)';
+var aprilAwardIds = new Set([
+  'LUX-MDA-2023-04-14-001', 'CZE-LUX-2023-04-22-001',
+  'MDA-HUN-2023-04-29-001', 'ISR-MLT-2023-04-29-001'
+]);
 var S = {
   team: "", opp: "", side: "any",
   yearFrom: null, yearTo: null, dateFrom:"", dateTo:"", dows: [],
@@ -169,7 +174,9 @@ function passes(i, contextDate, ignoreTestStatus) {
   if (S.countryI >= 0 && r[F.country] !== S.countryI) return false;
   if (S.cityI >= 0 && r[F.city] !== S.cityI) return false;
   if (S.venueI >= 0 && r[F.stadium] !== S.venueI) return false;
-  if (S.compI >= 0 && r[F.competition] !== S.compI) return false;
+  if (S.comp === aprilAwards) {
+    if (!aprilAwardIds.has(r[F.match_id])) return false;
+  } else if (S.compI >= 0 && r[F.competition] !== S.compI) return false;
 
   if (S.wc !== "any" && r[F.world_cup] !== +S.wc) return false;
   if (S.elig !== "any" && r[F.eligible] !== +S.elig) return false;
@@ -2994,7 +3001,18 @@ function syncControls() {
   document.getElementById("f-team").value = S.team;
   document.getElementById("f-opp").value = S.opp;
   document.getElementById("f-country").value = S.country;
-  document.getElementById("f-comp").value = S.comp;
+  var competition = document.getElementById('f-comp');
+  // This saved selection is a group of matches, not a tournament in the picker.
+  var selection = competition.querySelector('[data-saved-awards]');
+  if (S.comp === aprilAwards && !selection) {
+    selection = new Option(aprilAwards, aprilAwards);
+    selection.dataset.savedAwards = 'true';
+    selection.hidden = true;
+    competition.add(selection);
+  } else if (S.comp !== aprilAwards && selection) {
+    selection.remove();
+  }
+  competition.value = S.comp;
   /* rebuilds City and Venue for whatever Country is now set, and re-applies
      their values - a deep link or a reset can change all three at once */
   syncVenuePickers();
@@ -3113,8 +3131,9 @@ function readHash(raw) {
   var oldGround = 'Kalevi Keskstaadion';
   var oldCity = 'Yverdon', oldSwissGround = 'Stade Yverdon';
   var formerFinals = '2026 Rugby Europe International Championship';
+  var formerAwards = '2023 Rugby Europe International Championship';
   var L=window.RUGBY_LINK, schema={team:L.team(D),opp:L.team(D),dateFrom:L.date,dateTo:L.date,
-    country:L.choice([''].concat(LK.country)),city:L.choice(['','Tallinn',oldCity].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround].concat(LK.stadium)),comp:L.choice(['',formerFinals].concat(LK.competition)),
+    country:L.choice([''].concat(LK.country)),city:L.choice(['','Tallinn',oldCity].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround].concat(LK.stadium)),comp:L.choice(['',formerFinals,formerAwards,aprilAwards].concat(LK.competition)),
     side:L.choice(['any','home','away','neutral']),result:L.choice(['any','W','D','L']),rankSource:L.choice(['archive','world']),
     sort:L.choice(Object.keys(SORTERS).concat(Object.keys(TEXT_SORT),['result'])),dir:function(v){return v==='1'||v==='-1'?+v:undefined;},
     dows:function(v){if(!v)return [];var a=v.split(',');return a.every(function(n){return /^[0-6]$/.test(n);})?Array.from(new Set(a.map(Number))):undefined;}
@@ -3205,6 +3224,10 @@ function readHash(raw) {
     }
   }
   var updates = [];
+  if (patch.comp === formerAwards && !LK.competition.includes(formerAwards)) {
+    patch.comp = aprilAwards;
+    updates.push('These four results were awarded without play in Conference 1 North and South. This saved search keeps the four original fixtures and any other filters.');
+  }
   if (renameCity || renameGround) {
     updates.push('We now list Stade Yverdon as Stade Municipal in Yverdon-les-Bains, Switzerland. This search includes matches listed under both names.');
   }
