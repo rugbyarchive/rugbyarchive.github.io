@@ -3112,8 +3112,9 @@ function writeHash() {
 function readHash(raw) {
   var oldGround = 'Kalevi Keskstaadion';
   var oldCity = 'Yverdon', oldSwissGround = 'Stade Yverdon';
+  var formerFinals = '2026 Rugby Europe International Championship';
   var L=window.RUGBY_LINK, schema={team:L.team(D),opp:L.team(D),dateFrom:L.date,dateTo:L.date,
-    country:L.choice([''].concat(LK.country)),city:L.choice(['','Tallinn',oldCity].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround].concat(LK.stadium)),comp:L.choice([''].concat(LK.competition)),
+    country:L.choice([''].concat(LK.country)),city:L.choice(['','Tallinn',oldCity].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround].concat(LK.stadium)),comp:L.choice(['',formerFinals].concat(LK.competition)),
     side:L.choice(['any','home','away','neutral']),result:L.choice(['any','W','D','L']),rankSource:L.choice(['archive','world']),
     sort:L.choice(Object.keys(SORTERS).concat(Object.keys(TEXT_SORT),['result'])),dir:function(v){return v==='1'||v==='-1'?+v:undefined;},
     dows:function(v){if(!v)return [];var a=v.split(',');return a.every(function(n){return /^[0-6]$/.test(n);})?Array.from(new Set(a.map(Number))):undefined;}
@@ -3128,6 +3129,21 @@ function readHash(raw) {
   if (patch.team && patch.team === patch.opp) {
     L.notice('This link selects the same Team and Opponent. Choose different teams. Your current filters are unchanged.');
     return false;
+  }
+  // The old competition label covered exactly four matches on finals day.
+  // Keep that scope on old links without widening a narrower date search.
+  var finalsLink = patch.comp === formerFinals && !LK.competition.includes(formerFinals);
+  if (finalsLink) {
+    var finalsDay = '2026-03-15';
+    if ((patch.dateFrom && patch.dateFrom > finalsDay) ||
+        (patch.dateTo && patch.dateTo < finalsDay) ||
+        (patch.yearFrom && patch.yearFrom > 2026) ||
+        (patch.yearTo && patch.yearTo < 2026)) {
+      L.notice('The dates in this link exclude finals day, 15 March 2026. Your filters are unchanged.');
+      return false;
+    }
+    patch.comp = '2026 Rugby Europe Championship';
+    patch.dateFrom = patch.dateTo = finalsDay;
   }
   // These two retired labels identify the same town and ground.
   // Stade Municipal alone would also select matches in Toulouse.
@@ -3188,9 +3204,14 @@ function readHash(raw) {
       return false;
     }
   }
+  var updates = [];
   if (renameCity || renameGround) {
-    L.notice('We now list Stade Yverdon as Stade Municipal in Yverdon-les-Bains, Switzerland. This search includes matches listed under both names.');
+    updates.push('We now list Stade Yverdon as Stade Municipal in Yverdon-les-Bains, Switzerland. This search includes matches listed under both names.');
   }
+  if (finalsLink) {
+    updates.push('The finals are now part of the 2026 Rugby Europe Championship. This link keeps 15 March selected. Clear the date to include earlier rounds.');
+  }
+  if (updates.length) L.notice(updates.join(' '));
   Object.assign(S,LINK_DEFAULTS,{dows:[]},patch);return true;
 }
 
