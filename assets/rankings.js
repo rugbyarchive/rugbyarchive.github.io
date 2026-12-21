@@ -1109,6 +1109,51 @@ function writeRankingLink(push){
   if (push) history.pushState(null, '', location.pathname + h);
   else history.replaceState(null, '', location.pathname + h);
 }
+// These old replay keys changed after a date or score correction.
+// Offer a replacement only when the current table has exactly one matching step.
+// Keep the selected view until the reader chooses the corrected match.
+function correctedReplay(source, date, after, params) {
+  // Previous date, teams and points, then corrected date and points.
+  var changes = [
+    ['2002-07-07', 'Japan', 'Chinese Taipei', 155, 3, '2002-07-06', 155, 3],
+    ['2015-05-23', 'Hong Kong', 'Japan', 0, 3, '2015-05-23', 0, 0],
+    ['2021-09-11', 'Australia', 'South Africa', 28, 26, '2021-09-12', 28, 26],
+    ['2021-09-11', 'Argentina', 'New Zealand', 0, 39, '2021-09-12', 0, 39],
+    ['2021-11-20', 'Scotland', 'Japan', 20, 29, '2021-11-20', 29, 20],
+    ['2022-07-03', 'Kyrgyzstan', 'Kazakhstan', 5, 115, '2022-07-03', 5, 113],
+    ['2022-07-16', 'Uruguay', 'Romania', 26, 20, '2022-07-17', 26, 20],
+    ['2023-11-01', 'Kenya', 'Zambia', 42, 12, '2023-11-01', 36, 12],
+    ['2026-06-29', 'Mali', 'Guinea', 32, 7, '2026-06-28', 32, 7],
+  ];
+  // Only the last correction postdates match stepping in the official view.
+  if (source === 'world' && date !== '2026-06-29') return false;
+  var change = changes.find(function (row) {
+    return row[0] === date && JSON.stringify(row.slice(1, 5)) === after;
+  });
+  if (!change) return false;
+  var day = isoToDay(change[5]);
+  var key = JSON.stringify([change[1], change[2], change[6], change[7]]);
+  var matches = matchSteps(source).filter(function (i) {
+    return M[i][0] === day && rankingMatchKey(M[i]) === key;
+  });
+  if (matches.length !== 1) return false;
+  var next = new URLSearchParams();
+  next.set('source', source);
+  next.set('date', change[5]);
+  next.set('unit', 'match');
+  next.set('after', key);
+  ['find', 'team', 'dormant', 'sort', 'dir'].forEach(function (name) {
+    if (params.has(name)) next.set(name, params.get(name));
+  });
+  var field = date === change[5] ? 'score' : 'date';
+  rejectRankingLink('The ' + field + ' for this match was corrected. The current view is unchanged.');
+  var link = document.createElement('a');
+  link.href = '#' + next.toString();
+  link.textContent = 'Open ' + change[1] + ' ' + change[6] + '–' + change[7] + ' ' +
+    change[2] + ' on ' + longDate(change[5]);
+  document.getElementById('ranking-link-notice').append(document.createElement('br'), link);
+  return true;
+}
 function readRankingLink(){
  var raw=location.hash.slice(1)||location.search.slice(1);
  if (!raw && !rankingLinksReady) return false;
@@ -1134,6 +1179,7 @@ function readRankingLink(){
     if (!candidates.length && date === '2020-10-25' && after === JSON.stringify(['Brazil','Chile',13,26])) {
       return rejectRankingLink('This replay step was removed. Chile XV and Brazil XV were both representative sides on 25 October 2020. The current view is unchanged.');
     }
+    if (!candidates.length && !milestone && correctedReplay(source, date, after, p)) return false;
     if (candidates.length !== 1) return invalid();
     cursor = candidates[0];
   }

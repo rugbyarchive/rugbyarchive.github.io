@@ -47,6 +47,33 @@ const assert = require('node:assert/strict');
   await p.waitForFunction(
     () => document.querySelector('#datebox').value === '2020-11-21',
   );
+  // A stale score must never select a different match automatically.
+  const oldStep = new URLSearchParams({
+    source: 'archive',
+    unit: 'match',
+    date: '2021-11-20',
+    after: JSON.stringify(['Scotland', 'Japan', 20, 29]),
+    find: 'Japan',
+  });
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.evaluate((q) => { location.hash = q; }, oldStep.toString());
+  const notice = p.locator('#ranking-link-notice');
+  const corrected = notice.getByRole('link', { name: /Scotland 29–20 Japan/ });
+  await corrected.waitFor();
+  assert.equal(await p.locator('#datebox').inputValue(), '2020-11-21');
+  await corrected.focus();
+  await p.keyboard.press('Enter');
+  await notice.waitFor({ state: 'hidden' });
+  assert.equal(await p.locator('#datebox').inputValue(), '2021-11-20');
+  assert.equal(await p.locator('#f-find').inputValue(), 'Japan');
+  const step = new URLSearchParams(new URL(p.url()).hash.slice(1));
+  assert.deepEqual(JSON.parse(step.get('after')), ['Scotland', 'Japan', 29, 20]);
+  oldStep.set('after', JSON.stringify(['Scotland', 'Japan', 20, 28]));
+  await p.evaluate((q) => { location.hash = q; }, oldStep.toString());
+  await notice.waitFor({ state: 'visible' });
+  assert.match(await notice.innerText(), /invalid/);
+  assert.equal(await notice.getByRole('link').count(), 0);
+  assert.equal(await p.locator('#datebox').inputValue(), '2021-11-20');
   assert.deepEqual(errors, []);
   await browser.close();
   console.log(
