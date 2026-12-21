@@ -54,6 +54,18 @@ async function check(browser, width, theme) {
   assert.match(peru, /Lima crowd estimate/);
   assert.doesNotMatch(peru, /Attendance note,/);
   assert.doesNotMatch(await one('missing', 'Samoa', 'Barbarians', '2023-08-18'), /Crowd figures,|Attendance note,/);
+  // Qualifiers can be useful even when neither the crowd nor its note contains a number.
+  const france = () => one('conflict','France','South Africa','2025-11-08');
+  assert.match(await france(), /FRA-RSA-2025-11-08-001 — Conflicting estimates/);
+  assert.match(await one('words','Serbia','Turkey','2021-10-23'), /SRB-TUR-2021-10-23-001 — Several hundred/);
+  assert.match(await one('event','Brazil','The Classics New Zealand','2026-08-29'), /BRA-CLNZ-2026-08-29-001 — Event total only/);
+  assert.match(await one('shared','Samoa','Chile','2025-09-20'), /SAM-CHL-2025-09-20-001 — Shared ticket, separate attendance unknown/);
+  assert.doesNotMatch(await one('ordinary','Cyprus','Malta','2025-11-15'), /Crowd figures,|Attendance note,/);
+  const named = await one('named-shared','Japan','Uruguay','2024-11-16');
+  assert.match(named, /Chambéry crowd/);
+  assert.doesNotMatch(named, /Attendance note,/);
+  await page.evaluate(() => { RUGBY_DATA.crowd_labels['FRA-RSA-2025-11-08-001'][0] = 1; });
+  assert.doesNotMatch(await france(), /Conflicting estimates/);
   const five = await download('five', { dateFrom:'2020-02-29', dateTo:'2021-06-09' });
   assert.equal((five.match(/-001 — /g) || []).length, 5);
   const six = await download('six', { dateFrom:'2020-02-29', dateTo:'2021-06-13' });
@@ -74,7 +86,7 @@ async function check(browser, width, theme) {
   assert.deepEqual(errors, []);
   assert.deepEqual(extraRequests, []);
   await page.close();
-  console.log('PASS 11 crowd exports', width, theme);
+  console.log('PASS crowd exports and blank attendance qualifiers', width, theme);
 }
 
 (async () => {
