@@ -1793,6 +1793,7 @@ function dismissMatchLink(i) {
 }
 function toggleRow(i, force) {
   if (force === undefined) {
+    manualMatchRevision++;
     var notice = document.querySelector('#chipset [data-pending-match]');
     if (notice && notice.dataset.pendingMatch === ROWS[i][F.match_id]) clearMatchNotice();
   }
@@ -1969,6 +1970,7 @@ window.addEventListener('pageshow', event => {
    feature exists for (someone sends you a link, you paste it) was the one
    that silently did nothing. */
 var linkedRequest = 0;
+var manualMatchRevision = 0;
 function loadLegacyLinks() {
   if (window.RUGBY_LEGACY_MATCH_IDS && window.RUGBY_MATCH_ID_ALIASES) return Promise.resolve();
   return window.RUGBY_LOAD(document.getElementById('legacy-match-data').dataset.src).then(function () {
@@ -2010,8 +2012,16 @@ function openLinkedMatch(raw, retry) {
   }
   var lookupHash = location.hash;
   var lookupMode = window.FilterCharts.chartState().mode;
+  var lookupRevision = manualMatchRevision;
   loadLegacyLinks().then(function () {
     if (request !== linkedRequest || matchFromHash() !== wanted) return;
+    // Opening or closing another match can leave the original URL intact.
+    // Honour that choice even if the reader has since closed the details.
+    if (lookupRevision !== manualMatchRevision) {
+      clearMatchNotice();
+      showMatchNotice(wanted);
+      return;
+    }
     // A slow first lookup must not pull someone out of a new search or chart.
     if (!retry && (location.hash !== lookupHash || window.FilterCharts.chartState().mode !== lookupMode)) {
       showMatchNotice(wanted);

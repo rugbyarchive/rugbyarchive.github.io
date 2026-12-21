@@ -56,16 +56,23 @@ const cases = [
           ...(kind==='Date'?["https://www.independent.co.uk/sport/sporting-digest-rugby-union-1437101.html", "https://resources.worldrugby-rims.pulselive.com/worldrugby/document/2023/09/14/fdb6dca5-0212-4e54-8020-ebbdc68a6c8c/RWC2023_Rd2_Pool_C_WALvPOR_Match12_V1.pdf#page=2"]:report ? [report] : [])
         ]);
         assert(await review.evaluate(n=>n.scrollWidth<=n.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
-        const appearance=await review.locator('a').first().evaluate(a=>{
+        // Resolve and measure the live link together. A late evidence
+        // render can detach an element between lookup and style reads.
+        const appearance=await review.evaluateAll((panels,{id,width})=>{
+          const a=panels.length===1 && panels[0].querySelector('a');
+          if(!a?.isConnected)throw Error('Missing review link for '+id+' at '+width);
           const luminance=rgb=>rgb.match(/\d+/g).slice(0,3).reduce((total,n,i)=>{
             const c=Number(n)/255;
             return total+[0.2126,0.7152,0.0722][i]*(c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4);
           },0);
           let p=a;
           while(p&&getComputedStyle(p).backgroundColor.endsWith(', 0)'))p=p.parentElement;
-          const [lo,hi]=[luminance(getComputedStyle(a).color),luminance(getComputedStyle(p).backgroundColor)].sort((x,y)=>x-y);
-          return {contrast:(hi+0.05)/(lo+0.05),height:a.getBoundingClientRect().height};
-        });
+          const fg=getComputedStyle(a).color;
+          const bg=p ? getComputedStyle(p).backgroundColor : '';
+          if(!fg.startsWith('rgb')||!bg.startsWith('rgb'))throw Error(JSON.stringify({id,width,fg,bg}));
+          const [lo,hi]=[luminance(fg),luminance(bg)].sort((x,y)=>x-y);
+          return {id,width,fg,bg,contrast:(hi+0.05)/(lo+0.05),height:a.getBoundingClientRect().height};
+        },{id,width});
         assert(appearance.contrast>=4.5 && appearance.height>=(width<700?44:24),JSON.stringify(appearance));
         if(kind==='Date') {
           assert(note.includes('18 May') && note.includes('2023 press guide'));

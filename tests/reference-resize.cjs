@@ -42,11 +42,14 @@ async function test(browser, desktop, phone, touch) {
     await button.focus();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
-    assert(await link.evaluate(el=>el===document.activeElement));
+    // A scroll repaint can replace the link between resolution and
+    // evaluation. Compare the live element and focus in one browser task.
+    const focused=nodes=>nodes.length===1 && nodes[0].isConnected && nodes[0]===document.activeElement;
+    assert(await link.evaluateAll(focused));
     await resize(phone,group+' a',true);
     await resize(desktop,group+' a',true);
     await page.keyboard.press('Shift+Tab');
-    assert(await page.locator(group+' a:visible').first().evaluate(el=>el===document.activeElement));
+    assert(await page.locator(group+' a:visible').first().evaluateAll(focused));
     await evidence.focus();
     await resize(phone,'.match-evidence a',true);
     await resize(desktop,'.match-evidence a',true);
