@@ -1679,6 +1679,25 @@ function syncHeadScroll() {
    of the document afterwards, and Space on a sort heading scrolled the page
    instead of sorting it. These two remember what was focused by its stable
    attribute and put focus back on the replacement. */
+// A URL can occur twice on the same match. Keep a reader in the list
+// they chose, even when the original drawer has already been detached.
+function matchActionKey(el) {
+  var control = el && el.closest('.copylink, [data-recorded-references], a[href]');
+  return { copy:control && control.matches('.copylink'),
+    references:control && control.hasAttribute('data-recorded-references'),
+    href:control && control.getAttribute('href'),
+    evidence:!!el.closest('.match-evidence'), group:!!el.closest('[data-reference-panel]') };
+}
+function findMatchAction(drawer, sel) {
+  if (sel.copy) return drawer.querySelector('.copylink');
+  if (sel.references) return drawer.querySelector('[data-recorded-references]');
+  if (!sel.href) return null;
+  return Array.from(drawer.querySelectorAll('a[href]')).find(function (link) {
+    return link.getAttribute('href') === sel.href &&
+      !!link.closest('[data-reference-panel]') === sel.group &&
+      !!link.closest('.match-evidence') === sel.evidence;
+  });
+}
 function grabFocus() {
   var a = document.activeElement;
   if (!a) return null;
@@ -1686,13 +1705,9 @@ function grabFocus() {
   if (drawer) {
     // Sources can insert several links before the active button while loading.
     // Remember the control itself so a new link cannot inherit its focus.
-    var control = a.closest('.copylink, [data-recorded-references], a[href]');
     var bounds = a.getBoundingClientRect(), viewport = wrap.getBoundingClientRect();
     var visible = bounds.bottom > Math.max(0, viewport.top) && bounds.top < Math.min(innerHeight, viewport.bottom);
-    return { drawer:drawer.id, visible:visible, copy:control && control.matches('.copylink'),
-      references:control && control.hasAttribute('data-recorded-references'),
-      href:control && control.getAttribute('href'),
-      evidence:!!a.closest('.match-evidence'), group:a.closest('[data-reference-panel]') != null };
+    return Object.assign(matchActionKey(a), { drawer:drawer.id, visible:visible });
   }
   if (a.hasAttribute && a.hasAttribute("data-exp")) {
     return '[data-exp="' + a.getAttribute("data-exp") + '"]';
@@ -1708,13 +1723,7 @@ function restoreFocus(sel) {
   if (typeof sel === "object") {
     var drawer = document.getElementById(sel.drawer);
     if (!drawer) return;
-    if (sel.copy) el = drawer.querySelector('.copylink');
-    else if (sel.references) el = drawer.querySelector('[data-recorded-references]');
-    else if (sel.href) {
-      var scope = drawer.querySelector(sel.group ? '[data-reference-panel]' : '.match-evidence');
-      el = Array.from(((sel.group || sel.evidence) && scope || drawer).querySelectorAll('a[href]'))
-        .find(function (link) { return link.getAttribute('href') === sel.href; });
-    }
+    el = findMatchAction(drawer, sel);
     if (!el && sel.evidence) {
       el = drawer.querySelector('[data-evidence-retry]') || drawer.querySelector('.match-evidence h4');
       if (el && el.tagName === 'H4') el.tabIndex = -1;
@@ -3321,6 +3330,9 @@ function exportCSV() {
 
 // expose a tiny hook so the build can be tested from outside the page
 window.__ARCHIVE = {
+  correspondingAction: function (root, previous) {
+    return findMatchAction(root, matchActionKey(previous));
+  },
   matchDetail: function (i) {
     if (!Number.isInteger(i) || i < 0 || i >= N) return null;
     var r = ROWS[i];

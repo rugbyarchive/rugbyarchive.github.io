@@ -11,14 +11,7 @@
   // by its role or exact destination, never by its position in the source list.
   function focusMatchAction(previous, root) {
     if (!previous || !root) return;
-    var target;
-    if (previous.matches('.copylink')) target=root.querySelector('.copylink');
-    else if (previous.matches('[data-recorded-references]')) target=root.querySelector('[data-recorded-references]');
-    else if (previous.matches('a[href]')) {
-      target=Array.from(root.querySelectorAll('a[href]')).find(function(link){
-        return link.getAttribute('href')===previous.getAttribute('href');
-      });
-    }
+    var target = window.__ARCHIVE.correspondingAction(root, previous);
     if (target) {
       target.focus({preventScroll:true});
       target.scrollIntoView({block:'center',inline:'nearest'});
@@ -155,7 +148,6 @@
         var restore=buttons.indexOf(focused)>=0 || pending;
         var bounds=restore && focused.getBoundingClientRect(), viewport=content.getBoundingClientRect();
         var visible=restore && bounds.bottom>viewport.top && bounds.top<viewport.bottom;
-        var focusText=focused&&focused.textContent,focusHref=focused&&focused.getAttribute('href');
         var detail=window.__ARCHIVE.matchDetail(activeRow);
         content.innerHTML=detail.html;content.querySelector('.drawer').removeAttribute('id');
         content.scrollTop=scroll;
@@ -165,9 +157,7 @@
             target=content.querySelector('[data-evidence-retry]') || content.querySelector('.match-evidence h4');
             if (target && target.tagName==='H4') target.tabIndex=-1;
           } else {
-            target=Array.from(content.querySelectorAll('button,a')).find(function(e){
-              return e.textContent===focusText && e.getAttribute('href')===focusHref;
-            });
+            target=window.__ARCHIVE.correspondingAction(content,focused);
           }
           (target || content).focus({preventScroll:true});
           if (visible && target) target.scrollIntoView({block:'nearest',inline:'nearest'});
