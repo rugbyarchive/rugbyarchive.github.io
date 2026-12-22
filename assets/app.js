@@ -1900,6 +1900,24 @@ function rowForExcel(n) {
   }
   return -1;
 }
+function revealOpenScore(el, i) {
+  // A narrow table can put the expander outside both the horizontal
+  // scroll area and the lower edge of a short viewport.
+  el.scrollIntoView({ block:'nearest', inline:'nearest' });
+  // A deep link or resize can leave the expanded score alone at the bottom of a
+  // landscape screen. Reveal the start of the details while keeping the
+  // focused button in view. The phone dialog returns earlier.
+  var results = wrap.closest('.results');
+  var details = document.getElementById('det-' + i);
+  if (results && details) {
+    var bounds = results.getBoundingClientRect();
+    var space = Math.min(bounds.bottom, window.innerHeight) - details.getBoundingClientRect().top;
+    var room = el.getBoundingClientRect().top - Math.max(0, bounds.top) - 4;
+    var shift = Math.min(150 - space, room);
+    if (shift > 0) results.scrollTop += shift;
+  }
+}
+
 /* Open the linked match and put it on screen. Called after the first render,
    so `view` is already built. */
 function gotoMatch(excelRow) {
@@ -1922,21 +1940,7 @@ function gotoMatch(excelRow) {
   var el = bodyEl.querySelector('[data-exp="' + i + '"]');
   if (el) {
     el.focus({ preventScroll: true });
-    // A narrow table can put the expander outside both the horizontal
-    // scroll area and the lower edge of a short viewport.
-    el.scrollIntoView({ block:'nearest', inline:'nearest' });
-    // A deep link can leave the expanded score alone at the bottom of a
-    // landscape screen. Reveal the start of the details while keeping the
-    // focused button in view. The phone dialog returns earlier.
-    var results = wrap.closest('.results');
-    var details = document.getElementById('det-' + i);
-    if (results && details) {
-      var bounds = results.getBoundingClientRect();
-      var space = Math.min(bounds.bottom, window.innerHeight) - details.getBoundingClientRect().top;
-      var room = el.getBoundingClientRect().top - Math.max(0, bounds.top) - 4;
-      var shift = Math.min(150 - space, room);
-      if (shift > 0) results.scrollTop += shift;
-    }
+    revealOpenScore(el, i);
   }
   return true;
 }
@@ -2907,6 +2911,13 @@ function init() {
      changes it, and painting on stale numbers is how a virtual table tears. */
   window.addEventListener("resize", function () {
     if (readMetrics()) renderTable(); else paint();
+    // When a team is selected the summary can wrap onto more lines on
+    // resize. Keep the focused score visible without stealing focus from
+    // a dialog, a filter, or a reader already inside the details.
+    var trigger = document.activeElement;
+    if (bodyEl.contains(trigger) && trigger.matches('[data-exp][aria-expanded="true"]')) {
+      revealOpenScore(trigger, Number(trigger.dataset.exp));
+    }
   });
 
   var ftog = document.getElementById("filtertoggle");

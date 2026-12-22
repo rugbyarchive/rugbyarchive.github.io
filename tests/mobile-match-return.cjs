@@ -58,14 +58,26 @@ const base=process.env.SITE_URL;assert(base);
  }
 
  // Returning to a different row height must not strand focus on the page.
- for (const [id,method] of [['VGB-TCA-2026-02-27-001','escape'],['WAL-RSA-2024-11-23-001','tap']]) {
+ for (const [id,method,filter] of [
+   ['VGB-TCA-2026-02-27-001','escape',''],
+   ['WAL-RSA-2024-11-23-001','tap',''],
+   ['WAL-FJI-2024-11-10-001','tap','team=Wales'],
+   ['WAL-AUS-2024-11-17-001','escape','team=Australia']
+ ]) {
    const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
    await p.route(/cloudflareinsights|formspree/,r=>r.abort());
-   await p.goto(base+'index.html#match='+id);
+   await p.goto(base+'index.html#'+(filter ? filter+'&' : '')+'match='+id);
    const dialog=p.locator('dialog.mobile-match[open]');
    await dialog.waitFor();
    await p.setViewportSize({width:844,height:390});
    await p.waitForFunction(id=>document.activeElement.id==='exp-'+id,id);
+   // The filtered summary grows even though the layout stays wide.
+   await p.setViewportSize({width:740,height:360});
+   await p.waitForFunction(id=>{
+     const el=document.activeElement,r=el.getBoundingClientRect();
+     return el.id==='exp-'+id && el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
+       && innerHeight-r.bottom>=35;
+   },id);
    await p.setViewportSize({width:360,height:740});
    await dialog.waitFor();
    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
@@ -75,7 +87,7 @@ const base=process.env.SITE_URL;assert(base);
      const el=document.activeElement,r=el.getBoundingClientRect();
      return el.id==='exp-'+id && el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
    },id);
-   assert.equal(new URL(p.url()).hash,'');
+   assert.equal(new URL(p.url()).hash,filter ? '#'+filter : '');
    await p.keyboard.press('Enter');
    await dialog.waitFor();
    await p.keyboard.press('Escape');
