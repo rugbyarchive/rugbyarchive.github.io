@@ -178,6 +178,10 @@ def build_match_notes(site, data, fields, reviews):
    # The export handles awards separately and keeps the numeric field empty.
    crowd_labels[key]=[None,label]
   notes=list(extra.get('notes') or [])
+  # The standalone notes file must keep the same timing caveat as the
+  # interactive export, including when a fixture has no other match notes.
+  if qualifier:
+   notes.append('Kick-off note. '+qualifier)
   if early:
    scores=[row[fields['home_score']],row[fields['away_score']]]
    counts=data['breakdowns'].get(str(index)) or []

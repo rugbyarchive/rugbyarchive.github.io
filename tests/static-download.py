@@ -66,6 +66,22 @@ with tempfile.TemporaryDirectory() as folder:
  initial=check_notes()
  assert initial[match]['match_notes'].startswith('Result marker. ') and initial[match]['match_notes'].endswith(' Extra context.')
  assert initial[other]['review']=='Review active' and 'North of England win by a goal to a try' in initial[other]['match_notes']
+ # A scheduled time can be disputed. Preserve the exact reason in
+ # the seven-column download and leave the other fixture untouched.
+ original_source=source.read_bytes()
+ fixture=json.loads(original_source.decode().split('=',1)[1].strip().rstrip(';'))
+ reason='Preview says 18:00, match page says "17:50".'
+ fixture[match].update(kickoff_local='18:00',kickoff_qualifier=reason)
+ source.write_text('window.RUGBY_MATCH_EVIDENCE='+json.dumps(fixture)+';',encoding='utf-8')
+ timed=check_notes()
+ assert len(timed[match])==7 and timed[match]['kickoff_local']=='18:00'
+ assert timed[match]['match_notes']==initial[match]['match_notes']+' Kick-off note. '+reason
+ assert timed[other]==initial[other] and check_notes()==timed
+ fixture[match].pop('kickoff_local')
+ source.write_text('window.RUGBY_MATCH_EVIDENCE='+json.dumps(fixture)+';',encoding='utf-8')
+ must_fail()
+ source.write_bytes(original_source)
+ assert check_notes()==initial
  js.unlink()
  must_fail()
  for literal in ['{}','{"bad":["x"]}','{"bad":','{"k":[],"k":[]}']:
