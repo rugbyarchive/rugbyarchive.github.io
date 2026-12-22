@@ -3334,6 +3334,12 @@ function exportCSV() {
   if (BO.length) bdHead = BO.map(window.RUGBY_CSV.breakdownHeading);
   // Bundle only published times and their qualifications. Export must give
   // the same result whether or not someone opened a match before downloading.
+  // Keep the caveats on their own rows when a reader sorts the download.
+  // The same guards apply to the cells and the selection summary.
+  function crowdLabel(row) {
+    var note = D.crowd_labels && D.crowd_labels[row[F.match_id]];
+    return note && row[F.attendance] === note[0] ? note[1] : "";
+  }
   var clocks = D.scheduled_kickoffs;
   var timeHead = clocks ? ["Scheduled kick-off (local)", "Kick-off note"] : [];
   var head = ["Date", "Day", "Home", "Home Score", "Away Score", "Away",
@@ -3343,7 +3349,7 @@ function exportCSV() {
               "Sides",
               "Home rank before",
               "Home rating before", "Away rank before", "Away rating before"]
-             .concat(bdHead, timeHead, ["Date uncertain", "Match ID"]);
+             .concat(bdHead, ["Attendance context", "Record review"], timeHead, ["Date uncertain", "Match ID"]);
   var q = window.RUGBY_CSV.quote;
   var out = [head.map(q).join(",")];
   for (var k = 0; k < view.length; k++) {
@@ -3352,6 +3358,8 @@ function exportCSV() {
        days, so the table prints no weekday for them. The export must not
        assert what the table refuses to. */
     var b = BREAK[i] || [];
+    var issue = matchReview(r);
+    var contextCells = [crowdLabel(r), issue ? issue.title : ""];
     var start = clocks && clocks[r[F.match_id]];
     var timeCells = clocks ? (start || ["", ""]) : [];
     var bd = [];
@@ -3376,7 +3384,7 @@ function exportCSV() {
       window.RUGBY_CSV.rating(r[F.home_rating_before]),
       r[F.away_rank_before] === null ? "" : r[F.away_rank_before],
       window.RUGBY_CSV.rating(r[F.away_rating_before])]
-      .concat(bd, timeCells, [reviewRules.uncertainDate(r) ? "TRUE" : "FALSE", r[F.match_id]]).map(q).join(","));
+      .concat(bd, contextCells, timeCells, [reviewRules.uncertainDate(r) ? "TRUE" : "FALSE", r[F.match_id]]).map(q).join(","));
   }
   var details = [
     ['Tool', 'Super Filter'],
@@ -3471,14 +3479,14 @@ function exportCSV() {
     // A missing lookup (older dataset) still leaves the general warning.
     var selectedNotes = [];
     if (D.crowd_labels) view.forEach(function (n) {
-      var row = ROWS[n], id = row[F.match_id], note = D.crowd_labels[id];
-      if (note && row[F.attendance] === note[0] && !describedCrowds.has(id)) {
-        selectedNotes.push(id + ' — ' + note[1]);
+      var row = ROWS[n], id = row[F.match_id], note = crowdLabel(row);
+      if (note && !describedCrowds.has(id)) {
+        selectedNotes.push(id + ' — ' + note);
       }
     });
-    // Keep the preamble short and the table schema unchanged for large exports.
+    // Keep the preamble short for large exports.
     if (selectedNotes.length > 5) {
-      crowdNote += ' For ' + selectedNotes.length + ' additional attendance notes, join Match ID to match_id in https://rugbyarchive.github.io/data/match-notes.csv.';
+      crowdNote += ' For ' + selectedNotes.length + ' additional attendance notes, check Attendance context on each row or join Match ID to match_id in https://rugbyarchive.github.io/data/match-notes.csv.';
     } else if (selectedNotes.length) {
       details.push([selectedNotes.length === 1 ? 'Attendance note' : 'Attendance notes', selectedNotes.join('; ')]);
     }
