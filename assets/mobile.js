@@ -150,6 +150,7 @@
       window.__MOBILE_MATCH_OPEN=function(i){
         var detail=window.__ARCHIVE.matchDetail(i);if(!detail)return;
         if(!panel.open)position={table:$('#tablewrap').scrollTop,x:scrollX,y:scrollY};
+        back.textContent=history.state?.chartVisit===detail.id?'Back to charts':'Back to matches';
         activeRow=i;panelTitle.textContent=detail.title;panelDate.textContent=detail.date;
         content.innerHTML=detail.html;content.querySelector('.drawer').removeAttribute('id');content.scrollTop=0;
         document.body.classList.add('mobile-modal-open');if(!panel.open)panel.showModal();back.focus({preventScroll:true});
@@ -178,7 +179,14 @@
           if (visible && target) target.scrollIntoView({block:'nearest',inline:'nearest'});
         }
       });
-      on(window,'hashchange',function(){if(window.__ARCHIVE.linkedRow()<0)closeMatch(false);});
+      function closeForChart(){
+        if(window.FilterCharts?.chartState().mode==='charts')closeMatch(false);
+      }
+      on(window,'popstate',closeForChart);
+      on(window,'hashchange',function(){
+        if(window.__ARCHIVE.linkedRow()<0)closeMatch(false);
+        else closeForChart();
+      });
       undo.push(function(){
         if(panel.open && !mq.matches) wideMatch=activeRow;
         closeMatch(false);delete window.__MOBILE_MATCH_OPEN;

@@ -1057,7 +1057,8 @@ function rowHTML(i, k) {
       ' aria-label="' + (isOpen ? 'Hide' : 'Show') + ' match details for ' + esc(hn) + " versus " +
       esc(an) + " on " + rowDate(r[F.date]) +
       (unplayedAward(r) ? ". Awarded without play" : "") +
-      (review ? '. ' + esc(review.title) : '') + '">' +
+      (review ? '. ' + esc(review.title) : '') +
+      (isOpen && history.state?.chartVisit === r[F.match_id] ? '. Return to charts' : '') + '">' +
       '<span aria-hidden="true">' + (isOpen ? "−" : "+") + "</span></button></div>";
 
   if (OPT.rank) {
@@ -1792,6 +1793,10 @@ function renderTable() {
 function dismissMatchLink(i) {
   var id = matchFromHash();
   if (id === null || i < 0 || rowForExcel(id) !== i) return;
+  if (history.state?.chartVisit === id) {
+    history.back();
+    return;
+  }
   clearMatchNotice();
   var rest = location.hash.slice(1).split('&').filter(function (part) {
     return part && part.slice(0, 6) !== 'match=';
@@ -1921,7 +1926,27 @@ document.addEventListener('click', event => {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
       event.ctrlKey || event.altKey || event.shiftKey) return;
   const link = event.target.closest?.('a[href]');
-  if (link && (!link.target || link.target === '_self') && !link.hasAttribute('download')) rememberReturn(link);
+  if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+  const box = link.closest('.chart-reviews');
+  if (!box) return rememberReturn(link);
+  // A copied link still identifies a single match. For an in-page visit
+  // preserve the filtered results and remember which disclosure the reader used.
+  const id = matchFromHash(link.hash);
+  const index = rowForExcel(id);
+  if (index < 0 || !view.includes(index)) return;
+  const filters = location.hash.slice(1).split('&').filter(p => p && !p.startsWith('match='));
+  const destination = new URL(location.href);
+  destination.hash = [...filters, link.hash.slice(1)].join('&');
+  const reviewReturn = {
+    chart: window.FilterCharts.chartState(), box: box.id, source: link.href,
+    url: location.href, destination: destination.href, wasOpen: !!open[index]
+  };
+  try {
+    history.replaceState({ ...history.state, reviewReturn }, '');
+    history.pushState({ chartVisit: id, sameChartURL: destination.href === location.href }, '', destination.href);
+  } catch { return; } // Keep native link behaviour when history is unavailable.
+  event.preventDefault();
+  openLinkedMatch();
 });
 window.addEventListener('pageshow', event => {
   const saved = history.state?.archiveReturn;
@@ -3266,7 +3291,29 @@ function readHash(raw) {
   Object.assign(S,LINK_DEFAULTS,{dows:[]},patch);return true;
 }
 
-window.addEventListener("hashchange", function () {
+function restoreChartReview(saved) {
+  const box = document.getElementById(saved.box);
+  if (!box?.matches('.chart-reviews')) return;
+  const index = rowForExcel(matchFromHash(new URL(saved.source).hash));
+  if (!saved.wasOpen && open[index]) toggleRow(index, false);
+  window.FilterCharts.restoreChart(saved.chart);
+  const link = Array.from(box.querySelectorAll('a')).find(a => a.href === saved.source);
+  if (!link || box.hidden) return;
+  box.open = true;
+  requestAnimationFrame(() => {
+    if (location.href !== saved.url || !link.getClientRects().length) return;
+    link.focus({preventScroll:true});
+    link.scrollIntoView({block:'center',inline:'nearest'});
+  });
+}
+
+// Visiting the very match already named in a shared URL has no hashchange.
+window.addEventListener('popstate', event => {
+  const saved = event.state?.reviewReturn;
+  if (saved?.url === location.href && saved.destination === saved.url) restoreChartReview(saved);
+  if (event.state?.sameChartURL && event.state.chartVisit === matchFromHash()) openLinkedMatch();
+});
+window.addEventListener("hashchange", function (event) {
   if (writingHash) return;
   /* READ THE HASH BEFORE resetAll TOUCHES IT. resetAll() calls refresh(),
      refresh() calls writeHash(), and writeHash() overwrites location.hash from
@@ -3301,6 +3348,11 @@ window.addEventListener("hashchange", function () {
   syncControls();
   refresh();
   restoreFilterLayout();
+  const review = history.state?.reviewReturn;
+  if (review?.url === location.href && review.destination === event.oldURL) {
+    restoreChartReview(review);
+    return;
+  }
   openLinkedMatch(raw);
   if (fromCoverage || fromRecovery) {
     const url = location.href;

@@ -90,7 +90,20 @@ const base=process.env.SITE_URL, id='AUS-NZL-1929-07-06-001';
     await sum.click();await links.first().focus();await p.keyboard.press('Enter');
     await p.locator((width<700?'.mobile-match':'.drawer')+' .match-review').first().waitFor({state:'visible'});
     await checkWidth();
-    console.log('PASS',width,theme,'selection, chart, period, export scope and source link');
+    if(width<700)await p.getByRole('button',{name:'Back to charts'}).tap();
+    else await p.locator('#exp-'+id).press('Enter');
+    await p.waitForFunction(()=>document.activeElement.matches('#chart-reviews a'));
+    assert.equal(await links.first().getAttribute('href'),'index.html#match='+id);
+    assert.equal(await charts.getAttribute('aria-pressed'),'true');
+    await inspect('1929');
+    await selected.locator('summary').click();
+    await periodLinks.first().press('Enter');
+    await p.locator((width<700?'.mobile-match':'.drawer')+' .match-review').first().waitFor({state:'visible'});
+    await p.goBack();
+    await p.waitForFunction(()=>document.activeElement.matches('#chart-period-reviews a'));
+    assert.match(await p.locator('#chart-period option:checked').innerText(),/1929.*1 under review/);
+    await checkWidth();
+    console.log('PASS',width,theme,'selection, chart, period, export scope, review close and Back');
    }
    assert.deepEqual(errors,[]);await p.close();
   }
