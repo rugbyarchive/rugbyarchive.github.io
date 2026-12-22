@@ -103,7 +103,25 @@ const base=process.env.SITE_URL, id='AUS-NZL-1929-07-06-001';
     await p.waitForFunction(()=>document.activeElement.matches('#chart-period-reviews a'));
     assert.match(await p.locator('#chart-period option:checked').innerText(),/1929.*1 under review/);
     await checkWidth();
-    console.log('PASS',width,theme,'selection, chart, period, export scope, review close and Back');
+    // Rotate or resize while reading a disputed match. Closing it must
+    // focus the original review link even if the details UI has changed.
+    const prior = await p.evaluate(() => ({url:location.href,chart:FilterCharts.chartState()}));
+    const original = p.viewportSize();
+    await periodLinks.first().press('Enter');
+    const panel = narrow => p.locator((narrow ? 'dialog.mobile-match[open]' : '.drawer:visible') + ' .match-review').first();
+    await panel(width < 700).waitFor({state:'visible'});
+    const next = width < 700 ? {width:844,height:390} : {width:390,height:844};
+    await p.setViewportSize(next);
+    await panel(next.width < 700).waitFor({state:'visible'});
+    assert.equal(new URLSearchParams(new URL(p.url()).hash.slice(1)).get('match'),id);
+    if (next.width < 700) await p.getByRole('button',{name:'Back to charts'}).press('Enter');
+    else await p.locator('#exp-'+id).tap();
+    await p.waitForFunction(() => document.activeElement.matches('#chart-period-reviews a'));
+    assert.deepEqual(await p.evaluate(() => ({url:location.href,chart:FilterCharts.chartState()})),prior);
+    assert.equal(await p.locator('dialog.mobile-match[open]').count(),0);
+    await checkWidth();
+    await p.setViewportSize(original);
+    console.log('PASS',width,theme,'selection, chart, period, export scope, review close, Back and resize');
    }
    assert.deepEqual(errors,[]);await p.close();
   }
