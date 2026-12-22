@@ -182,7 +182,16 @@
       function closeForChart(){
         if(window.FilterCharts?.chartState().mode==='charts')closeMatch(false);
       }
-      on(window,'popstate',closeForChart);
+      // Forward to the same filtered URL has no hashchange. Clear only
+      // the comparison dialog that Back restored for the previous entry.
+      var comparisonURL;
+      on(window,'popstate',function(event){
+        var saved=event.state?.archiveReturn;
+        var comparing=saved?.kind==='comparison' && saved.url===location.href;
+        if(!comparing && comparisonURL===location.href && window.__ARCHIVE.linkedRow()<0)closeMatch(false);
+        else closeForChart();
+        comparisonURL=comparing?location.href:null;
+      });
       on(window,'hashchange',function(){
         if(window.__ARCHIVE.linkedRow()<0)closeMatch(false);
         else closeForChart();

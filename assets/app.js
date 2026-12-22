@@ -3334,8 +3334,24 @@ function restoreChartReview(saved) {
   });
 }
 
+// Editing filters or closing the other record can replace its URL.
+// The source entry still knows which link the reader followed. A traversal
+// can fire both popstate and hashchange, or just popstate for identical URLs.
+let comparisonFrame;
+function queueComparisonReturn(saved) {
+  cancelAnimationFrame(comparisonFrame);
+  comparisonFrame = requestAnimationFrame(() => {
+    if (history.state?.archiveReturn?.source === saved.source) restoreComparison(saved);
+  });
+}
+
 // Visiting the very match already named in a shared URL has no hashchange.
 window.addEventListener('popstate', event => {
+  const comparison = event.state?.archiveReturn;
+  if (comparison?.kind === 'comparison' && comparison.url === location.href) {
+    queueComparisonReturn(comparison);
+    return;
+  }
   const saved = event.state?.reviewReturn;
   if (saved?.url === location.href && saved.destination === saved.url) restoreChartReview(saved);
   if (event.state?.sameChartURL && event.state.chartVisit === matchFromHash()) openLinkedMatch();
@@ -3380,9 +3396,9 @@ window.addEventListener("hashchange", function (event) {
     restoreChartReview(review);
     return;
   }
-  if (returning && saved.kind === 'comparison' && saved.source === event.oldURL) {
+  if (returning && saved.kind === 'comparison') {
     // Let the phone close the previous dialog before reopening the source row.
-    requestAnimationFrame(() => restoreComparison(saved));
+    queueComparisonReturn(saved);
     return;
   }
   openLinkedMatch(raw);

@@ -101,6 +101,45 @@ const filter = 'team=England&yearFrom=2019&yearTo=2019';
       await p.goForward();
       await peer(first).waitFor({state:'visible'});
       assert.equal(new URL(p.url()).hash,'#match='+second);
+      // A filter edit replaces the peer's URL. Back should still find the
+      // source link. Forward should return to the edited search.
+      const closePeer = async () => {
+        if (phone) await p.keyboard.press('Escape');
+        else await p.locator('#exp-'+second).press('Enter');
+        await peer(first).waitFor({state:'hidden'});
+      };
+      const expectOrigin = async () => {
+        await p.goBack();
+        await p.waitForFunction(href => document.activeElement.getAttribute('href') === href,
+          'index.html#match='+second);
+      };
+      await closePeer();
+      await p.evaluate(() => __ARCHIVE.setFilters({yearFrom:2020}));
+      const edited = p.url();
+      await expectOrigin();
+      assert.equal(new URL(p.url()).hash,'#match='+first);
+      await p.goForward();
+      await p.waitForFunction(() => __ARCHIVE.state().yearFrom === 2020);
+      assert.equal(p.url(),edited);
+      assert.equal(await p.locator('dialog.mobile-match[open]').count(),0);
+
+      // The source row was opened manually. Both entries now have the
+      // same filter URL, so returning only fires popstate.
+      await p.goto(base+'index.html#team=South%20Africa&yearFrom=1981&yearTo=1981');
+      await p.reload();
+      const filterOrigin = p.url();
+      await p.locator('#exp-'+first).press('Enter');
+      await peer(second).press('Enter');
+      await peer(first).waitFor({state:'visible'});
+      await closePeer();
+      await p.evaluate(() => __ARCHIVE.setFilters({team:'South Africa',yearFrom:1981,yearTo:1981}));
+      assert.equal(p.url(),filterOrigin);
+      await expectOrigin();
+      assert.equal(p.url(),filterOrigin);
+      await p.goForward();
+      await p.waitForFunction(() => !history.state?.archiveReturn);
+      assert.equal(p.url(),filterOrigin);
+      assert.equal(await p.locator('dialog.mobile-match[open]').count(),0);
       assert.deepEqual(errors,[]);
       console.log('PASS',width,'link, canonical copy target, explicit close, reload, Back, alias',phone?'phone':'other drawer, collapse all, resize');
       await p.close();
