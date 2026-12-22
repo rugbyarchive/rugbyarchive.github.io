@@ -3130,12 +3130,20 @@ function writeHash() {
 function readHash(raw) {
   var oldGround = 'Kalevi Keskstaadion';
   var oldCity = 'Yverdon', oldSwissGround = 'Stade Yverdon';
+  var previousGrounds = [
+    {from:'Sepp-Doll- Stadion', to:'Sepp-Doll-Stadion',
+     note:'We corrected the spacing in Sepp-Doll-Stadion. This search includes both spellings.'},
+    {from:'Atatürk Olympic Stadium', to:'Atatürk Olympic Stadium (athletics field)',
+     note:'The Istanbul matches took place on the athletics field at the stadium complex. This search includes both listings.'}
+  ].filter(function (entry) {
+    return !LK.stadium.includes(entry.from) && LK.stadium.includes(entry.to);
+  });
   var oldHakunila = 'Hakunila Sports Park';
   var oldValmiera = 'Valmeira', oldLatvianGround = 'Valmiera Daliņu Stadions';
   var formerFinals = '2026 Rugby Europe International Championship';
   var formerAwards = '2023 Rugby Europe International Championship';
   var L=window.RUGBY_LINK, schema={team:L.team(D),opp:L.team(D),dateFrom:L.date,dateTo:L.date,
-    country:L.choice([''].concat(LK.country)),city:L.choice(['','Tallinn',oldCity,oldValmiera].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround,oldLatvianGround,oldHakunila].concat(LK.stadium)),comp:L.choice(['',formerFinals,formerAwards,aprilAwards].concat(LK.competition)),
+    country:L.choice([''].concat(LK.country)),city:L.choice(['','Tallinn',oldCity,oldValmiera].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround,oldLatvianGround,oldHakunila].concat(previousGrounds.map(function (entry) { return entry.from; }),LK.stadium)),comp:L.choice(['',formerFinals,formerAwards,aprilAwards].concat(LK.competition)),
     side:L.choice(['any','home','away','neutral']),result:L.choice(['any','W','D','L']),rankSource:L.choice(['archive','world']),
     sort:L.choice(Object.keys(SORTERS).concat(Object.keys(TEXT_SORT),['result'])),dir:function(v){return v==='1'||v==='-1'?+v:undefined;},
     dows:function(v){if(!v)return [];var a=v.split(',');return a.every(function(n){return /^[0-6]$/.test(n);})?Array.from(new Set(a.map(Number))):undefined;}
@@ -3166,6 +3174,9 @@ function readHash(raw) {
     patch.comp = '2026 Rugby Europe Championship';
     patch.dateFrom = patch.dateTo = finalsDay;
   }
+  // Check the city and country against the current ground name.
+  var groundChange = previousGrounds.find(function (entry) { return patch.venue === entry.from; });
+  if (groundChange) patch.venue = groundChange.to;
   // Bookmarks used both the park and the name of the rugby pitch within it.
   var wasHakunila = patch.venue === oldHakunila && !LK.stadium.includes(oldHakunila);
   if (wasHakunila) patch.venue = 'Ruutisavu Areena';
@@ -3234,6 +3245,7 @@ function readHash(raw) {
     }
   }
   var updates = [];
+  if (groundChange) updates.push(groundChange.note);
   if (wasHakunila) {
     updates.push('Ruutisavu Areena is the rugby ground in Hakunila Sports Park. This search includes both names. Other filters still apply.');
   }

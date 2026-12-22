@@ -151,6 +151,33 @@ const { pathToFileURL } = require('node:url');
   assert.equal(await p.evaluate(() => __ARCHIVE.stats().played), parkMatches);
   assert.equal(await p.locator('#link-notice').isVisible(), false);
   await hash(p, 'team=France');
+  for (const [oldName, newName, opponent, city, minimum, explanation] of [
+    ['Sepp-Doll- Stadion', 'Sepp-Doll-Stadion', 'Slovenia', 'Krems an der Donau', 3, /spacing/],
+    ['Atatürk Olympic Stadium', 'Atatürk Olympic Stadium (athletics field)', 'Ukraine', 'Istanbul', 2, /athletics field/],
+  ]) {
+    const previous = 'venue=' + encodeURIComponent(oldName);
+    for (const conflict of ['country=France', 'city=Vantaa']) {
+      await hash(p, previous + '&' + conflict);
+      assert.equal(await p.evaluate(() => __ARCHIVE.stats().played), france);
+      assert.match(await p.locator('#link-notice').innerText(), /locations/);
+    }
+    await hash(p, previous + '&city=' + encodeURIComponent(city) + '&opp=' + opponent);
+    const chosen = await p.evaluate(() => __ARCHIVE.state());
+    assert.equal(chosen.venue, newName);
+    assert.equal(chosen.city, city);
+    assert.equal(chosen.opp, opponent);
+    assert.equal(await p.evaluate(() => __ARCHIVE.stats().played), 1);
+    assert.match(await p.locator('#link-notice').innerText(), explanation);
+    await hash(p, previous);
+    const total = await p.evaluate(() => __ARCHIVE.stats().played);
+    assert(total >= minimum);
+    assert.equal(await p.evaluate(() => new URLSearchParams(location.hash.slice(1)).get('venue')), newName);
+    await hash(p, 'team=France');
+    await hash(p, 'venue=' + encodeURIComponent(newName));
+    assert.equal(await p.evaluate(() => __ARCHIVE.stats().played), total);
+    assert.equal(await p.locator('#link-notice').isVisible(), false);
+    await hash(p, 'team=France');
+  }
   await hash(p, 'venue=Kalevi%20Keskstaadion');
   assert.equal(await p.evaluate(() => __ARCHIVE.state().team), 'France');
   assert.equal(
