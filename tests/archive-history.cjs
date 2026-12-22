@@ -164,5 +164,31 @@ const assert=require('node:assert/strict');
    assert.equal(await p.locator('#rowcount').textContent(),excludes?'3':'1');
    await p.close();
   }
+  // Keep the existing two skip links. Only offer a third one when
+  // a linked match is waiting for a user action.
+  for(const width of [390,1280]){
+   const p=await b.newPage({viewport:{width,height:844},isMobile:width<700,hasTouch:width<700});
+   await p.route(/cloudflareinsights|formspree/,r=>r.abort());
+   const id='WAL-IRE-2025-02-22-001';
+   const initial=base+'index.html#team=Wales&opp=Ireland&yearFrom=2022&yearTo=2024&match='+id;
+   await p.goto(initial);
+   await p.locator('[data-pending-match] a').waitFor();
+   for(const label of ['Skip to results','Skip to controls','Skip to linked match options']){
+    await p.keyboard.press('Tab');
+    assert.equal(await p.evaluate(()=>document.activeElement.textContent.trim()),label);
+   }
+   await p.keyboard.press('Enter');
+   assert.equal(await p.evaluate(()=>document.activeElement.id),'linked-match-action');
+   assert.equal(p.url(),initial);
+   assert.equal(await p.locator('#rowcount').textContent(),'3');
+   await p.keyboard.press('Enter');
+   await p.locator('.report-link:visible').first().waitFor();
+   assert.equal(await p.locator('#skip-linked-match').count(),0);
+   await p.goBack();
+   await p.locator('[data-pending-match] a').waitFor();
+   assert.equal(await p.locator('#skip-linked-match').count(),1);
+   assert.equal(p.url(),initial);
+   await p.close();
+  }
  } finally {await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

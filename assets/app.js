@@ -2118,7 +2118,22 @@ function loadLegacyLinks() {
     if (!window.RUGBY_LEGACY_MATCH_IDS || !window.RUGBY_MATCH_ID_ALIASES) throw new Error('Older match links could not load');
   });
 }
+// Offer a keyboard route to the linked fixture, before the long filter
+// panel. Use the standard skip handler to keep the current URL intact.
+function matchShortcut(action) {
+  const prior = document.getElementById('skip-linked-match');
+  if (!action) { prior?.remove(); return; }
+  action.id = 'linked-match-action';
+  if (prior) return;
+  const skip = document.createElement('a');
+  skip.id = 'skip-linked-match';
+  skip.className = 'skip-link';
+  skip.href = '#linked-match-action';
+  skip.textContent = 'Skip to linked match options';
+  document.querySelector('.skip-controls')?.after(skip);
+}
 function clearMatchNotice() {
+  matchShortcut(null);
   var notice = document.querySelector('#chipset .fchip.warn');
   if (!notice) return;
   notice.remove();
@@ -2226,6 +2241,7 @@ function showMatchNotice(excelRow) {
     show.addEventListener('click', function () { openLinkedMatch(); });
     available.appendChild(show);
     set.appendChild(available);
+    matchShortcut(show);
     return;
   }
   set.insertAdjacentHTML("beforeend",
@@ -2234,7 +2250,10 @@ function showMatchNotice(excelRow) {
       ? ") was not found in the archive. Check the match link.</span>"
       : ') is hidden by your current filters. <a href="#match=' +
         encodeURIComponent(ROWS[linkedIndex][F.match_id]) + '">Show match without filters</a></span>'));
-  if (linkedIndex >= 0) set.lastElementChild.dataset.pendingMatch = ROWS[linkedIndex][F.match_id];
+  if (linkedIndex >= 0) {
+    set.lastElementChild.dataset.pendingMatch = ROWS[linkedIndex][F.match_id];
+    matchShortcut(set.lastElementChild.querySelector('a'));
+  }
 }
 
 function setText(id, v) { document.getElementById(id).textContent = v; }
@@ -2373,6 +2392,7 @@ function renderChips() {
   // Removing a filter redraws the chips. Keep an unresolved match available
   // without reopening a dismissed match or stealing focus from the search.
   var pending = set.querySelector('.fchip.warn');
+  if (pending?.hasAttribute('data-pending-match')) matchShortcut(null);
   bar.hidden = !list.length;
   set.innerHTML = list.map(function (f, n) {
     return '<button type="button" class="fchip" data-chip="' + n + '"' +
