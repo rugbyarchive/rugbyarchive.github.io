@@ -78,6 +78,29 @@ const filter = 'team=England&yearFrom=2019&yearTo=2019';
         await p.locator('dialog.mobile-match[open]').waitFor({state:'hidden'});
         assert.equal(new URL(p.url()).hash,'');
       }
+      // Back from a paired historical record returns to the comparison
+      // link, including when the table has recycled the original match.
+      await p.setViewportSize({width,height:800});
+      const first = 'MAS-RSA-1981-09-19-001', second = 'MIDWE-RSA-1981-09-19-001';
+      const peer = match => p.locator((phone ? 'dialog.mobile-match[open]' : '.drawer:visible') +
+        ' .match-review a[href="index.html#match=' + match + '"]').first();
+      await p.goto(base+'index.html#match='+first);
+      await peer(second).waitFor({state:'visible'});
+      if (phone) await peer(second).tap();
+      else await peer(second).press('Enter');
+      await peer(first).waitFor({state:'visible'});
+      assert.equal(new URL(p.url()).hash,'#match='+second);
+      await p.goBack();
+      await p.waitForFunction(href => document.activeElement.getAttribute('href') === href,
+        'index.html#match='+second);
+      assert.equal(new URL(p.url()).hash,'#match='+first);
+      assert(await peer(second).evaluate(a => {
+        const r = a.getBoundingClientRect();
+        return a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+      }));
+      await p.goForward();
+      await peer(first).waitFor({state:'visible'});
+      assert.equal(new URL(p.url()).hash,'#match='+second);
       assert.deepEqual(errors,[]);
       console.log('PASS',width,'link, canonical copy target, explicit close, reload, Back, alias',phone?'phone':'other drawer, collapse all, resize');
       await p.close();

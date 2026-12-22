@@ -1910,14 +1910,21 @@ function rememberReturn(link) {
   const coverage = link.closest('#selection-coverage');
   const recovery = link.closest('#chipset [data-pending-match]');
   const navigation = link.closest('.mainnav,.mobile-nav');
-  if (!report && !coverage && !recovery && !navigation) return;
+  const comparison = link.closest('.match-review') && link.origin === location.origin &&
+    link.pathname === new URL('index.html', location.href).pathname && matchFromHash(link.hash);
+  if (!report && !coverage && !recovery && !navigation && !comparison) return;
   const chart = window.FilterCharts?.chartState?.();
   if (navigation && (chart?.mode !== 'charts' || link.hasAttribute('aria-current'))) return;
   const archiveReturn = {
     url: location.href, source: link.href, chart,
-    kind: report ? 'report' : coverage ? 'coverage' : recovery ? 'recovery' : 'navigation'
+    kind: comparison ? 'comparison' : report ? 'report' : coverage ? 'coverage' : recovery ? 'recovery' : 'navigation'
   };
   try {
+    if (comparison) {
+      const source = link.closest('.drawer')?.querySelector('.copylink')?.dataset.link;
+      if (!source) return;
+      archiveReturn.match = matchFromHash(new URL(source, location.href).hash);
+    }
     history.replaceState({ ...history.state, archiveReturn }, '');
   } catch { /* Navigation still works if history storage is unavailable. */ }
 }
@@ -1948,6 +1955,22 @@ document.addEventListener('click', event => {
   event.preventDefault();
   openLinkedMatch();
 });
+// A comparison may start in a manually opened row with no match in the URL.
+// Resolve the row again after Back since the list recycles off-screen details.
+function restoreComparison(saved) {
+  if (saved.url !== location.href || !saved.match) return;
+  const index = rowForExcel(saved.match);
+  if (index < 0 || !view.includes(index)) return;
+  const findLink = () => Array.from(document.querySelectorAll('.match-review a'))
+    .find(a => a.href === saved.source && a.getClientRects().length &&
+      a.closest('.drawer')?.querySelector('.copylink')?.dataset.link?.endsWith(linkHashFor(index)));
+  let link = findLink();
+  if (!link && gotoMatch(saved.match)) link = findLink();
+  if (!link) return;
+  link.focus({preventScroll:true});
+  link.scrollIntoView({block:'center',inline:'nearest'});
+}
+
 window.addEventListener('pageshow', event => {
   const saved = history.state?.archiveReturn;
   if (!saved || saved.kind === 'recovery') return;
@@ -1963,6 +1986,10 @@ window.addEventListener('pageshow', event => {
     const focused = document.activeElement;
     const canFocus = focused === document.body || focused.href === saved.source;
     let link;
+    if (saved.kind === 'comparison') {
+      if (canFocus || focused.closest('.mobile-match,.fx.open')) restoreComparison(saved);
+      return;
+    }
     if (saved.kind === 'report') {
       if (!canFocus && !focused.closest('.mobile-match,.fx.open')) return;
       const report = new URL(saved.source, location.href);
@@ -3351,6 +3378,11 @@ window.addEventListener("hashchange", function (event) {
   const review = history.state?.reviewReturn;
   if (review?.url === location.href && review.destination === event.oldURL) {
     restoreChartReview(review);
+    return;
+  }
+  if (returning && saved.kind === 'comparison' && saved.source === event.oldURL) {
+    // Let the phone close the previous dialog before reopening the source row.
+    requestAnimationFrame(() => restoreComparison(saved));
     return;
   }
   openLinkedMatch(raw);
