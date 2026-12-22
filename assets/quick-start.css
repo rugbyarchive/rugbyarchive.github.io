@@ -34,6 +34,7 @@
   #tablewrap, #match-controls { scroll-margin-top: 68px; }
   .filterbar .jump-matches { color: var(--t-accent); }
   .filterbar:has(#statstoggle[aria-expanded="true"]) { position: static; }
+  #match-keyboard-help.keyboard-help-seen,
   .results:has(#tablewrap :focus-visible, #tablewrap:focus-visible) #match-keyboard-help {
     position: static; width: auto; height: auto; clip-path: none; white-space: normal;
   }

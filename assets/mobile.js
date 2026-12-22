@@ -97,6 +97,21 @@
       undo.push(function(){if(dialog.open){dialog.close();closed();}});
       var cards=$('.analysis .cards');if(cards){var extras=Array.from(cards.children).slice(4);if(extras.length)group(cards,extras,'Records, streaks and rankings');}
       var analysis=$('#analysis');if(analysis)add(analysis,button('Back to matches',function(){if(document.body.classList.contains('stats-open'))$('#statstoggle').click();jump($('.results > .tablebar'));}));
+      // Collapsing the keyboard hint on blur can move Export between
+      // pointer down and release when the page is scrolled to the bottom.
+      // Keep it in flow once a keyboard user has seen it in this phone view.
+      var help=$('#match-keyboard-help'), resultsTable=$('#tablewrap');
+      if(help && resultsTable){
+        function keepKeyboardHelp(){
+          if(resultsTable.matches(':focus-visible') || resultsTable.querySelector(':focus-visible')){
+            help.classList.add('keyboard-help-seen');
+          }
+        }
+        on(resultsTable,'focusin',keepKeyboardHelp);
+        on(resultsTable,'keydown',keepKeyboardHelp);
+        keepKeyboardHelp();
+        undo.push(function(){help.classList.remove('keyboard-help-seen');});
+      }
       var actions=$('.results > .tablebar .tablebar-right');
       if(actions)group(actions,[$('#expandall'),$('#export'),actions.querySelector('.export-help')].filter(Boolean),'More actions');
       /* Render the same sourced details independently of the virtual list.

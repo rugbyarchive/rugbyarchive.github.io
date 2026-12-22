@@ -35,6 +35,24 @@ const base=process.env.SITE_URL;assert(base);
    const back=await snap();assert(back.hit&&back.visible&&back.row===first.row);
    const z=await p.evaluate(()=>[scrollY,document.getElementById('tablewrap').scrollTop]);
    assert(y.every((v,k)=>Math.abs(v-z[k])<2));
+   // Return by keyboard, then tap Export at the bottom of the document.
+   // A disappearing hint used to retarget mouseup to a different control.
+   await p.locator('.tablebar-right .mobile-group > summary').tap();
+   await p.locator('#exp-LTU-CHE-2019-11-16-001').press('Enter');
+   await panel.waitFor({state:'visible'});
+   await p.keyboard.press('Escape');
+   await panel.waitFor({state:'hidden'});
+   const download=p.locator('#export');
+   await p.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+   const hint=p.locator('#match-keyboard-help');
+   assert((await hint.boundingBox()).height>1);
+   await download.scrollIntoViewIfNeeded();
+   const beforeTap=await download.boundingBox();
+   const [file]=await Promise.all([p.waitForEvent('download'),download.tap()]);
+   assert.equal(file.suggestedFilename(),'nucks-rugby-archive-filtered.csv');
+   assert.equal(await file.failure(),null);
+   assert(Math.abs((await download.boundingBox()).y-beforeTap.y)<2);
+   assert.deepEqual(errors,[]);
  }
  await p.close();
  }
