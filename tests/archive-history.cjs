@@ -270,5 +270,31 @@ const assert=require('node:assert/strict');
    assert.equal(await skip.count(),0);
    await p.close();
   }
+  for(const [width,height]of [[320,710],[844,390],[1280,844]]){
+   const p=await b.newPage({viewport:{width,height},isMobile:width<500,hasTouch:width<500});
+   for(const [key,label] of [
+    ['395','Wales v Ireland (22 Feb 2025)'],
+    ['AUS-RSA-2021-09-12-001','Australia v South Africa (12 Sep 2021)'],
+    ['SLE-GIN-2023-12-17-001','Sierra Leone v Guinea (17 Dec 2023, date uncertain)']
+   ]){
+    const url=base+'index.html#team=France&match='+key;
+    await p.goto(url);
+    const action=p.getByRole('link',{name:'Show match without filters',exact:true});
+    await action.waitFor();
+    assert.equal(await action.getAttribute('aria-describedby'),'linked-match-summary');
+    assert.equal(await p.locator('#linked-match-summary').textContent(),label+' is hidden by your current filters. ');
+    assert.equal(p.url(),url);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await p.locator('#chipset [data-chip]').first().click();
+    const show=p.getByRole('button',{name:'Show linked match',exact:true});
+    await show.waitFor();
+    assert.equal(await show.getAttribute('aria-describedby'),'linked-match-summary');
+    assert.equal(await p.locator('#linked-match-summary').textContent(),label+' is now in your results. ');
+    await show.press('Enter');
+    await p.locator('.report-link:visible').first().waitFor();
+    assert.equal(await p.locator('#linked-match-summary').count(),0);
+   }
+   await p.close();
+  }
  } finally {await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

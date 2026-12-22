@@ -2253,34 +2253,44 @@ function showMatchNotice(excelRow) {
     return;
   }
   var linkedIndex = rowForExcel(excelRow);
-  if (linkedIndex >= 0 && view.indexOf(linkedIndex) >= 0) {
-    var available = document.createElement('span');
-    available.className = 'fchip warn';
-    available.setAttribute('role', 'status');
-    available.dataset.pendingMatch = ROWS[linkedIndex][F.match_id];
-    available.textContent = 'The linked match is now in your results. ';
-    var show = document.createElement('button');
-    show.type = 'button';
-    show.className = 'linkbtn';
-    show.textContent = 'Show linked match';
-    show.addEventListener('click', function () { openLinkedMatch(); });
-    available.appendChild(show);
-    set.appendChild(available);
-    matchShortcut(show);
+  if (linkedIndex < 0) {
+    const missing = document.createElement('span');
+    missing.className = 'fchip warn';
+    missing.setAttribute('role', 'status');
+    missing.textContent = 'The linked match (' + excelRow + ') was not found in the archive. Check the match link.';
+    set.appendChild(missing);
+    matchExplanation(missing);
     return;
   }
-  set.insertAdjacentHTML("beforeend",
-    '<span class="fchip warn" role="status">The linked match (' +
-    esc(excelRow) + (linkedIndex < 0
-      ? ") was not found in the archive. Check the match link.</span>"
-      : ') is hidden by your current filters. <a href="#match=' +
-        encodeURIComponent(ROWS[linkedIndex][F.match_id]) + '">Show match without filters</a></span>'));
-  if (linkedIndex >= 0) {
-    set.lastElementChild.dataset.pendingMatch = ROWS[linkedIndex][F.match_id];
-    matchShortcut(set.lastElementChild.querySelector('a'));
+
+  // Old links can contain a spreadsheet number or an obsolete date.
+  // Use the resolved match and preserve the archive's date qualification.
+  const row = ROWS[linkedIndex];
+  const inResults = view.indexOf(linkedIndex) >= 0;
+  const notice = document.createElement('span');
+  notice.className = 'fchip warn';
+  notice.setAttribute('role', 'status');
+  notice.dataset.pendingMatch = row[F.match_id];
+  const summary = document.createElement('span');
+  summary.id = 'linked-match-summary';
+  summary.textContent = homeName(row) + ' v ' + awayName(row) + ' (' + rowDate(row[F.date]) +
+    (reviewRules.uncertainDate(row) ? ', date uncertain' : '') + ')' +
+    (inResults ? ' is now in your results. ' : ' is hidden by your current filters. ');
+  const action = document.createElement(inResults ? 'button' : 'a');
+  action.setAttribute('aria-describedby', summary.id);
+  action.style.scrollMarginBlock = '20vh';
+  if (inResults) {
+    action.type = 'button';
+    action.className = 'linkbtn';
+    action.textContent = 'Show linked match';
+    action.addEventListener('click', function () { openLinkedMatch(); });
   } else {
-    matchExplanation(set.lastElementChild);
+    action.href = '#match=' + encodeURIComponent(row[F.match_id]);
+    action.textContent = 'Show match without filters';
   }
+  notice.append(summary, action);
+  set.appendChild(notice);
+  matchShortcut(action);
 }
 
 function setText(id, v) { document.getElementById(id).textContent = v; }
