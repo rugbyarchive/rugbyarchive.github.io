@@ -61,7 +61,39 @@
   document.getElementById('report-fixture').value = fixture;
   document.getElementById('report-id').value = id;
   document.getElementById('report-url').value = matchUrl.href;
-  document.getElementById('report-back').href = matchUrl.href;
+  // Only the return link includes the archive filters. The report field
+  // and submitted match URL always identify the single canonical fixture.
+  const back = document.getElementById('report-back');
+  back.href = matchUrl.href;
+  if (!general) {
+    const nav = window.navigation;
+    function reportSource() {
+      try {
+        const entry = nav?.entries?.()[nav.currentEntry.index - 1];
+        if (!entry || entry.getState()?.archiveReport !== location.href) return;
+        const from = new URL(entry.url);
+        if (from.origin === location.origin &&
+            (from.pathname === matchUrl.pathname || from.pathname === new URL('.', location.href).pathname)) return entry;
+      } catch { /* Direct and new-tab visits keep the ordinary match link. */ }
+    }
+    const previous = reportSource();
+    const filters = previous ? new URL(previous.url).hash.slice(1) :
+      new URLSearchParams(location.hash.slice(1)).get('results');
+    if (filters) {
+      const destination = new URL(matchUrl);
+      const params = new URLSearchParams(filters);
+      params.delete('match');
+      params.append('match', id);
+      destination.hash = params.toString().replace(/\+/g, '%20');
+      back.href = destination.href;
+    }
+    if (previous) back.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+          event.shiftKey || event.altKey || reportSource()?.key !== previous.key) return;
+      event.preventDefault();
+      history.back();
+    });
+  }
   document.getElementById('report-build').value = data && data.meta ? data.meta.built : '';
   loading.hidden = true; form.hidden = false;
   var endpoint = window.RUGBY_REPORT_ENDPOINT || '';

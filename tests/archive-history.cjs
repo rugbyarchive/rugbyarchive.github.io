@@ -79,5 +79,38 @@ const assert=require('node:assert/strict');
    assert.equal((await state()).mode,'matches');assert.deepEqual(errors,[]);
    await ctx.close();
   }
+
+  // An ordinary visit should return to the original filtered history entry.
+  // Keep the canonical match alone in the report form and in copied links.
+  for(const [width,team,via,id,canonical] of [
+   [390,'Wales','tap','FRA-WAL-2025-01-31-001','FRA-WAL-2025-01-31-001'],
+   [1280,'Australia','key','AUS-RSA-2021-09-12-001','AUS-RSA-2021-09-11-001'],
+   [320,'Ireland','legacy','IRE-ENG-2025-02-01-001','IRE-ENG-2025-02-01-001']
+  ]) {
+   const p=await b.newPage({viewport:{width,height:810},isMobile:width<700,hasTouch:width<700});
+   await p.route(/cloudflareinsights|formspree/,r=>r.abort());
+   if(via==='legacy')await p.addInitScript(()=>Object.defineProperty(window,'navigation',{value:undefined}));
+   const original=base+'index.html#team='+team+'&match='+id;
+   await p.goto(original);
+   const report=p.locator('.report-link:visible').first();
+   await report.waitFor();
+   const count=await p.locator('#rowcount').textContent();
+   if(width<700)await report.tap();else await report.press('Enter');
+   const link=p.locator('#report-back');
+   await p.waitForFunction(()=>document.getElementById('report-back')?.href.includes('match='));
+   assert.equal(await p.locator('#report-url').inputValue(),base+'index.html#match='+canonical);
+   assert.equal(await link.getAttribute('href'),base+'index.html#team='+team+'&match='+canonical);
+   if(width<700)await link.tap();else await link.press('Enter');
+   await p.waitForURL(original);
+   await report.waitFor();
+   assert.equal(await p.locator('#rowcount').textContent(),count);
+   if(via!=='legacy')await p.waitForFunction(()=>{
+     const el=document.activeElement,r=el.getBoundingClientRect();
+     return el.matches('.report-link') && r.bottom<=innerHeight-4 && r.top>0 &&
+       el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   });
+   console.log(width,'filtered report return',team,count);
+   await p.close();
+  }
  } finally {await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

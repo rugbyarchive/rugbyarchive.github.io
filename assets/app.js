@@ -1978,7 +1978,27 @@ document.addEventListener('click', event => {
   const link = event.target.closest?.('a[href]');
   if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
   const box = link.closest('.chart-reviews');
-  if (!box) return rememberReturn(link);
+  if (!box) {
+    rememberReturn(link);
+    if (!link.matches('.report-link')) return;
+    // The report's Back link should use this exact history entry. Keep
+    // filter choices out of the report form and the normal report URL.
+    try {
+      const nav = window.navigation;
+      if (nav?.currentEntry && nav.updateCurrentEntry) {
+        nav.updateCurrentEntry({ state: { ...nav.currentEntry.getState(), archiveReport: link.href } });
+        return;
+      }
+    } catch { /* A filtered return link still works without navigation state. */ }
+    const filters = location.hash.slice(1).split('&').filter(p => p && !p.startsWith('match='));
+    if (filters.length) {
+      const destination = new URL(link.href);
+      destination.hash = 'results=' + encodeURIComponent(filters.join('&'));
+      event.preventDefault();
+      location.assign(destination.href);
+    }
+    return;
+  }
   // A copied link still identifies a single match. For an in-page visit
   // preserve the filtered results and remember which disclosure the reader used.
   const id = matchFromHash(link.hash);
@@ -2061,7 +2081,7 @@ window.addEventListener('pageshow', event => {
     }
     if (link && link.getClientRects().length) {
       link.focus({preventScroll:true});
-      link.scrollIntoView({block:'nearest',inline:'nearest'});
+      link.scrollIntoView({block:saved.kind === 'report' ? 'center' : 'nearest',inline:'nearest'});
     }
   });
 });
