@@ -3657,6 +3657,19 @@ window.__ARCHIVE = {
       title:homeName(r)+' '+r[F.home_score]+' – '+r[F.away_score]+' '+awayName(r)};
   },
   dismissMatchLink: dismissMatchLink,
+  // A phone dialog can outlive a change in row height. The old scroll
+  // offset may now point to another fixture outside the rendered slice.
+  matchTrigger: function (i) {
+    var position = view.indexOf(i);
+    if (position < 0) return null;
+    var selector = '[data-exp="' + i + '"]';
+    paint();
+    var button = bodyEl.querySelector(selector);
+    if (button) return button;
+    wrap.scrollTop = Math.max(0, yOf(position) - ROW_H * 2);
+    paint();
+    return bodyEl.querySelector(selector);
+  },
   linkedRow: function () {
     // Rotating a phone must not accept the invitation to open a match.
     if (document.querySelector('#chipset [data-pending-match]')) return -1;

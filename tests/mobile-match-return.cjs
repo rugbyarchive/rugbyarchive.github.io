@@ -56,5 +56,31 @@ const base=process.env.SITE_URL;assert(base);
  }
  await p.close();
  }
+
+ // Returning to a different row height must not strand focus on the page.
+ for (const [id,method] of [['VGB-TCA-2026-02-27-001','escape'],['WAL-RSA-2024-11-23-001','tap']]) {
+   const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+   await p.route(/cloudflareinsights|formspree/,r=>r.abort());
+   await p.goto(base+'index.html#match='+id);
+   const dialog=p.locator('dialog.mobile-match[open]');
+   await dialog.waitFor();
+   await p.setViewportSize({width:844,height:390});
+   await p.waitForFunction(id=>document.activeElement.id==='exp-'+id,id);
+   await p.setViewportSize({width:360,height:740});
+   await dialog.waitFor();
+   await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+   if(method==='tap') await dialog.getByRole('button',{name:'Back to matches'}).tap();
+   else await p.keyboard.press('Escape');
+   await p.waitForFunction(id=>{
+     const el=document.activeElement,r=el.getBoundingClientRect();
+     return el.id==='exp-'+id && el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   },id);
+   assert.equal(new URL(p.url()).hash,'');
+   await p.keyboard.press('Enter');
+   await dialog.waitFor();
+   await p.keyboard.press('Escape');
+   await p.waitForFunction(id=>document.activeElement.id==='exp-'+id,id);
+   await p.close();
+ }
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

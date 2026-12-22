@@ -131,7 +131,11 @@
           var table=$('#tablewrap');
           table.scrollTop=position.table;
           window.scrollTo(position.x,position.y);
-          var trigger=$('#tablebody [data-exp="'+activeRow+'"]');
+          // Resolve an explicit return in the current list. Layout handoffs
+          // and history navigation manage their own focus destinations.
+          var trigger=clearLink && window.__ARCHIVE.matchTrigger
+            ? window.__ARCHIVE.matchTrigger(activeRow)
+            : $('#tablebody [data-exp="'+activeRow+'"]');
           if(trigger){
             trigger.focus({preventScroll:true});
             // A shared link may open before the results have entered the viewport.
