@@ -18,7 +18,9 @@
       var at = pair.indexOf('='), key, value;
       try {
         key = decodeURIComponent(at < 0 ? pair : pair.slice(0, at));
-        value = decodeURIComponent(at < 0 ? '' : pair.slice(at + 1));
+        // URLSearchParams encodes spaces as +. Decode that form before
+        // percent escapes so an explicit %2B stays a literal plus sign.
+        value = decodeURIComponent(at < 0 ? '' : pair.slice(at + 1).replace(/\+/g, ' '));
       } catch (_) { bad.push('malformed text'); return; }
       if (!Object.prototype.hasOwnProperty.call(schema, key)) return;
       var parsed = schema[key](value);

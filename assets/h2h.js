@@ -238,6 +238,9 @@ function eraProfile(side){
       : 'Unavailable';
     st.ranks[source] = mean + ' · ' + vals.length + '/' + list.length + ' ranked';
   });
+  // Count each team's selected fixtures. A shared match can affect both
+  // columns even though the source list shows that Match ID only once.
+  st.reviewCount = recordReviews(list).length;
   st.omitted = omitted;
   st.list=list;return st;
 }
@@ -309,12 +312,14 @@ function renderComparison(){
     });
   }));
   var profiles=[eraProfile('a'),eraProfile('b')];
+  var hasReviews = profiles.some(function (p) { return p.reviewCount > 0; });
   var hasExclusions = profiles.some(function (p) { return p.omitted; });
   announceEras((S.testsOnly ? 'Full internationals only. ' : 'All fixtures. ') +
     ['a', 'b'].map(function (side, i) {
       var n = profiles[i].played;
       return S[side] + ', ' + rangeWords(S[side + 'From'], S[side + 'To']) +
         ', ' + num(n) + (n === 1 ? ' match.' : ' matches.') +
+        (hasReviews ? ' ' + num(profiles[i].reviewCount) + ' under review.' : '') +
         (profiles[i].omitted ? ' ' + nonTests(profiles[i].omitted) + ' excluded.' : '');
     }).join(' ') + coverageWords());
   showReviews(profiles.flatMap(function (profile) { return profile.seq.map(function (m) { return m.i; }); }));
@@ -349,6 +354,7 @@ function renderComparison(){
   comparisonRows=[['Measure',S.a+' · '+S.aFrom+' to '+S.aTo,S.b+' · '+S.bFrom+' to '+S.bTo]];
   // Preserve a genuine zero, while distinguishing a filter from a gap in the record.
   if (hasExclusions) metrics.splice(1, 0, ['Non-Tests excluded', function (p) { return num(p.omitted); }]);
+  if (hasReviews) metrics.splice(1, 0, ['Matches under review', function (p) { return num(p.reviewCount); }]);
   // Keep the CSV range machine-readable. Read a one-day column heading just once.
   var headings = ['Measure', S.a + ' · ' + rangeWords(S.aFrom, S.aTo), S.b + ' · ' + rangeWords(S.bFrom, S.bTo)];
   var body=metrics.map(function(m){var values=profiles.map(m[1]),numbers=m[2]?profiles.map(function(p){var v=m[2](p);return v===null?null:+v.toFixed(1);}):[null,null];comparisonRows.push([m[0]].concat(values));return '<tr><th scope="row">'+esc(m[0])+'</th>'+values.map(function(v,i){var rec=m[0]==='Biggest win'?profiles[i].big:m[0]==='Biggest defeat'?profiles[i].bigAgainst:null;var cls='',label='';if(numbers.every(function(n){return n!==null;})&&numbers[0]!==numbers[1]){var better=(numbers[i]-numbers[1-i])*m[3]>0;cls=better?'era-better':'era-worse';label=better?'Better figure':'Weaker figure';}return '<td class="'+cls+'"'+(label?' aria-label="'+label+': '+esc(displayDates(v))+'"':'')+'>'+(rec?'<a href="index.html#match='+encodeURIComponent(ROWS[rec.i][F.match_id])+'">'+esc(displayDates(v))+'</a>':esc(displayDates(v)))+(label?'<span class="era-comparison-label" aria-hidden="true">'+label+'</span>':'')+'</td>';}).join('')+'</tr>';}).join('');

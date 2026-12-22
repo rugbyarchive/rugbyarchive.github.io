@@ -242,6 +242,18 @@ const { pathToFileURL } = require('node:url');
     assert.equal(await h.evaluate(() => __H2H.stats().played), played);
     assert.equal(await h.locator('#f-b').inputValue(), 'New Zealand');
   }
+  await hash(h, new URLSearchParams({a:'South Africa', b:'New Zealand'}).toString());
+  assert.equal(await h.locator('#f-a').inputValue(), 'South Africa');
+  assert.equal(await h.locator('#f-b').inputValue(), 'New Zealand');
+  assert.equal(await h.locator('#link-notice').isVisible(), false);
+  // A literal plus is not a space. Invalid values must leave both teams alone.
+  for (const value of ['a=France&b=New%2BZealand','a=France&b=New%2520Zealand']) {
+    await hash(h, value);
+    assert(await h.locator('#link-notice').isVisible());
+    assert.equal(await h.locator('#f-a').inputValue(), 'South Africa');
+    assert.equal(await h.locator('#f-b').inputValue(), 'New Zealand');
+  }
+  assert.equal(await h.evaluate(()=>window.RUGBY_LINK.parse('#find=A%2BB+C',{find:v=>v}).find),'A+B C');
   await h.close();
   const sc = await page('scoring', '#team=France');
   for (const value of ['target=99999', 'show=invalid', 'team=%E0%A4']) {
@@ -250,8 +262,14 @@ const { pathToFileURL } = require('node:url');
     assert(await sc.locator('#link-notice').isVisible());
   }
   assert.deepEqual(sc.errors, []);
+  await hash(sc,'team=South+Africa');
+  assert.equal(await sc.locator('#f-team').inputValue(),'South Africa');
   await sc.close();
   const m = await page('index', '#team=France', true);
+  await hash(m, 'team=New+Zealand&opp=South+Africa&comp=2024+The+Rugby+Championship');
+  assert.equal(await m.evaluate(() => __ARCHIVE.stats().played),2);
+  assert.equal(await m.evaluate(() => __ARCHIVE.state().team),'New Zealand');
+  await hash(m, 'team=France');
   // Emulate older implementations without URLSearchParams.size.
   await m.evaluate(() => {
     delete URLSearchParams.prototype.size;

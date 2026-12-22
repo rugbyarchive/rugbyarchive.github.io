@@ -83,6 +83,32 @@ const ids=['SLE-GIN-2023-12-17-001','FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01
   assert(scored.some(x=>x.endsWith(suffix)));
   assert(scored.some(x=>x.endsWith(',Home side under review,FALSE,ENG-FRA-1991-10-19-001')));
   assert(scored.some(x=>x.endsWith(',,FALSE,WAL-PRT-2023-09-16-001')));
+
+  // The selected periods can differ. One meeting may count on both sides.
+  const era = async (a, b, first, second, counts, unique) => {
+   const state=new URLSearchParams({mode:'compare',a,b,aFrom:first,aTo:first,bFrom:second,bTo:second,testsOnly:'0'});
+   await page.goto(new URL('head-to-head.html#'+state,source).href);
+   await page.locator('#era-comparison table').first().waitFor();
+   const measure=page.locator('#era-comparison tr').filter({hasText:'Matches under review'});
+   assert.deepEqual(await measure.locator('td').allTextContents(),counts.map(String));
+   assert.equal(await measure.locator('.era-better,.era-worse').count(),0);
+   assert.equal(await page.locator('#comparison-reviews li').count(),unique);
+   const lines=await csv();
+   assert.deepEqual(lines.filter(x=>x.startsWith('Matches under review,')),counts.length?['Matches under review,'+counts.join(',')]:[]);
+   const status=await page.locator('#era-status').textContent();
+   for(const n of counts)assert(status.includes(n+' under review.'));
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  };
+  await era('Portugal','Wales','1994-05-18','2023-09-16',[1,0],1);
+  await era('Wales','Portugal','2023-09-16','1994-05-18',[0,1],1);
+  await era('Wales','Portugal','1994-05-18','1994-05-18',[1,1],1);
+  await era('Wales','Portugal','2023-09-16','2023-09-16',[],0);
+  await era('South Africa','New Zealand','1981-09-19','1929-07-06',[2,1],3);
+  await page.locator('#testsOnly').check();
+  const filtered=await csv();
+  assert(filtered.includes('Matches under review,0,1'));
+  assert(filtered.includes('Non-Tests excluded,2,0'));
+  assert.equal(await page.locator('#comparison-reviews li').count(),1);
  }
 
  await page.goto(new URL('rankings.html#source=archive&date=1994-05-18',source).href);
@@ -107,7 +133,7 @@ const ids=['SLE-GIN-2023-12-17-001','FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01
  assert(rankDates.length===2&&rankDates.every(x=>x.split(',')[idx]===expected),JSON.stringify(rankDates));
  snapshot.rankCSV=rankDates;
  assert.deepEqual(errors,[]);
- console.log('PASS',width,theme,expected,'eight disputed dates and a control, both team orders, weekdays, adjacent day, rivalry, opponents, scoring and rankings');
+ console.log('PASS',width,theme,expected,'eight disputed dates and a control, both team orders, weekdays, adjacent day, rivalry, opponents, scoring, independent team dates and rankings');
  results.push(snapshot);await page.close();
  }
  if(baseline)fs.writeFileSync(process.env.COLLECT_DATE_BASELINE,JSON.stringify(results,null,2));
