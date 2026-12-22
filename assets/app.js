@@ -2218,12 +2218,17 @@ function openLinkedMatch(raw, retry, leavingMatch) {
       bar.hidden = false;
       var warning = document.createElement('span'); warning.className = 'fchip warn';
       warning.setAttribute('role', 'status');
-      warning.appendChild(document.createElement('span'));
+      const reason = document.createElement('span');
+      reason.id = 'match-lookup-error';
+      warning.appendChild(reason);
       retry = document.createElement('button'); retry.type = 'button'; retry.className = 'linkbtn'; retry.textContent = 'Try again';
       retry.addEventListener('click', function () {
         if (!retry.hasAttribute('aria-disabled')) openLinkedMatch(undefined, retry);
       });
+      retry.setAttribute('aria-describedby', reason.id);
+      retry.style.scrollMarginBlock = '20vh';
       warning.appendChild(retry); set.appendChild(warning);
+      matchShortcut(retry, 'Skip to retry match lookup');
     }
     retry.previousElementSibling.textContent = 'The older match-link lookup could not load. ';
     retry.removeAttribute('aria-disabled');

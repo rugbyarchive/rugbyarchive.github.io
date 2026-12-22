@@ -245,5 +245,30 @@ const assert=require('node:assert/strict');
     assert.equal(await p.locator('#skip-linked-match').count(),0);
     await p.close();
   }
+  {
+   const p=await b.newPage({viewport:{width:844,height:390}});
+   let n=0;
+   await p.route(/legacy-match-links\.js/,r=>++n===1?r.abort():r.continue());
+   await p.goto(base+'index.html#match=395');
+   const retry=p.getByRole('button',{name:'Try again',exact:true});
+   await retry.waitFor();
+   const skip=p.locator('#skip-linked-match');
+   for(let i=0;i<3;i++)await p.keyboard.press('Tab');
+   assert.equal(await skip.evaluate(el=>el===document.activeElement),true);
+   assert.equal(await skip.textContent(),'Skip to retry match lookup');
+   await p.keyboard.press('Enter');
+   await p.waitForFunction(()=>{
+    const a=document.activeElement,n=document.getElementById(a.getAttribute('aria-describedby'));
+    if(!n||n.id!=='match-lookup-error'||a.textContent.trim()!=='Try again')return false;
+    const r=n.parentElement.getBoundingClientRect();
+    return r.top>=0&&r.bottom<=innerHeight&&r.width>0;
+   });
+   await p.keyboard.press('Enter');
+   await p.locator('.report-link:visible').first().waitFor();
+   assert.equal(n,2);
+   assert.equal(await p.locator('#match-lookup-error').count(),0);
+   assert.equal(await skip.count(),0);
+   await p.close();
+  }
  } finally {await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
