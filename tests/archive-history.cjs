@@ -216,5 +216,34 @@ const assert=require('node:assert/strict');
    }
    await p.close();
   }
+  // A fresh tab has no earlier fixture to return focus from. Give the
+  // keyboard user a route to the message even on a short landscape screen.
+  for (const [width,id] of [[844,'ABC-DEF-1991-11-11-001'],[640,'BRA-CHL-2020-10-25-001']]) {
+    const p=await b.newPage({viewport:{width,height:390}});
+    await p.route(/cloudflareinsights|formspree/,r=>r.abort());
+    const url=base+'index.html#match='+id;
+    await p.goto(url);
+    const notice=p.locator('#chipset .fchip.warn');
+    await notice.waitFor();
+    assert.equal(await p.evaluate(()=>document.activeElement.tagName),'BODY');
+    for (const label of ['Skip to results','Skip to controls','Skip to match link message']) {
+      await p.keyboard.press('Tab');
+      assert.equal(await p.evaluate(()=>document.activeElement.textContent.trim()),label);
+    }
+    await p.keyboard.press('Enter');
+    await p.waitForFunction(()=>{
+      const n=document.querySelector('#chipset .fchip.warn');
+      if(!n||n!==document.activeElement)return false;
+      const r=n.getBoundingClientRect();
+      return r.top>=0 && r.bottom<=innerHeight && n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    });
+    assert.equal(p.url(),url);
+    await p.keyboard.press('Tab');
+    assert.equal(await p.evaluate(()=>document.activeElement.id||document.activeElement.tagName),id.startsWith('BRA')?'A':'chipclear');
+    await p.goto(base+'index.html#team=Wales');
+    await notice.waitFor({state:'detached'});
+    assert.equal(await p.locator('#skip-linked-match').count(),0);
+    await p.close();
+  }
  } finally {await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

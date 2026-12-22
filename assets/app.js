@@ -2120,16 +2120,16 @@ function loadLegacyLinks() {
 }
 // Offer a keyboard route to the linked fixture, before the long filter
 // panel. Use the standard skip handler to keep the current URL intact.
-function matchShortcut(action) {
+function matchShortcut(action, label) {
   const prior = document.getElementById('skip-linked-match');
   if (!action) { prior?.remove(); return; }
   action.id = 'linked-match-action';
-  if (prior) return;
-  const skip = document.createElement('a');
+  const skip = prior || document.createElement('a');
   skip.id = 'skip-linked-match';
   skip.className = 'skip-link';
   skip.href = '#linked-match-action';
-  skip.textContent = 'Skip to linked match options';
+  skip.textContent = label || 'Skip to linked match options';
+  if (prior) return;
   document.querySelector('.skip-controls')?.after(skip);
 }
 function clearMatchNotice() {
@@ -2230,6 +2230,11 @@ function openLinkedMatch(raw, retry, leavingMatch) {
   });
 }
 
+function matchExplanation(notice) {
+  notice.tabIndex = -1;
+  notice.style.scrollMarginBlock = "12vh";
+  matchShortcut(notice, 'Skip to match link message');
+}
 function showMatchNotice(excelRow) {
   var bar = document.getElementById("chipbar");
   var set = document.getElementById("chipset");
@@ -2239,6 +2244,7 @@ function showMatchNotice(excelRow) {
   if (matchId === 'BRA-CHL-2020-10-25-001') {
     set.insertAdjacentHTML('beforeend',
       '<span class="fchip warn" role="status">Chile XV v Brazil XV, 25 Oct 2020. Both were representative sides. <a href="about.html#montevideo-2020">Why this match is excluded</a></span>');
+    matchExplanation(set.lastElementChild);
     return;
   }
   var linkedIndex = rowForExcel(excelRow);
@@ -2267,6 +2273,8 @@ function showMatchNotice(excelRow) {
   if (linkedIndex >= 0) {
     set.lastElementChild.dataset.pendingMatch = ROWS[linkedIndex][F.match_id];
     matchShortcut(set.lastElementChild.querySelector('a'));
+  } else {
+    matchExplanation(set.lastElementChild);
   }
 }
 
@@ -2406,7 +2414,7 @@ function renderChips() {
   // Removing a filter redraws the chips. Keep an unresolved match available
   // without reopening a dismissed match or stealing focus from the search.
   var pending = set.querySelector('.fchip.warn');
-  if (pending?.hasAttribute('data-pending-match')) matchShortcut(null);
+  if (pending && (pending.hasAttribute('data-pending-match') || matchFromHash() === null)) matchShortcut(null);
   bar.hidden = !list.length;
   set.innerHTML = list.map(function (f, n) {
     return '<button type="button" class="fchip" data-chip="' + n + '"' +
