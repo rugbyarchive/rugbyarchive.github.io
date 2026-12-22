@@ -33,10 +33,17 @@ var M = D.matches;                 // [dayNumber, home, away, hs, as]
 var SETS = D.sets;
 // The two windows reuse the original match arrays, including in the published-table view.
 var awardedResults = new Set((D.awarded_results || []).map(function (i) { return M[i]; }));
+// The latest matchday can precede the selected day. Look up the exact
+// replay match, independently of the active team search and table filter.
+var recentReviews = new Map();
 function recentResult(m) {
+  var review = recentReviews.get(m);
+  var note = review ? '<a class="recent-review" href="' + esc(review.href) +
+    '" aria-label="' + esc(review.title + ' · ' + review.fixture) + '">' +
+    esc(review.title) + '</a>' : '';
   return '<li><span>' + shortDate(m[0]) + '</span> ' + esc(nameAt(m[1], m[0])) +
     ' <b>' + m[3] + '–' + m[4] + '</b> ' + esc(nameAt(m[2], m[0])) +
-    (awardedResults.has(m) ? ' · Awarded without play' : '') + '</li>';
+    (awardedResults.has(m) ? ' · Awarded without play' : '') + note + '</li>';
 }
 var ORDER = D.order;
 
@@ -341,8 +348,15 @@ var reviewEntries = Array.from(reviewBox.querySelectorAll("li[data-step]"));
 // Steps refer to the ranked subset. Convert each step to its archive index
 // only after the builder has checked its date, sides, scores and eligibility.
 reviewEntries.forEach(function (entry) {
-  if (entry.hasAttribute("data-date-review")) {
-    uncertainDates.add(SETS.official_no_lions.rows[Number(entry.dataset.step)]);
+  var index = SETS.official_no_lions.rows[Number(entry.dataset.step)];
+  if (entry.hasAttribute("data-date-review")) uncertainDates.add(index);
+  var link = entry.querySelector('a[href^="index.html#match="]');
+  if (link && M[index]) {
+    var title = entry.textContent.slice(link.textContent.length).replace(/^\s*·\s*/, '').trim();
+    recentReviews.set(M[index], {
+      href: link.getAttribute('href'), fixture: link.textContent,
+      title: title || 'Match under review'
+    });
   }
 });
 var selectedReviews = [];

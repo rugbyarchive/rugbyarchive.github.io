@@ -14,6 +14,22 @@ const assert = require('node:assert/strict');
     await p.route(/cloudflareinsights|formspree/, (r) => r.abort());
     await p.goto(url + 'rankings.html');
     await p.waitForFunction(() => window.__TM);
+    // Use the last matchday that changed ratings, even if the requested
+    // date or searched team differs from the fixture on that card.
+    for (const [date, find, match, title] of [
+      ['1929-07-06', '', 'AUS-NZL-1929-07-06-001', 'Result and ground under review'],
+      ['1991-10-19', 'Scotland', 'ENG-FRA-1991-10-19-001', 'Home side under review'],
+      ['1994-05-18', 'Wales', 'BMU-TTO-1994-05-17-001', 'Date and team under review'],
+    ]) {
+      await p.evaluate((s) => __TM.set(s), { date, find });
+      const review = p.locator('#k-recent a.recent-review');
+      assert.equal(await review.count(), 1);
+      assert.equal(await review.getAttribute('href'), 'index.html#match=' + match);
+      assert.equal(await review.innerText(), title);
+      assert((await review.getAttribute('aria-label')).startsWith(title + ' · '));
+    }
+    await p.evaluate(() => __TM.set({ date: '2024-03-16', find: '' }));
+    assert.equal(await p.locator('#k-recent a.recent-review').count(), 0);
     for (const date of ['1918-06-01', '1943-06-01', '1946-06-01']) {
       await p.evaluate((date) => __TM.set({ date }), date);
       assert.match(

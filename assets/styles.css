@@ -1234,6 +1234,21 @@ main#app.tm {
   border-bottom: 1px dotted var(--line-soft);
   line-height: 1.35;
 }
+.lastmatches .recent-review {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 26px;
+  color: var(--t-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (max-width: 700px) {
+  .lastmatches .recent-review {
+    min-height: 44px;
+  }
+}
 .lastmatches li:last-child {
   border-bottom: 0;
 }
