@@ -2139,7 +2139,7 @@ function clearMatchNotice() {
   notice.remove();
   if (!document.querySelector('#chipset [data-chip]')) document.getElementById('chipbar').hidden = true;
 }
-function openLinkedMatch(raw, retry) {
+function openLinkedMatch(raw, retry, leavingMatch) {
   var request = ++linkedRequest;
   var wanted = matchFromHash(raw);
   if (!retry) clearMatchNotice();
@@ -2153,6 +2153,20 @@ function openLinkedMatch(raw, retry) {
     if (focused && status) {
       status.tabIndex = -1;
       status.focus();
+    } else if (leavingMatch && status && !status.hasAttribute('data-pending-match')) {
+      // History traversal may leave focus in the previous drawer, or on
+      // the page body as a mobile dialog closes. Respect subsequent input.
+      const previousFocus = document.activeElement;
+      requestAnimationFrame(() => {
+        if (request !== linkedRequest || matchFromHash() !== wanted || !status.isConnected) return;
+        const active = document.activeElement;
+        if (active !== document.body &&
+            (active !== previousFocus || !active.closest('#tablewrap, dialog.mobile-match'))) return;
+        if (document.querySelector('dialog[open]')) return;
+        status.tabIndex = -1;
+        status.focus({preventScroll:true});
+        status.scrollIntoView({block:'center',inline:'nearest'});
+      });
     }
   }
   if (rowForExcel(wanted) >= 0 ||
@@ -3481,6 +3495,10 @@ window.addEventListener("hashchange", function (event) {
   const returning = saved?.url === location.href;
   const fromCoverage = returning && saved.kind === 'coverage';
   const fromRecovery = returning && saved.kind === 'recovery';
+  const oldMatch = event.oldURL && matchFromHash(new URL(event.oldURL).hash);
+  const leavingMatch = oldMatch != null && rowForExcel(oldMatch) >= 0 &&
+    (document.activeElement === document.body ||
+     !!document.activeElement?.closest('#tablewrap, dialog.mobile-match'));
   var raw = location.hash;
   if (!readHash(raw)) {
     writeHash();
@@ -3510,7 +3528,7 @@ window.addEventListener("hashchange", function (event) {
     queueComparisonReturn(saved);
     return;
   }
-  openLinkedMatch(raw);
+  openLinkedMatch(raw, undefined, leavingMatch && !fromRecovery && !fromCoverage);
   if (fromCoverage || fromRecovery) {
     const url = location.href;
     requestAnimationFrame(() => {

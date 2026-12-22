@@ -190,5 +190,31 @@ const assert=require('node:assert/strict');
    assert.equal(p.url(),initial);
    await p.close();
   }
+  // Traversing to an unavailable match should not leave the previous
+  // fixture focused offscreen. Direct loads keep the usual tab order.
+  for(const [width,bad] of [[1280,'ABC-DEF-1991-11-11-001'],[390,'BRA-CHL-2020-10-25-001']]){
+   const p=await b.newPage({viewport:{width,height:844},isMobile:width<700,hasTouch:width<700});
+   await p.route(/cloudflareinsights|formspree/,r=>r.abort());
+   const prefix=base+'index.html#',url=prefix+'match='+bad;
+   const valid=prefix+'team=Wales&opp=Ireland&yearFrom=2022&yearTo=2025&match=WAL-IRE-2025-02-22-001';
+   const status=p.locator('#chipset .fchip.warn');
+   await p.goto(url);
+   await status.waitFor();
+   assert.equal(await status.evaluate(el=>el===document.activeElement),false);
+   await p.goto(valid);
+   await p.locator('.report-link:visible').first().waitFor();
+   await p.goto(url);
+   for(let i=0;i<2;i++){
+    if(i)await p.goForward();
+    await p.waitForFunction(()=>document.activeElement.matches('#chipset .fchip.warn'));
+    assert.equal(await status.getAttribute('role'),'status');
+    assert.equal(p.url(),url);
+    await p.goBack();
+    await p.waitForURL(valid);
+    await p.locator('.report-link:visible').first().waitFor();
+    assert.equal(await p.locator('#rowcount').textContent(),'4');
+   }
+   await p.close();
+  }
  } finally {await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
