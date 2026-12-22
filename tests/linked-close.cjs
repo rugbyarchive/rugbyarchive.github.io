@@ -144,6 +144,23 @@ const filter = 'team=England&yearFrom=2019&yearTo=2019';
       console.log('PASS',width,'link, canonical copy target, explicit close, reload, Back, alias',phone?'phone':'other drawer, collapse all, resize');
       await p.close();
     }
+    // Linked results should expose the start of the expanded panel even
+    // when the desktop table is used in a short landscape window.
+    for (const [width,height] of [[740,360],[844,390],[1024,768]]) {
+      const p = await b.newPage({viewport:{width,height},hasTouch:true,isMobile:true});
+      await p.route(/cloudflareinsights|formspree/,r=>r.abort());
+      await p.goto(base+'index.html#match='+id);
+      await p.waitForFunction(id=>document.activeElement.id==='exp-'+id,id);
+      const view=await p.evaluate(()=>{
+        const el=document.activeElement,r=el.getBoundingClientRect();
+        const bounds=document.querySelector('.results').getBoundingClientRect();
+        const panel=document.getElementById('det-'+el.dataset.exp).getBoundingClientRect();
+        return {focus:el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),
+                room:Math.min(innerHeight,bounds.bottom)-panel.top, available:bounds.height-r.height};
+      });
+      assert(view.focus && view.room >= Math.min(110,view.available-8), JSON.stringify({width,view}));
+      await p.close();
+    }
   } finally { await b.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });
 

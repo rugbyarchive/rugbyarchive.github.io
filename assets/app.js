@@ -1925,6 +1925,18 @@ function gotoMatch(excelRow) {
     // A narrow table can put the expander outside both the horizontal
     // scroll area and the lower edge of a short viewport.
     el.scrollIntoView({ block:'nearest', inline:'nearest' });
+    // A deep link can leave the expanded score alone at the bottom of a
+    // landscape screen. Reveal the start of the details while keeping the
+    // focused button in view. The phone dialog returns earlier.
+    var results = wrap.closest('.results');
+    var details = document.getElementById('det-' + i);
+    if (results && details) {
+      var bounds = results.getBoundingClientRect();
+      var space = Math.min(bounds.bottom, window.innerHeight) - details.getBoundingClientRect().top;
+      var room = el.getBoundingClientRect().top - Math.max(0, bounds.top) - 4;
+      var shift = Math.min(150 - space, room);
+      if (shift > 0) results.scrollTop += shift;
+    }
   }
   return true;
 }
