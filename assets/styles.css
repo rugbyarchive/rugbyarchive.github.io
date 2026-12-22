@@ -4069,26 +4069,26 @@ details > summary::after,
   margin: 16px 0 8px;
   color: var(--ink);
 }
-#chart-reviews {
+.chart-reviews {
   margin: 0 0 16px;
   border-inline-start: 3px solid var(--t-accent);
   padding-inline: 12px;
   overflow-wrap: anywhere;
 }
-#chart-reviews > summary {
+.chart-reviews > summary {
   padding-block: 8px;
   line-height: 1.5;
 }
-#chart-reviews ul {
+.chart-reviews ul {
   padding: 0 0 8px;
   margin: 0;
   list-style: none;
   line-height: 1.6;
 }
-#chart-reviews li + li {
+.chart-reviews li + li {
   margin-top: 10px;
 }
-#chart-reviews a {
+.chart-reviews a {
   color: var(--t-accent);
   text-decoration: underline;
   text-underline-offset: 0.18em;
@@ -4214,6 +4214,11 @@ details > summary::after,
   font-size: 12px;
   color: var(--ink);
   line-height: 1.7;
+}
+#chart-period-reviews {
+  flex: 1 0 100%;
+  min-width: 0;
+  margin: 0;
 }
 #chart-matches {
   color: var(--t-team);

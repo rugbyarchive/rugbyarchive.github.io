@@ -19,6 +19,8 @@ const base=process.env.SITE_URL, id='AUS-NZL-1929-07-06-001';
     await charts.click();
     const info=p.locator('#chart-reviews'),sum=info.locator('summary'),links=info.locator('a');
     const checkWidth=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    const selected=p.locator('#chart-period-reviews');
+    const periodLinks=selected.locator('a');
     const inspect=async year=>{
      const index=await p.locator('#chart-period option').evaluateAll((opts,y)=>opts.findIndex(o=>o.textContent.startsWith(y+' ')),String(year));
      assert(index>0);
@@ -37,6 +39,13 @@ const base=process.env.SITE_URL, id='AUS-NZL-1929-07-06-001';
     assert.match(await inspect('1920s'),/1 under review/);
     await p.locator('#chart-group').selectOption('1');
     assert.match(await inspect('1929'),/1 under review/);
+    assert.match(await p.locator('#chart-period option:checked').innerText(),/1 under review/);
+    await selected.locator('summary').focus();
+    await p.keyboard.press('Enter');
+    assert.equal(await periodLinks.count(),1);
+    assert.equal(await periodLinks.first().getAttribute('href'),'index.html#match='+id);
+    assert.match(await selected.innerText(),/Sydney Cricket Ground/);
+    await checkWidth();
     const title=p.locator('#chart-canvas .chart-hit title').first();
     assert.match(await title.textContent(),/1 under review/);
     await p.locator('#chart-metric').selectOption('wins');
@@ -63,9 +72,18 @@ const base=process.env.SITE_URL, id='AUS-NZL-1929-07-06-001';
      if('true'!==await charts.getAttribute('aria-pressed'))await charts.click();
      assert.equal(await links.count(),count,JSON.stringify(filter));
      assert.equal(await info.isVisible(),!!count);
+     assert.equal(await periodLinks.count(),0);
+     assert(await selected.isHidden());
      if(count===28){
       await sum.click();
       assert.equal(new Set(await links.evaluateAll(a=>a.map(l=>l.hash))).size,28);
+      await inspect('1929');
+      assert.equal(await periodLinks.count(),1);
+      assert.equal(await periodLinks.first().getAttribute('href'),'index.html#match='+id);
+      await inspect('2024');
+      assert.doesNotMatch(await p.locator('#chart-period option:checked').innerText(),/under review/);
+      assert(await selected.isHidden());
+      assert.equal(await periodLinks.count(),0);
       await checkWidth();
      }
     }

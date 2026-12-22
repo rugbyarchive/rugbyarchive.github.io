@@ -12,14 +12,19 @@
   document.querySelector('.tablebar .count').after(toggle);
   const panel=document.createElement('section');panel.id='filter-charts';panel.hidden=true;panel.setAttribute('aria-label','Charts for the current filters');
   panel.innerHTML=`<p id="chart-summary" tabindex="-1" class="chart-summary"></p>
-    <details id="chart-reviews" class="quiet-detail" hidden>
+    <details id="chart-reviews" class="quiet-detail chart-reviews" hidden>
       <summary></summary>
       <ul></ul>
     </details>
     <div class="chart-controls"><label>Show<select id="chart-metric"><option value="count">Matches played</option><option value="wins">Win percentage</option><option value="points">Points for &amp; against</option><option value="results">Wins, draws &amp; losses</option><option value="margin">Average winning / losing margin</option><option value="close">Close matches (7 points or fewer)</option><option value="strength">Opponent strength</option></select></label><label>Group by<select id="chart-group"><option value="10">Decade</option><option value="1">Year</option></select></label><label id="chart-source-control" hidden>Ranking source<select id="chart-source"><option value="archive">Archive reconstruction</option><option value="world">World Rugby published</option></select></label></div>
     <p id="chart-perspective" class="chart-note"></p><h2 id="chart-title"></h2><div id="chart-legend" class="chart-legend"></div>
     <div id="chart-canvas"></div><p id="chart-empty" hidden>No matches fit these filters. Loosen a filter to draw a chart.</p>
-    <div id="chart-inspect"><label>Inspect a period<select id="chart-period" aria-label="Inspect a chart period"></select></label><div id="chart-detail" aria-live="polite"></div><button type="button" id="chart-matches" class="ghostbtn" hidden></button></div>
+    <div id="chart-inspect"><label>Inspect a period<select id="chart-period" aria-label="Inspect a chart period"></select></label><div id="chart-detail" aria-live="polite"></div><button type="button" id="chart-matches" class="ghostbtn" hidden></button>
+      <details id="chart-period-reviews" class="quiet-detail chart-reviews" hidden>
+        <summary></summary>
+        <ul></ul>
+      </details>
+    </div>
     <details class="quiet-detail chart-help"><summary>How to read this chart</summary><p>Charts use the results in your current filters. Awarded results count at the recorded score even though the match was not played. Win percentage is wins divided by all matches, including draws. Points are averages per match, from the selected team's perspective. Periods with no matches have no win rate or scoring average; faint dotted connections bridge these gaps without inventing results. Winning and losing margins are separate averages, excluding draws. Close matches include draws and all results decided by seven points or fewer. Opponent strength averages known opponent positions per match; unknown ranks are excluded. Rank 1 is strongest. Published ranks are saved tables for the match date, not necessarily verified pre-kickoff positions; archive ranks are reconstructed before the match and include idle sides. Partial years and decades include only the recorded matches in your selection. A small match count can produce a volatile percentage. Select a bar, a point or a period below to inspect the numbers and open its matches.</p></details>`;
   document.querySelector('.matchtable').after(panel);
   function setMode(next) {
@@ -71,17 +76,15 @@
     }
   }
 
-  function showReviews() {
-    const box=$('chart-reviews');
-    const reviews=data.rows.filter(r=>r.review).map(r=>r.review);
-    const key=reviews.map(item=>item.id).join('|');
+  function showReviews(box, reviews, period='') {
+    const key=period+'|'+reviews.map(item=>item.id).join('|');
     if(box.dataset.records===key)return;
     box.dataset.records=key;
     box.open=false;
     box.hidden=!reviews.length;
     const list=box.querySelector('ul');
     list.replaceChildren();
-    box.querySelector('summary').textContent=reviews.length
+    box.querySelector('summary').textContent=period && reviews.length ? 'Match notes for '+period : reviews.length
       ? 'Includes '+fmt(reviews.length)+(reviews.length===1?' match':' matches')+' under review' : '';
     for(const item of reviews){
       const li=document.createElement('li');
@@ -94,16 +97,17 @@
   }
   function detail() {
     const b=bins[selected];$('chart-matches').hidden=!b||!b.n;
+    showReviews($('chart-period-reviews'), b?.reviews || [], b?.label);
     if(!b){$('chart-detail').textContent='Select a period to see its figures.';return;}
     let text=`${b.label} · ${fmt(b.n)} ${b.n===1?'match':'matches'}`;
     if(data.team&&b.n&&metric==='count')text+=` · ${b.w} W / ${b.d} D / ${b.l} L · ${(100*b.w/b.n).toFixed(1)}% wins · ${(b.pf/b.n).toFixed(1)} for / ${(b.pa/b.n).toFixed(1)} against per match`;
     if(b.n&&metric!=='count')text+=' · '+figures(b);
     if(b.awards)text+=' · '+fmt(b.awards)+' awarded without play';
-    if(b.reviews)text+=' · '+fmt(b.reviews)+' under review';
+    if(b.reviews.length)text+=' · '+fmt(b.reviews.length)+' under review';
     $('chart-detail').textContent=text;
     $('chart-matches').textContent=`View ${fmt(b.n)} ${b.n===1?'match':'matches'} →`;
   }
-  function empty(year){return {year,n:0,reviews:0,awards:0,w:0,d:0,l:0,pf:0,pa:0,wm:0,lm:0,close:0,rank:0,rn:0};}
+  function empty(year){return {year,n:0,reviews:[],awards:0,w:0,d:0,l:0,pf:0,pa:0,wm:0,lm:0,close:0,rank:0,rn:0};}
   function value(b,key){const den=key==='wm'?b.w:key==='lm'?b.l:key==='rank'?b.rn:b.n;return den?b[key]/den*(['w','close'].includes(key)?100:1):null;}
   function figures(b){
     const avg=key=>value(b,key)===null?'unavailable':value(b,key).toFixed(1);
@@ -121,7 +125,7 @@
     $('chart-metric').value=metric;
     [...$('chart-metric').options].forEach(o=>o.disabled=o.value!=='count'&&!data.team);
     const a=data.stats;
-    showReviews();
+    showReviews($('chart-reviews'), data.rows.filter(r=>r.review).map(r=>r.review));
     const countTitle=a.awards?'Recorded results':'Matches played';
     $('chart-metric').querySelector('[value="count"]').textContent=countTitle;
     $('chart-summary').textContent=(data.team?data.team+' · ':'Current selection · ')+fmt(a.played)+(a.awards?(a.played===1?' result':' results')+' · '+fmt(a.awards)+' awarded without play':' played')+(data.team?` · ${fmt(a.won)} W / ${fmt(a.drawn)} D / ${fmt(a.lost)} L · ${a.played?(100*a.won/a.played).toFixed(1)+'% wins':'Win rate unavailable'}`:'');
@@ -131,14 +135,14 @@
     const series=metric==='points'?[['pf','Points for','for'],['pa','Points against','against']]:metric==='margin'?[['wm','Winning margin','for'],['lm','Losing margin','against']]:metric==='strength'?[['rank','Average opponent rank','for']]:[[metric==='close'?'close':'w',metric==='close'?'Close matches':'Win percentage','for']];
     $('chart-legend').innerHTML=(metric==='results'?[['','Wins','won'],['','Draws','drawn'],['','Losses','against']]:['count'].includes(metric)?[]:series).map(v=>`<span><i class="chart-key ${v[2]}"></i>${v[1]}</span>`).join('');
     bins=[];const by=new Map();
-    data.rows.forEach(r=>{const year=Math.floor(+r.date.slice(0,4)/grouping)*grouping;let b=by.get(year);if(!b){b=empty(year);by.set(year,b);}b.n++;if(r.review)b.reviews++;if(r.award)b.awards++;b.pf+=r.pf;b.pa+=r.pa;const diff=r.pf-r.pa;if(diff>0){b.w++;b.wm+=diff;}else if(diff<0){b.l++;b.lm-=diff;}else b.d++;if(Math.abs(diff)<=7)b.close++;const rank=r[rankSource+'Rank'];if(Number.isFinite(rank)&&rank>0){b.rank+=rank;b.rn++;}});
+    data.rows.forEach(r=>{const year=Math.floor(+r.date.slice(0,4)/grouping)*grouping;let b=by.get(year);if(!b){b=empty(year);by.set(year,b);}b.n++;if(r.review)b.reviews.push(r.review);if(r.award)b.awards++;b.pf+=r.pf;b.pa+=r.pa;const diff=r.pf-r.pa;if(diff>0){b.w++;b.wm+=diff;}else if(diff<0){b.l++;b.lm-=diff;}else b.d++;if(Math.abs(diff)<=7)b.close++;const rank=r[rankSource+'Rank'];if(Number.isFinite(rank)&&rank>0){b.rank+=rank;b.rn++;}});
     const years=[...by.keys()].sort((a,b)=>a-b);
     if(years.length)for(let year=years[0];year<=years.at(-1);year+=grouping)bins.push({...by.get(year)||empty(year),label:grouping===10?year+'s':String(year)});
     const noRanks=metric==='strength'&&bins.length&&!bins.some(b=>b.rn);
     $('chart-empty').textContent=noRanks?'No known opponent ranks for this source in the current selection. Try the other ranking source or a later period.' :
       (data.recovery?.hint || 'No matches fit these filters. Loosen a filter to draw a chart.');
     $('chart-empty').hidden=!!bins.length&&!noRanks;$('chart-inspect').hidden=!bins.length;
-    $('chart-period').innerHTML='<option value="">Choose a '+(grouping===10?'decade':'year')+'</option>'+bins.map((b,i)=>`<option value="${i}">${b.label} · ${b.n} ${b.n===1?'match':'matches'}</option>`).join('');
+    $('chart-period').innerHTML='<option value="">Choose a '+(grouping===10?'decade':'year')+'</option>'+bins.map((b,i)=>`<option value="${i}">${b.label} · ${b.reviews.length ? fmt(b.reviews.length)+' under review' : fmt(b.n)+(b.n===1?' match':' matches')}</option>`).join('');
     if(selected!==null&&selected>=bins.length)selected=null;
     $('chart-period').value=selected===null?'':selected;detail();
     if(!bins.length){$('chart-canvas').innerHTML='';return;}
@@ -164,7 +168,7 @@
       if(gaps)$('chart-legend').innerHTML+='<span><i class="chart-key gap"></i>Dotted: no data for this series in intervening periods</span>';
       if(metric==='strength')$('chart-legend').innerHTML+='<span>'+ (rankSource==='archive'?'Reconstructed pre-match ranks; includes idle sides':'Published match-date tables; may precede kickoff')+' · unknown ranks excluded</span>';
     }
-    bins.forEach((b,i)=>{svg+=`<rect class="chart-hit" data-bin="${i}" x="${L+i*pw/bins.length}" y="${T}" width="${pw/bins.length}" height="${ph}"><title>${b.label}: ${b.n} ${b.n===1?'match':'matches'}${b.awards?', '+b.awards+' awarded without play':''}${b.n?', '+escape(figures(b)):''}${b.reviews?', '+b.reviews+' under review':''}</title></rect>`;});
+    bins.forEach((b,i)=>{svg+=`<rect class="chart-hit" data-bin="${i}" x="${L+i*pw/bins.length}" y="${T}" width="${pw/bins.length}" height="${ph}"><title>${b.label}: ${b.n} ${b.n===1?'match':'matches'}${b.awards?', '+b.awards+' awarded without play':''}${b.n?', '+escape(figures(b)):''}${b.reviews.length?', '+b.reviews.length+' under review':''}</title></rect>`;});
     $('chart-canvas').innerHTML=svg+'</svg>';
   }
   new ResizeObserver(()=>{if(mode==='charts')draw();}).observe(panel);
