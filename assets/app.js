@@ -832,6 +832,12 @@ function drawHead() {
 
 /* Everything a match knows about itself, as one object, so the row builder and
    the expander cannot disagree about what exists. */
+// Use the same qualification in the table, match details and CSV. A note
+// belongs to this attendance value, including a blank for a shared crowd.
+function crowdLabel(row) {
+  var note = D.crowd_labels && D.crowd_labels[row[F.match_id]];
+  return note && row[F.attendance] === note[0] ? note[1] : "";
+}
 function context(r) {
   var stad = r[F.stadium] !== null ? LK.stadium[r[F.stadium]] : null;
   var city = r[F.city] !== null ? LK.city[r[F.city]] : null;
@@ -1090,11 +1096,12 @@ function rowHTML(i, k) {
        established. One dash for both threw that distinction away in the one
        place a reader scans it in bulk. */
     var awarded = /awarded|walkover|abandon/i.test(c.type || "");
-    cells += '<div role="cell" class="c-crowd" title="' +
-      (c.crowd != null ? fmtNum(c.crowd) + " recorded"
-        : (awarded ? "Not applicable - this match was awarded or never played"
-                   : "Attendance has never been established for this match")) +
-      '">' + (c.crowd != null ? fmtNum(c.crowd)
+    var crowdNote = crowdLabel(r);
+    var description = crowdNote || (c.crowd != null ? fmtNum(c.crowd) + " recorded"
+      : (awarded ? "Not applicable - this match was awarded or never played"
+                 : "Attendance has never been established for this match"));
+    cells += '<div role="cell" class="c-crowd" title="' + esc(description) + '"' +
+      (crowdNote ? ' aria-label="' + esc(crowdNote) + '"' : '') + '>' + (c.crowd != null ? fmtNum(c.crowd)
         : (awarded ? '<span class="na">n/a</span>'
                    : '<span class="nr">–</span>')) + "</div>";
   }
@@ -1270,6 +1277,12 @@ function drawerHTML(i) {
   loadMatchEvidence(false);
   var r = ROWS[i], c = context(r);
   var evidence = (window.RUGBY_MATCH_EVIDENCE || {})[r[F.match_id]];
+  // The source list loads separately. Keep the local schedule and the
+  // attendance explanation available even if that request is slow or fails.
+  var start = D.scheduled_kickoffs && D.scheduled_kickoffs[r[F.match_id]];
+  var kickoff = start ? start[0] : evidence && evidence.kickoff_local;
+  var timeNote = start ? start[1] : evidence && evidence.kickoff_qualifier;
+  var attendance = crowdLabel(r) || (evidence && evidence.attendance_text);
   var hn = homeName(r), an = awayName(r);
   var hr = r[F.home_rank_before], ar = r[F.away_rank_before];
   var hR = r[F.home_rating_before], aR = r[F.away_rating_before];
@@ -1295,10 +1308,10 @@ function drawerHTML(i) {
     dd("Weekday", reviewRules.uncertainDate(r)
         ? '<span class="na">the date is uncertain, so no weekday is shown</span>'
         : DAYS[DOW[i]]) +
-    (evidence && evidence.kickoff_local ? dd("Scheduled kick-off", esc(evidence.kickoff_local) + " (local)" +
-      (evidence.kickoff_qualifier ? " · " + esc(evidence.kickoff_qualifier) : "")) : "") +
+    (kickoff ? dd("Scheduled kick-off", esc(kickoff) + " (local)" +
+      (timeNote ? " · " + esc(timeNote) : "")) : "") +
     dd("Attendance", unplayed ? "Not applicable (no match played)"
-        : evidence && evidence.attendance_text ? esc(evidence.attendance_text)
+        : attendance ? esc(attendance)
         : c.crowd != null ? fmtNum(c.crowd)
         : awarded ? NA("An awarded or walkover match was never played") : null) +
     dd("Match type", c.type ? esc(c.type) : null) +
@@ -3434,12 +3447,6 @@ function exportCSV() {
   if (BO.length) bdHead = BO.map(window.RUGBY_CSV.breakdownHeading);
   // Bundle only published times and their qualifications. Export must give
   // the same result whether or not someone opened a match before downloading.
-  // Keep the caveats on their own rows when a reader sorts the download.
-  // The same guards apply to the cells and the selection summary.
-  function crowdLabel(row) {
-    var note = D.crowd_labels && D.crowd_labels[row[F.match_id]];
-    return note && row[F.attendance] === note[0] ? note[1] : "";
-  }
   var clocks = D.scheduled_kickoffs;
   var timeHead = clocks ? ["Scheduled kick-off (local)", "Kick-off note"] : [];
   var head = ["Date", "Day", "Home", "Home Score", "Away Score", "Away",

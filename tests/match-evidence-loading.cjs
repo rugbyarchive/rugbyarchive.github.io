@@ -1,5 +1,9 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const sandbox={window:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../data/match-evidence.js'),'utf8'),sandbox);const entries=sandbox.window.RUGBY_MATCH_EVIDENCE;const id=Object.keys(entries).find(k=>entries[k].kickoff_local&&entries[k].sources&&entries[k].sources.length);assert(id);
+const sandbox={window:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../data/match-evidence.js'),'utf8'),sandbox);const entries=sandbox.window.RUGBY_MATCH_EVIDENCE;vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../data/archive-data.js'),'utf8'),sandbox);
+const core=sandbox.window.RUGBY_DATA;
+const id=Object.keys(entries).find(k=>core.scheduled_kickoffs[k]?.[1] &&
+  core.crowd_labels[k]?.[1] && entries[k].sources?.length);
+assert(id);
 (async()=>{
   const b=await chromium.launch({channel:'msedge',headless:true});
   try {
@@ -19,11 +23,19 @@ const sandbox={window:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname
       const retry=p.locator('[data-evidence-retry]:visible').first();
       await retry.waitFor();
       assert.equal(requests,1);
+      async function checkContext(){
+        const fields=await p.locator('.drawer:visible').first().locator('dt').evaluateAll(items=>
+          Object.fromEntries(items.map(el=>[el.textContent.trim(),el.nextElementSibling.textContent.trim()])));
+        assert.equal(fields['Scheduled kick-off'],entries[id].kickoff_local+' (local) · '+entries[id].kickoff_qualifier);
+        assert.equal(fields.Attendance,entries[id].attendance_text);
+      }
+      await checkContext();
       assert.equal(await p.locator('#release-error').count(),0);
       await retry.press('Enter');
       await p.waitForFunction(()=>document.querySelector('[data-evidence-retry]') && !document.querySelector('#release-error'));
       await retry.waitFor();
       assert.equal(requests,2);
+      await checkContext();
       assert.equal(await p.evaluate(()=>document.activeElement===document.body),false);
       await retry.press('Enter');
       await Promise.race([loading,p.waitForTimeout(4000)]);
@@ -33,6 +45,7 @@ const sandbox={window:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname
       await p.waitForFunction(()=>!!window.RUGBY_MATCH_EVIDENCE);
       await p.locator('.match-evidence:visible a').first().waitFor();
       assert((await p.locator('.drawer:visible').first().innerText()).includes(entries[id].kickoff_local));
+      await checkContext();
       assert(await copy.evaluate(el=>el===document.activeElement));
       await p.waitForFunction(()=> {
         const el=document.activeElement, r=el.getBoundingClientRect();
