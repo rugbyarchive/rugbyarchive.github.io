@@ -90,7 +90,8 @@ const assert=require('node:assert/strict');
    const p=await b.newPage({viewport:{width,height:810},isMobile:width<700,hasTouch:width<700});
    await p.route(/cloudflareinsights|formspree/,r=>r.abort());
    if(via==='legacy')await p.addInitScript(()=>Object.defineProperty(window,'navigation',{value:undefined}));
-   const original=base+'index.html#team='+team+'&match='+id;
+   const filters='team='+team+(via==='key'?'&opp=South%20Africa&yearFrom=2019&yearTo=2023':'');
+   const original=base+'index.html#'+filters+'&match='+id;
    await p.goto(original);
    const report=p.locator('.report-link:visible').first();
    await report.waitFor();
@@ -99,7 +100,7 @@ const assert=require('node:assert/strict');
    const link=p.locator('#report-back');
    await p.waitForFunction(()=>document.getElementById('report-back')?.href.includes('match='));
    assert.equal(await p.locator('#report-url').inputValue(),base+'index.html#match='+canonical);
-   assert.equal(await link.getAttribute('href'),base+'index.html#team='+team+'&match='+canonical);
+   assert.equal(await link.getAttribute('href'),base+'index.html#'+filters+'&match='+canonical);
    if(width<700)await link.tap();else await link.press('Enter');
    await p.waitForURL(original);
    await report.waitFor();
@@ -109,6 +110,26 @@ const assert=require('node:assert/strict');
      return el.matches('.report-link') && r.bottom<=innerHeight-4 && r.top>0 &&
        el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
    });
+   if(via!=='legacy'){
+    // Reusing this history entry must not consume its filter or focus state.
+    for(const viaBrowser of [true,false]){
+     await p.goForward();
+     if(viaBrowser)await p.reload();
+     await p.waitForFunction(()=>document.getElementById('report-back')?.href.includes('match='));
+     assert.equal(await link.getAttribute('href'),base+'index.html#'+filters+'&match='+canonical);
+     assert.equal(await p.locator('#report-url').inputValue(),base+'index.html#match='+canonical);
+     if(viaBrowser)await p.goBack();else await link.press('Enter');
+     await p.waitForURL(original);
+     await p.waitForFunction(()=>document.activeElement.matches('.report-link'));
+     assert.equal(await p.locator('#rowcount').textContent(),count);
+    }
+    // Another destination should not restore focus to a stale report link.
+    await p.goto(base+'about.html');
+    await p.goBack();
+    await report.waitFor();
+    assert.equal(await p.evaluate(()=>!!history.state?.archiveReturn),false);
+    assert.equal(await p.locator('#rowcount').textContent(),count);
+   }
    console.log(width,'filtered report return',team,count);
    await p.close();
   }

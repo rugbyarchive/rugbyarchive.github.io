@@ -1962,6 +1962,20 @@ function rememberReturn(link) {
     url: location.href, source: link.href, chart,
     kind: comparison ? 'comparison' : report ? 'report' : coverage ? 'coverage' : recovery ? 'recovery' : 'navigation'
   };
+  // Forward can revisit the same report repeatedly. Use the Navigation
+  // entry for those returns. Replacing history.state clears that entry's
+  // marker, so keep the single-use history fallback separate.
+  if (report) {
+    try {
+      const nav = window.navigation;
+      if (nav?.currentEntry && nav.updateCurrentEntry) {
+        nav.updateCurrentEntry({ state: {
+          ...nav.currentEntry.getState(), archiveReport: link.href, reportReturn: archiveReturn
+        } });
+        return true;
+      }
+    } catch { /* Use the single-visit fallback below. */ }
+  }
   try {
     if (comparison) {
       const source = link.closest('.drawer')?.querySelector('.copylink')?.dataset.link;
@@ -1979,17 +1993,8 @@ document.addEventListener('click', event => {
   if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
   const box = link.closest('.chart-reviews');
   if (!box) {
-    rememberReturn(link);
-    if (!link.matches('.report-link')) return;
-    // The report's Back link should use this exact history entry. Keep
-    // filter choices out of the report form and the normal report URL.
-    try {
-      const nav = window.navigation;
-      if (nav?.currentEntry && nav.updateCurrentEntry) {
-        nav.updateCurrentEntry({ state: { ...nav.currentEntry.getState(), archiveReport: link.href } });
-        return;
-      }
-    } catch { /* A filtered return link still works without navigation state. */ }
+    const savedReport = rememberReturn(link);
+    if (savedReport || !link.matches('.report-link')) return;
     const filters = location.hash.slice(1).split('&').filter(p => p && !p.startsWith('match='));
     if (filters.length) {
       const destination = new URL(link.href);
@@ -2034,14 +2039,28 @@ function restoreComparison(saved) {
   link.scrollIntoView({block:'center',inline:'nearest'});
 }
 
-window.addEventListener('pageshow', event => {
-  const saved = history.state?.archiveReturn;
-  if (!saved || saved.kind === 'recovery') return;
+function reportReturnPoint() {
   try {
-    const state = { ...history.state };
-    delete state.archiveReturn;
-    history.replaceState(state, '');
-  } catch { /* Ignore storage restrictions. */ }
+    const nav = window.navigation;
+    const entry = nav?.currentEntry;
+    const saved = entry?.getState()?.reportReturn;
+    // A visit elsewhere can replace the report in forward history.
+    if (saved?.kind === 'report' && saved.url === location.href &&
+        nav.entries()[entry.index + 1]?.url === saved.source) return saved;
+  } catch { /* Navigation state is optional. */ }
+}
+
+window.addEventListener('pageshow', event => {
+  const pending = history.state?.archiveReturn;
+  const saved = pending || reportReturnPoint();
+  if (!saved || saved.kind === 'recovery') return;
+  if (pending) {
+    try {
+      const state = { ...history.state };
+      delete state.archiveReturn;
+      history.replaceState(state, '');
+    } catch { /* Ignore storage restrictions. */ }
+  }
   if (saved.url !== location.href ||
       (!event.persisted && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward')) return;
   requestAnimationFrame(() => {
