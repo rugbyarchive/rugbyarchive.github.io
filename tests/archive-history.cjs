@@ -133,5 +133,36 @@ const assert=require('node:assert/strict');
    console.log(width,'filtered report return',team,count);
    await p.close();
   }
+  // Forward after editing a filter must reuse this search, even when
+  // the reported match is now outside the search.
+  for(const excludes of [true,false]){
+   const p=await b.newPage({viewport:{width:1280,height:844}});
+   await p.route(/cloudflareinsights|formspree/,r=>r.abort());
+   const id='WAL-IRE-2025-02-22-001', original=base+'index.html#team=Wales&opp=Ireland&yearFrom=2022&yearTo=2025';
+   await p.goto(original);
+   await p.locator('#exp-'+id).click();
+   await p.locator('.report-link:visible').first().click();
+   const back=p.locator('#report-back');
+   await p.waitForFunction(()=>document.getElementById('report-back')?.href.includes('yearFrom='));
+   await back.press('Enter');
+   await p.waitForURL(original);
+   await p.waitForFunction(()=>document.activeElement.matches('.report-link'));
+   const year=p.locator(excludes?'#f-year-to':'#f-year-from');
+   if(!await year.isVisible())await p.locator('[data-filter-group="when"] summary').click();
+   await year.fill(excludes?'2024':'2025');
+   await year.blur();
+   const updated=excludes?original.replace('yearTo=2025','yearTo=2024'):original.replace('yearFrom=2022','yearFrom=2025');
+   await p.waitForURL(updated);
+   await p.goForward();
+   await p.waitForFunction(()=>document.getElementById('report-back')?.href.includes('match='));
+   const target=updated+'&match='+id;
+   assert.equal(await back.getAttribute('href'),target);
+   assert.equal(await p.locator('#report-url').inputValue(),base+'index.html#match='+id);
+   await back.press('Enter');
+   await p.waitForURL(target);
+   await p.locator(excludes?'[data-pending-match]':'.report-link:visible').first().waitFor();
+   assert.equal(await p.locator('#rowcount').textContent(),excludes?'3':'1');
+   await p.close();
+  }
  } finally {await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

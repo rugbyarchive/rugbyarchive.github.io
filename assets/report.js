@@ -69,27 +69,41 @@
     const nav = window.navigation;
     function reportSource() {
       try {
-        const entry = nav?.entries?.()[nav.currentEntry.index - 1];
-        if (!entry || entry.getState()?.archiveReport !== location.href) return;
-        const from = new URL(entry.url);
-        if (from.origin === location.origin &&
-            (from.pathname === matchUrl.pathname || from.pathname === new URL('.', location.href).pathname)) return entry;
-      } catch { /* Direct and new-tab visits keep the ordinary match link. */ }
+        const here = nav?.currentEntry;
+        if (!here) return;
+        const previous = nav.entries()[here.index - 1];
+        if (!previous) return;
+        const from = new URL(previous.url);
+        if (from.origin !== location.origin ||
+            (from.pathname !== matchUrl.pathname && from.pathname !== new URL('.', location.href).pathname)) return;
+        const exact = previous.getState()?.archiveReport === location.href;
+        // Editing a filter replaces the entry's state, but the entry key
+        // stays the same. Remember only that key on this report visit.
+        const visit = here.getState()?.reportVisit;
+        if (exact && nav.updateCurrentEntry && (visit?.key !== previous.key || visit.url !== location.href)) {
+          nav.updateCurrentEntry({state:{...here.getState(),reportVisit:{key:previous.key,url:location.href}}});
+        } else if (!exact && (visit?.key !== previous.key || visit.url !== location.href)) return;
+        return {exact, from};
+      } catch { /* Standalone visits keep the direct match link. */ }
     }
-    const previous = reportSource();
-    const filters = previous ? new URL(previous.url).hash.slice(1) :
-      new URLSearchParams(location.hash.slice(1)).get('results');
-    if (filters) {
+    function setReturnLink() {
+      const previous = reportSource();
+      const filters = previous ? previous.from.hash.slice(1) :
+        new URLSearchParams(location.hash.slice(1)).get('results');
       const destination = new URL(matchUrl);
-      const params = new URLSearchParams(filters);
-      params.delete('match');
-      params.append('match', id);
-      destination.hash = params.toString().replace(/\+/g, '%20');
+      if (filters) {
+        const params = new URLSearchParams(filters);
+        params.delete('match');
+        params.append('match', id);
+        destination.hash = params.toString().replace(/\+/g, '%20');
+      }
       back.href = destination.href;
     }
-    if (previous) back.addEventListener('click', event => {
+    setReturnLink();
+    window.addEventListener('pageshow', event => { if (event.persisted) setReturnLink(); });
+    back.addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
-          event.shiftKey || event.altKey || reportSource()?.key !== previous.key) return;
+          event.shiftKey || event.altKey || !reportSource()?.exact) return;
       event.preventDefault();
       history.back();
     });
