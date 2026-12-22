@@ -62,6 +62,29 @@ const ids=['SLE-GIN-2023-12-17-001','FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01
  assert(hh&&hh.endsWith(','+expected+',PRT-WAL-1994-05-18-001'),JSON.stringify(head.slice(-4)));
  snapshot.h2h=hh;
  assert.equal(await page.locator('#meetbody .date-uncertain').count(),Number(!baseline));
+ if(!baseline) {
+  const suffix=',Record review,Date uncertain,Match ID';
+  assert(head.some(x=>x.endsWith(suffix)));
+  assert(hh.endsWith(',Date under review,TRUE,PRT-WAL-1994-05-18-001'));
+  await page.goto(new URL('head-to-head.html#a=Wales&b=Portugal',source).href);
+  await page.waitForFunction(()=>!!window.__H2H);
+  const reversed=await csv();
+  assert(reversed.some(x=>x.endsWith(',Date under review,TRUE,PRT-WAL-1994-05-18-001')));
+  assert(reversed.some(x=>x.endsWith(',,FALSE,WAL-PRT-2023-09-16-001')));
+  await page.goto(new URL('head-to-head.html#a=Portugal',source).href);
+  await page.waitForFunction(()=>!!window.__H2H);
+  const opponents=await csv();
+  assert(opponents.some(x=>x.endsWith(',Records under review,First date uncertain,Last date uncertain')));
+  assert.equal(opponents.find(x=>x.startsWith('Wales,')).split(',').at(-3),'1');
+  assert(opponents.some(x=>x.endsWith(',0,FALSE,FALSE')));
+  await page.goto(new URL('scoring.html',source).href);
+  await page.locator('#tablebody .date').first().waitFor();
+  const scored=await csv();
+  assert(scored.some(x=>x.endsWith(suffix)));
+  assert(scored.some(x=>x.endsWith(',Home side under review,FALSE,ENG-FRA-1991-10-19-001')));
+  assert(scored.some(x=>x.endsWith(',,FALSE,WAL-PRT-2023-09-16-001')));
+ }
+
  await page.goto(new URL('rankings.html#source=archive&date=1994-05-18',source).href);
  await page.waitForFunction(()=>!!window.__TM);
  snapshot.ranks=await page.evaluate(wanted=>{
@@ -84,7 +107,7 @@ const ids=['SLE-GIN-2023-12-17-001','FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01
  assert(rankDates.length===2&&rankDates.every(x=>x.split(',')[idx]===expected),JSON.stringify(rankDates));
  snapshot.rankCSV=rankDates;
  assert.deepEqual(errors,[]);
- console.log('PASS',width,theme,expected,'eight disputed dates and a control, both team orders, weekdays, adjacent day, H2H and rankings');
+ console.log('PASS',width,theme,expected,'eight disputed dates and a control, both team orders, weekdays, adjacent day, rivalry, opponents, scoring and rankings');
  results.push(snapshot);await page.close();
  }
  if(baseline)fs.writeFileSync(process.env.COLLECT_DATE_BASELINE,JSON.stringify(results,null,2));

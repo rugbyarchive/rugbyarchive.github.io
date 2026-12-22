@@ -643,14 +643,16 @@ function exportCSV() {
     ["Date", "Home", "Away", "Home as played", "Away as played",
      "Home restated", "Away restated", "Swing", "Result changes?"]
       .concat(BO.map(window.RUGBY_CSV.breakdownHeading))
-      .concat(["Own-era home", "Own-era away", "Adds up?", "Date uncertain", "Match ID"])
+      .concat(["Own-era home", "Own-era away", "Adds up?", "Record review", "Date uncertain", "Match ID"])
       .map(q).join(",")
   ];
   view.forEach(function (d) {
+    var issue = reviewRules.match(d.r);
     out.push([d.r[F.date], homeName(d.r), awayName(d.r), d.hs, d.as,
       d.nh, d.na, d.swing, d.flips ? "yes" : "no"]
       .concat(d.b)
-      .concat([d.eh, d.ea, d.reconciles ? "yes" : "no", reviewRules.uncertainDate(d.r) ? "TRUE" : "FALSE", d.r[F.match_id]])
+      .concat([d.eh, d.ea, d.reconciles ? "yes" : "no", issue ? issue.title : "",
+               reviewRules.uncertainDate(d.r) ? "TRUE" : "FALSE", d.r[F.match_id]])
       .map(q).join(","));
   });
   window.RUGBY_CSV.download(out, "scores-restated-" + S.target + ".csv", [

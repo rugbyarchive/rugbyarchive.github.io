@@ -1064,7 +1064,7 @@ function renderAllOpponents() {
   }
   oppRows = Object.keys(by).map(function (o) {
     var st = analyse(by[o], ai);
-    return { opp: TEAMS[o], st: st,
+    return { opp: TEAMS[o], st: st, reviewCount: recordReviews(by[o]).length,
              firstUncertain: !!reviewRules.uncertainDate(ROWS[by[o][0]]),
              lastUncertain: !!reviewRules.uncertainDate(ROWS[by[o][by[o].length - 1]]),
              first: ROWS[by[o][0]][F.date], last: ROWS[by[o][by[o].length - 1]][F.date] };
@@ -1461,9 +1461,10 @@ function exportCSV() {
     out.push(["Date", "Home", "Home Score", "Away Score", "Away",
               "Result (" + S.a + ")", "Margin", "Restated?", "Competition",
               "Stadium", "Neutral", "World Cup", "Home rank before",
-              "Away rank before", "Date uncertain", "Match ID"].map(q).join(","));
+              "Away rank before", "Record review", "Date uncertain", "Match ID"].map(q).join(","));
     meetList.forEach(function (i, k) {
       var r = ROWS[i], s = meetSt.seq[k], sc = scores(i);
+      var issue = reviewRules.match(r);
       out.push([r[F.date], homeName(r), sc[0], sc[1], awayName(r),
         s.res, Math.abs(s.diff), s.restated ? "yes" : "no",
         r[F.competition] === null ? "" : LK.competition[r[F.competition]],
@@ -1471,18 +1472,18 @@ function exportCSV() {
         r[F.neutral] ? "TRUE" : "FALSE", r[F.world_cup] ? "TRUE" : "FALSE",
         r[F.home_rank_before] === null ? "" : r[F.home_rank_before],
         r[F.away_rank_before] === null ? "" : r[F.away_rank_before],
-        reviewRules.uncertainDate(r) ? "TRUE" : "FALSE", r[F.match_id]].map(q).join(","));
+        issue ? issue.title : "", reviewRules.uncertainDate(r) ? "TRUE" : "FALSE", r[F.match_id]].map(q).join(","));
     });
   } else {
     out.push(["Team", S.a].map(q).join(","));
     out.push("");
     out.push(["Opponent", "Played", "Won", "Drawn", "Lost", "Win %",
               "Points for", "Points against", "First met",
-              "Last met", "First date uncertain", "Last date uncertain"].map(q).join(","));
+              "Last met", "Records under review", "First date uncertain", "Last date uncertain"].map(q).join(","));
     oppRows.forEach(function (x) {
       out.push([x.opp, x.st.played, x.st.won, x.st.drawn, x.st.lost,
         pct(x.st.won, x.st.played), x.st.pf, x.st.pa, x.first,
-        x.last, x.firstUncertain ? "TRUE" : "FALSE", x.lastUncertain ? "TRUE" : "FALSE"].map(q).join(","));
+        x.last, x.reviewCount, x.firstUncertain ? "TRUE" : "FALSE", x.lastUncertain ? "TRUE" : "FALSE"].map(q).join(","));
     });
   }
   window.RUGBY_CSV.download(out, "head-to-head" + (S.a ? "-" + S.a : "") +
