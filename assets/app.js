@@ -838,6 +838,15 @@ function crowdLabel(row) {
   var note = D.crowd_labels && D.crowd_labels[row[F.match_id]];
   return note && row[F.attendance] === note[0] ? note[1] : "";
 }
+// Keep the qualification when citations are offline, but drop it when
+// either the location or the reviewed record is no longer the same.
+function venueNote(row, review) {
+  var note = D.venue_notes && D.venue_notes[row[F.match_id]];
+  if (!note || (note[1] && (!review || review.title !== note[1]))) return "";
+  var place = note[0];
+  return place[0] === row[F.stadium] && place[1] === row[F.city] &&
+         place[2] === row[F.country] ? note[2] : "";
+}
 function context(r) {
   var stad = r[F.stadium] !== null ? LK.stadium[r[F.stadium]] : null;
   var city = r[F.city] !== null ? LK.city[r[F.city]] : null;
@@ -1087,7 +1096,10 @@ function rowHTML(i, k) {
       (c.comp ? esc(c.comp) : '<span class="nr">not recorded</span>') + "</div>";
   }
   if (OPT.venue) {
-    cells += '<div role="cell" class="c-venue" title="' + esc(c.venue || "") + '">' +
+    var venueWarning = venueNote(r, review);
+    var venueText = (c.venue || "Venue not recorded") + (venueWarning ? " · " + venueWarning : "");
+    cells += '<div role="cell" class="c-venue" title="' + esc(venueText) + '"' +
+      (venueWarning ? ' aria-label="' + esc(venueText) + '"' : '') + '>' +
       (c.venue ? esc(c.venue) : '<span class="nr">not recorded</span>') + "</div>";
   }
   if (OPT.crowd) {
@@ -1283,6 +1295,8 @@ function drawerHTML(i) {
   var kickoff = start ? start[0] : evidence && evidence.kickoff_local;
   var timeNote = start ? start[1] : evidence && evidence.kickoff_qualifier;
   var attendance = crowdLabel(r) || (evidence && evidence.attendance_text);
+  // Historical disputes already have their own review panel in this view.
+  var venueWarning = D.venue_notes ? venueNote(r, null) : (evidence && evidence.venue_qualifier);
   var hn = homeName(r), an = awayName(r);
   var hr = r[F.home_rank_before], ar = r[F.away_rank_before];
   var hR = r[F.home_rating_before], aR = r[F.away_rating_before];
@@ -1300,7 +1314,7 @@ function drawerHTML(i) {
     dd("Competition or tour", c.comp ? esc(c.comp) : null) +
     (c.trophy ? "<dt>Trophy</dt><dd>" + esc(c.trophy) + "</dd>" : "") +
     dd(unplayed ? "Listed stadium" : "Stadium", c.stadium ? esc(c.stadium) +
-      (evidence && evidence.venue_qualifier ? " · " + esc(evidence.venue_qualifier) : "") : null) +
+      (venueWarning ? " · " + esc(venueWarning) : "") : null) +
     dd(unplayed ? "Listed city" : "City", c.city ? esc(c.city) : null) +
     dd(unplayed ? "Listed country" : "Country", c.country ? esc(c.country) : null) +
     /* 167 dates are typed as text in the workbook and could mean two days.
@@ -3456,7 +3470,7 @@ function exportCSV() {
               "Sides",
               "Home rank before",
               "Home rating before", "Away rank before", "Away rating before"]
-             .concat(bdHead, ["Attendance context", "Record review"], timeHead, ["Date uncertain", "Match ID"]);
+             .concat(bdHead, ["Venue note", "Attendance context", "Record review"], timeHead, ["Date uncertain", "Match ID"]);
   var q = window.RUGBY_CSV.quote;
   var out = [head.map(q).join(",")];
   for (var k = 0; k < view.length; k++) {
@@ -3466,7 +3480,7 @@ function exportCSV() {
        assert what the table refuses to. */
     var b = BREAK[i] || [];
     var issue = matchReview(r);
-    var contextCells = [crowdLabel(r), issue ? issue.title : ""];
+    var contextCells = [venueNote(r, issue), crowdLabel(r), issue ? issue.title : ""];
     var start = clocks && clocks[r[F.match_id]];
     var timeCells = clocks ? (start || ["", ""]) : [];
     var bd = [];

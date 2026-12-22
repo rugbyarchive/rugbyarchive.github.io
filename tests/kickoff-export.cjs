@@ -30,11 +30,19 @@ async function check(browser,width) {
     await p.waitForFunction(()=>!!window.__ARCHIVE);
     const all=await download('all');
     assert.equal(all.length,1+await p.evaluate(()=>window.RUGBY_DATA.rows.length));
-    assert(all[0].endsWith(',Attendance context,Record review'+suffix));
+    assert(all[0].endsWith(',Venue note,Attendance context,Record review'+suffix));
     // Check row data directly. No preamble or additional fetch is available.
     const disputed=all.find(x=>x.endsWith(',AUS-NZL-1929-07-06-001'));
     if(disputed && /,Australia,8,9,New Zealand,/.test(disputed)){
       assert(disputed.endsWith(',Result and ground under review,,,FALSE,AUS-NZL-1929-07-06-001'));
+    }
+    // Check row-level venue caveats without fetching match evidence.
+    const qualifications=await p.evaluate(()=>window.RUGBY_DATA.venue_notes);
+    assert(qualifications);
+    for(const [id,[,title,note]] of Object.entries(qualifications)){
+      const line=all.find(row=>row.endsWith(','+id));
+      assert(line && line.includes(note.replace(/"/g,'""')),id);
+      if(title)assert(line.includes(title));
     }
     const shared=all.find(x=>x.endsWith(',FJI-JPN-2024-09-21-001'));
     if(shared&&shared.includes(',14437,'))assert(shared.includes('"14,437 (shared crowd for both matches)"'));

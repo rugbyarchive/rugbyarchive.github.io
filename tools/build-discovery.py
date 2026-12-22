@@ -9,7 +9,7 @@ def date_markup(iso):
  months=('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec')
  return '<time datetime="'+iso+'">'+str(d.day)+' '+months[d.month-1]+' '+str(d.year)+'</time>'
 
-def current_reviews(site, data, specs, *, include_dates=False):
+def current_reviews(site, data, specs, *, include_dates=False, include_venues=False):
  # Run the same checks as Super Filter against this build, including paired records.
  # Only the generated text and links reach the HTML. No runtime data download.
  script=r'''
@@ -23,23 +23,28 @@ def current_reviews(site, data, specs, *, include_dates=False):
    return era == null ? data.lookups.teams[row[fields[side]]] : data.lookups.team_era[era];
  };
  const rules = window.RUGBY_MATCH_REVIEWS.bind(data, fields, name("home"), name("away"));
- const reviews = {}, dateReviews = [];
+ const reviews = {}, dateReviews = [], venueReviews = {};
  for (const row of data.rows) {
    const issue = rules.match(row);
    if (issue) reviews[row[fields.match_id]] = issue.title;
+   // Only use reviews whose match and result still pass the archive checks.
+   if (issue && ['Result and ground under review', 'Ground under review',
+                 'Home side under review', 'Home advantage under review'].includes(issue.title)) {
+     venueReviews[row[fields.match_id]] = issue.note;
+   }
    if (issue && issue.dateUnderReview) dateReviews.push(row[fields.match_id]);
  }
  const coverage = {};
  for (const [page, teams] of Object.entries(scopes)) {
    coverage[page] = rules.coverage(teams, null, null);
  }
- process.stdout.write(JSON.stringify([reviews, coverage, rules.coverage(null), dateReviews]));
+ process.stdout.write(JSON.stringify([reviews, coverage, rules.coverage(null), dateReviews, venueReviews]));
  '''
  scopes={filename:[a,b] if b else [a] for filename,a,b in specs}
  result=subprocess.run(['node','-e',script],cwd=site,input=json.dumps({'data':data,'scopes':scopes},ensure_ascii=False),
                        check=True,capture_output=True,encoding='utf-8',timeout=60)
  result_data=json.loads(result.stdout)
- return result_data if include_dates else result_data[:3]
+ return result_data[:4 if include_dates else 3] + (result_data[4:] if include_venues else [])
 
 def review_link(row, fields, lookups, reviews):
  def name(side):
@@ -131,7 +136,7 @@ def early_readings(site):
    raise ValueError('Invalid early score reading for '+key)
  return readings
 
-def build_match_notes(site, data, fields, reviews):
+def build_match_notes(site, data, fields, reviews, venue_reviews=None):
  """Keep archive.csv flat. Join public notes to the same edition by Match ID."""
  import csv, io
  src=(site/'data/match-evidence.js').read_text(encoding='utf-8')
@@ -142,6 +147,7 @@ def build_match_notes(site, data, fields, reviews):
  seen=set()
  crowd_labels={}
  scheduled_kickoffs={}
+ venue_notes={}
  readings=early_readings(site)
  cutoff=data['scoring']['comparison_from']
  for index,row in enumerate(data['rows']):
@@ -178,6 +184,17 @@ def build_match_notes(site, data, fields, reviews):
    # The export handles awards separately and keeps the numeric field empty.
    crowd_labels[key]=[None,label]
   notes=list(extra.get('notes') or [])
+  # Bind the qualification to the displayed ground, city and country. The
+  # existing public review must still be active for a historical dispute.
+  review_note=(venue_reviews or {}).get(key)
+  venue_note=extra.get('venue_qualifier') or review_note
+  if venue_note:
+   if not isinstance(venue_note,str) or not venue_note.strip() or venue_note.lstrip().startswith(('=','+','-','@')):
+    raise ValueError('Invalid venue note for '+key)
+   place=[row[fields[name]] for name in ('stadium','city','country')]
+   venue_notes[key]=[place,reviews.get(key) if review_note else None,venue_note]
+   if review_note and review_note not in notes:
+    notes.append(review_note)
   # The standalone notes file must keep the same timing caveat as the
   # interactive export, including when a fixture has no other match notes.
   if qualifier:
@@ -202,9 +219,10 @@ def build_match_notes(site, data, fields, reviews):
  target=site/'data/match-notes.csv'
  target.write_bytes(output.getvalue().encode('utf-8-sig'))
  # Derive this lookup afresh from the same published IDs used for the notes.
- if data.get('crowd_labels')!=crowd_labels or data.get('scheduled_kickoffs')!=scheduled_kickoffs:
+ if data.get('crowd_labels')!=crowd_labels or data.get('scheduled_kickoffs')!=scheduled_kickoffs or data.get('venue_notes')!=venue_notes:
   data['crowd_labels']=crowd_labels
   data['scheduled_kickoffs']=scheduled_kickoffs
+  data['venue_notes']=venue_notes
   payload='window.RUGBY_DATA='+json.dumps(data,separators=(',',':'))+';\n'
   (site/'data/archive-data.js').write_text(payload,encoding='utf-8',newline='\n')
 
@@ -224,9 +242,9 @@ def build(site, *, defer_sitemap=False):
  selected_teams=['Argentina','Australia','Chile','England','Fiji','France','Georgia','Ireland','Italy','Japan','New Zealand','Portugal','Samoa','Scotland','South Africa','Spain','Tonga','USA','Uruguay','Wales']
  specs=[('team/'+name.lower().replace(' ','-')+'.html',name,None) for name in selected_teams]
  specs += [('rivalry/japan-fiji.html','Japan','Fiji'),('rivalry/france-new-zealand.html','France','New Zealand'),('rivalry/australia-south-africa.html','Australia','South Africa')]
- reviews,coverage,gaps,date_reviews=current_reviews(site,data,specs,include_dates=True)
+ reviews,coverage,gaps,date_reviews,venue_reviews=current_reviews(site,data,specs,include_dates=True,include_venues=True)
  build_ranking_reviews(site,data,f,reviews,gaps,date_reviews)
- build_match_notes(site,data,f,reviews)
+ build_match_notes(site,data,f,reviews,venue_reviews)
  pages=[]
  for filename,a,b in specs:
   ai=teams.index(a);bi=teams.index(b) if b else None
