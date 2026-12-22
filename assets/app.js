@@ -3130,10 +3130,11 @@ function writeHash() {
 function readHash(raw) {
   var oldGround = 'Kalevi Keskstaadion';
   var oldCity = 'Yverdon', oldSwissGround = 'Stade Yverdon';
+  var oldValmiera = 'Valmeira', oldLatvianGround = 'Valmiera Daliņu Stadions';
   var formerFinals = '2026 Rugby Europe International Championship';
   var formerAwards = '2023 Rugby Europe International Championship';
   var L=window.RUGBY_LINK, schema={team:L.team(D),opp:L.team(D),dateFrom:L.date,dateTo:L.date,
-    country:L.choice([''].concat(LK.country)),city:L.choice(['','Tallinn',oldCity].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround].concat(LK.stadium)),comp:L.choice(['',formerFinals,formerAwards,aprilAwards].concat(LK.competition)),
+    country:L.choice([''].concat(LK.country)),city:L.choice(['','Tallinn',oldCity,oldValmiera].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround,oldLatvianGround].concat(LK.stadium)),comp:L.choice(['',formerFinals,formerAwards,aprilAwards].concat(LK.competition)),
     side:L.choice(['any','home','away','neutral']),result:L.choice(['any','W','D','L']),rankSource:L.choice(['archive','world']),
     sort:L.choice(Object.keys(SORTERS).concat(Object.keys(TEXT_SORT),['result'])),dir:function(v){return v==='1'||v==='-1'?+v:undefined;},
     dows:function(v){if(!v)return [];var a=v.split(',');return a.every(function(n){return /^[0-6]$/.test(n);})?Array.from(new Set(a.map(Number))):undefined;}
@@ -3164,6 +3165,11 @@ function readHash(raw) {
     patch.comp = '2026 Rugby Europe Championship';
     patch.dateFrom = patch.dateTo = finalsDay;
   }
+  // Resolve former spellings before checking the location combination.
+  var wasValmiera = patch.city === oldValmiera && !LK.city.includes(oldValmiera);
+  var wasDalina = patch.venue === oldLatvianGround && !LK.stadium.includes(oldLatvianGround);
+  if (wasValmiera) patch.city = 'Valmiera';
+  if (wasDalina) patch.venue = 'Jana Dalina Stadions';
   // These two retired labels identify the same town and ground.
   // Stade Municipal alone would also select matches in Toulouse.
   var renameCity = patch.city === oldCity && !LK.city.includes(oldCity);
@@ -3224,6 +3230,9 @@ function readHash(raw) {
     }
   }
   var updates = [];
+  if (wasValmiera || wasDalina) {
+    updates.push('We corrected the spelling of Valmiera and now list the ground as Jana Dalina Stadions. This search includes both spellings. Other filters still apply.');
+  }
   if (patch.comp === formerAwards && !LK.competition.includes(formerAwards)) {
     patch.comp = aprilAwards;
     updates.push('These four results were awarded without play in Conference 1 North and South. This saved search keeps the four original fixtures and any other filters.');

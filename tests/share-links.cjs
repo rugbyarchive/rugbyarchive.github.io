@@ -114,6 +114,22 @@ const { pathToFileURL } = require('node:url');
   assert.equal(await p.evaluate(() => __ARCHIVE.stats().played), 20);
   assert.equal(await p.locator('#link-notice').isVisible(), false);
   await hash(p, 'team=France');
+  for (const bad of ['country=France&city=Valmeira', 'city=Toulouse&venue=Valmiera%20Dali%C5%86u%20Stadions', 'city=Valmeira&venue=Stade%20Yverdon']) {
+    await hash(p, bad);
+    assert.equal(await p.evaluate(() => __ARCHIVE.stats().played), france);
+    assert.match(await p.locator('#link-notice').innerText(), /locations/);
+  }
+  await hash(p, 'city=Valmeira&venue=Valmiera%20Dali%C5%86u%20Stadions&opp=Norway');
+  const valmiera = await p.evaluate(() => __ARCHIVE.state());
+  assert.equal(valmiera.city, 'Valmiera');
+  assert.equal(valmiera.venue, 'Jana Dalina Stadions');
+  assert.equal(valmiera.opp, 'Norway');
+  assert.match(await p.locator('#link-notice').innerText(), /both spellings/);
+  await hash(p, 'city=Valmeira');
+  assert.equal(await p.evaluate(() => __ARCHIVE.state().city), 'Valmiera');
+  assert.equal(await p.evaluate(() => __ARCHIVE.state().venue), '');
+  await hash(p, 'team=France');
+  assert.equal(await p.locator('#link-notice').isVisible(), false);
   await hash(p, 'venue=Kalevi%20Keskstaadion');
   assert.equal(await p.evaluate(() => __ARCHIVE.state().team), 'France');
   assert.equal(
