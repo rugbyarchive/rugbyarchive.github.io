@@ -37,7 +37,7 @@ const assert = require('node:assert/strict');
       await p.goto(process.env.SITE_URL + 'about.html#download');
       const section = p.locator('#download');
       assert(await section.isVisible());
-      assert.match(await section.innerText(), /no archive-wide reuse licence/);
+      assert.match(await section.innerText(), /Free with credit for research and media.*commercial bulk redistribution.*World Rugby rankings/);
       assert.match(await section.innerText(), /not every source note/);
       assert(
         await p.evaluate(

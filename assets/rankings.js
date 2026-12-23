@@ -386,6 +386,7 @@ var hostContexts = [
   ["KEN-UGA-2025-07-08-001", "Kenya", "Uganda", "2025-07-21"],
   ["MAR-UGA-2025-07-13-001", "Morocco", "Uganda", "2025-07-21"],
   ["CIV-UGA-2025-07-19-001", "Ivory Coast", "Uganda", "2025-07-21"],
+  ["SAM-USA-2025-09-14-001", "Samoa", "USA", "2025-09-15"],
   ["ROU-ESP-2026-03-15-001", "Romania", "Spain", "2026-03-16"]
 ].map(function (entry) {
   var id = entry[0], day = isoToDay(id.slice(-14, -4));

@@ -117,6 +117,13 @@ const fs = require('node:fs/promises');
         'KEN-UGA-2025-07-08-001',
       ]);
       await check(p, 'source=world&date=2021-07-19', [], true);
+      const denver = 'SAM-USA-2025-09-14-001';
+      await check(p, 'source=archive&date=2025-09-13', []);
+      await check(p, 'source=archive&date=2025-09-14&find=USA', [denver], true);
+      await check(p, 'source=archive&date=2025-09-15&find=Samoa', [denver], true);
+      await check(p, 'source=archive&date=2025-09-14&find=Fiji', []);
+      await check(p, 'source=archive&date=2025-09-16', []);
+      await check(p, 'source=world&date=2025-09-15', [], true);
       await p.emulateMedia({ reducedMotion: 'no-preference' });
       await check(
         p,
@@ -159,7 +166,7 @@ const fs = require('node:fs/promises');
     }
     assert.deepEqual(errors, []);
     console.log(
-      'Passed 16 ranking link cases and 10 CSV checks plus replay focus, restart and activation across two widths.',
+      'Passed 28 ranking link cases and 16 CSV checks plus replay focus, restart and activation across two widths.',
     );
   } finally {
     await browser.close();

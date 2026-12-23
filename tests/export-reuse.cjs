@@ -20,7 +20,7 @@ const assert=require('node:assert/strict');
           await button.waitFor({state:'visible'});
           await link.waitFor({state:'visible'});
           assert.equal(await button.getAttribute('aria-describedby'),'export-reuse');
-          assert.equal(await link.locator('#export-reuse').innerText(),'No archive-wide reuse licence');
+          assert.equal(await link.locator('#export-reuse').innerText(),'Credit required · limits apply');
           assert.equal(await link.getAttribute('href'),'about.html#printing');
           assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
           if(await button.isEnabled()){
@@ -34,7 +34,10 @@ const assert=require('node:assert/strict');
             await page.keyboard.press('Enter');
             await page.waitForURL('**/about.html#printing');
             assert(await page.locator('#printing #reuse').isVisible());
-            assert.match(await page.locator('#printing #reuse').innerText(),/No archive-wide reuse licence.*World Rugby.*Third-party sources/);
+            const terms=await page.locator('#printing').innerText();
+            assert.match(terms,/including monetised work/);
+            assert.match(terms,/World Rugby rankings, photographs, logos and quoted source text/);
+            assert.equal(await page.locator('#credit-line').innerText(), "Source: Nuck's Rugby Archive, rugbyarchive.github.io");
             const downloads = page.locator('#download a[download]');
             assert.equal(await downloads.count(), 2);
             for (const [file, context] of [['archive.csv', 'download-context'], ['match-notes.csv', 'notes-scope']]) {
@@ -45,7 +48,7 @@ const assert=require('node:assert/strict');
               assert(await link.evaluate(n => n.getBoundingClientRect().height >= 44));
             }
             assert.match(await page.locator('#feedback').innerText(),/Formspree/);
-            assert.equal(await page.locator('#reuse a').getAttribute('href'),'report.html?general=1');
+            assert.equal(await page.locator('#printing a').filter({hasText:'Ask permission'}).getAttribute('href'),'report.html?general=1');
             assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
           }
         }

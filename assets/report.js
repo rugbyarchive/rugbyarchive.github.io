@@ -54,7 +54,7 @@
     document.getElementById('report-intro').textContent='Share an idea, ask a question, or tell us about a problem with the site. No match selection is needed.';
     document.getElementById('report-match').hidden=true;
     document.querySelector('label[for=report-category]').textContent='What is your feedback about?';
-    document.getElementById('report-category').innerHTML='<option value="">Choose a category</option><option>Using the site</option><option>Feature suggestion</option><option>Data or sources</option><option>Reuse question</option><option>Other</option>';
+    document.getElementById('report-category').innerHTML='<option value="">Choose a category</option><option>Using the site</option><option>Feature suggestion</option><option>Data or sources</option><option>Reuse question</option><option>Privacy or deletion request</option><option>Other</option>';
     document.querySelector('label[for=report-message]').textContent='Your message (required)';
     document.getElementById('report-message').placeholder='Tell us what you would like us to know.';
   }
