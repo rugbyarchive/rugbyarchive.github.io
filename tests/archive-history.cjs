@@ -313,7 +313,10 @@ const assert=require('node:assert/strict');
    assert.equal(await matches.getAttribute('aria-pressed'),'true');
    assert(await matches.evaluate(el=>{
     const r=el.getBoundingClientRect();
-    return document.activeElement===el && r.top>=0 && r.bottom<=innerHeight &&
+    const focus=getComputedStyle(el);
+    const inside=parseFloat(focus.outlineOffset)<=-parseFloat(focus.outlineWidth);
+    return el.matches(':focus-visible') && inside && parseFloat(focus.outlineWidth)>=2 &&
+     document.activeElement===el && r.top>=0 && r.bottom<=innerHeight &&
      el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
    }));
    await p.locator('#skip-linked-match').press('Enter');

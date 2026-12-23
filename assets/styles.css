@@ -2272,9 +2272,10 @@ html[data-theme='terminal'] {
 .fchip:focus-visible,
 .copylink:focus-visible,
 .ghostbtn:focus-visible,
-.segbtns button:focus-visible {
-  outline: 2px solid var(--t-accent);
-  outline-offset: 1px;
+/* Segmented controls clip outside outlines at the rounded group edge. */
+html body .segbtns button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
 }
 
 .flag {
