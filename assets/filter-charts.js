@@ -43,7 +43,22 @@
     }
     if(mode==='charts')draw();else requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
   }
-  toggle.addEventListener('click',e=>{if(e.target.dataset.resultView)setMode(e.target.dataset.resultView);});
+  toggle.addEventListener('click',event=>{
+    const button=event.target;
+    if(!button.dataset.resultView)return;
+    setMode(button.dataset.resultView);
+    // Restoring the summary can push the keyboard user's button off screen.
+    // Scroll only for keyboard activation, and only if focus is still here.
+    if(event.detail!==0)return;
+    requestAnimationFrame(()=>{
+      if(document.activeElement!==button)return;
+      const box=button.getBoundingClientRect();
+      const inset=Math.min(40,innerHeight/6);
+      if(box.top<inset || box.bottom>innerHeight-inset){
+        button.scrollIntoView({block:'center',inline:'nearest'});
+      }
+    });
+  });
   $('chart-metric').addEventListener('change',e=>{metric=e.target.value;draw();});
   $('chart-source').addEventListener('change',e=>{rankSource=e.target.value;draw();});
   $('chart-group').addEventListener('change',e=>{grouping=+e.target.value;selected=null;draw();});

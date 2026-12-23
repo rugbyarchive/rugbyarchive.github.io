@@ -296,5 +296,32 @@ const assert=require('node:assert/strict');
    }
    await p.close();
   }
+  // Restoring the hero after leaving Charts must keep the focused view switch in sight.
+  for (const [width,height] of [[320,710],[844,390],[1280,844]]) {
+   const p=await b.newPage({viewport:{width,height},isMobile:width<500,hasTouch:width<500});
+   const id='SCMN-BISL-1971-06-09-001';
+   await p.goto(base+'index.html#team=France&match='+id);
+   await p.locator('#linked-match-action').waitFor();
+   const matches=p.locator('[data-result-view=matches]');
+   await p.locator('[data-result-view=charts]').press('Enter');
+   await p.locator('#chipset [data-chip]').first().press('Enter');
+   await p.getByRole('button',{name:'Show linked match',exact:true}).waitFor();
+   for(let i=0;i<22 && !await matches.evaluate(el=>el===document.activeElement);i++)await p.keyboard.press('Tab');
+   assert(await matches.evaluate(el=>el===document.activeElement));
+   await p.keyboard.press('Enter');
+   await matches.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+   assert.equal(await matches.getAttribute('aria-pressed'),'true');
+   assert(await matches.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return document.activeElement===el && r.top>=0 && r.bottom<=innerHeight &&
+     el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   }));
+   await p.locator('#skip-linked-match').press('Enter');
+   assert(await p.locator('#linked-match-action').evaluate(el=>el===document.activeElement));
+   await p.keyboard.press('Enter');
+   await p.locator('.report-link:visible').first().waitFor();
+   assert.equal(await p.locator('.report-link:visible').first().getAttribute('href'),'report.html?match='+id);
+   await p.close();
+  }
  } finally {await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
