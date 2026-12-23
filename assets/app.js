@@ -1172,7 +1172,7 @@ function NA(why) {
 /* Match-specific readings from the 1882 and 1883 record notes. Fall back
    to the open question if the result or any recorded event count changes. */
 var earlyScoreReadings = {
-  "WAL-NOEN-1882-01-14-001": ["1,1,1,0,0,0,0,0,1,1,0,0,0,0", "Result disputed", "The archive counts 1–1 as a draw. F. Marshall’s Football, The Rugby Union Game (1892, pp. 172 and 252) records a North of England win by a goal to a try. The scoring record shows one try each and only North of England converting. The numerical score is under review."],
+  "WAL-NOEN-1882-01-14-001": ["0,1,1,0,0,0,0,0,1,1,0,0,0,0", "Goals only", "North of England won by one goal to a try. Wales’s try did not count as a goal. Marshall (1892, pp. 172 and 252) does not say how the goal was kicked. The recorded conversion is unconfirmed."],
   "ENG-SCO-1882-03-04-001": ["0,1,0,0,0,0,0,0,2,0,0,0,0,0", "Result marker", "Neither team scored a goal. Scotland won on two unconverted tries. The 1 marks the winner."],
   "SCO-IRE-1882-02-18-001": ["1,0,2,0,0,0,0,0,0,0,0,0,0,0", "Result marker", "Neither team scored a goal. Scotland won on two unconverted tries. The 1 marks the winner."],
   "SCO-ENG-1883-03-03-001": ["0,1,1,0,0,0,0,0,2,0,0,0,0,0", "Result marker", "Neither team scored a goal. England won by two tries to one. The 1 marks the winner."],
@@ -3780,7 +3780,9 @@ function exportCSV() {
     if (issue) reviews.push(reviewRules.exportNote(r, issue));
     if (SC && r[F.date] < (SC.comparison_from || '1891-01-01')) {
       var reading = earlyScoreFields(r, BREAK[n]);
-      if (reading && reading[0] === 'Result disputed') {
+      if (reading && reading[0] === 'Goals only' && r[F.match_id] === 'WAL-NOEN-1882-01-14-001') {
+        details.push(['Unconfirmed conversion', r[F.match_id] + ' — ' + reading[1]]);
+      } else if (reading && reading[0] === 'Result disputed') {
         details.push(['Disputed result', r[F.match_id] + ' — ' + reading[1]]);
       }
     }

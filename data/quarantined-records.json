@@ -16,5 +16,80 @@
       "https://www.cyprus-rugby.com/international-rugby/past-fixtures-and-results",
       "https://www.world.rugby/beta/match/10697"
     ]
+  },
+  {
+    "id": "MIDWE-RSA-1981-09-19-001",
+    "canonical_id": "MAS-RSA-1981-09-19-001",
+    "reason": "One tour match under two American team names. The All Stars record retains the city, score and scoring breakdown.",
+    "sources": [
+      "Rothmans Rugby Union Yearbook 1982\u201383, pp. 32\u201333 and 37",
+      "https://api.wr-rims-prod.pulselive.com/rugby/v3/match/dd55db3d-223a-4759-9764-0a7dab232491"
+    ]
+  },
+  {
+    "id": "EASTER-RSA-1981-09-22-001",
+    "canonical_id": "EAS-RSA-1981-09-22-001",
+    "reason": "One tour match under two American team names. The All Stars record retains the city, score and scoring breakdown.",
+    "sources": [
+      "Rothmans Rugby Union Yearbook 1982\u201383, pp. 32\u201333 and 37",
+      "https://api.wr-rims-prod.pulselive.com/rugby/v3/match/9d84d943-35e9-436f-814d-0c6f73b57405"
+    ]
+  },
+  {
+    "id": "NORTHL-BISL-1993-06-08-001",
+    "canonical_id": "NORTHL-FRA-1994-06-09-001",
+    "reason": "The opponent, score and venue belong to the 1994 France tour. The 1993 Lions itinerary has no such fixture.",
+    "sources": [
+      "Rothmans Rugby Union Yearbook 1994\u201395, pp. 21 and 76"
+    ]
+  },
+  {
+    "id": "NHRB-BISL-1993-06-11-001",
+    "canonical_id": "NHRB-FRA-1994-06-12-001",
+    "reason": "The opponent, score and venue belong to the 1994 France tour. The 1993 Lions itinerary has no such fixture.",
+    "sources": [
+      "Rothmans Rugby Union Yearbook 1994\u201395, pp. 21 and 76"
+    ]
+  },
+  {
+    "id": "WRBU-BISL-1993-06-15-001",
+    "canonical_id": "WRBU-FRA-1994-06-15-001",
+    "reason": "The opponent, score and venue belong to the 1994 France tour. The 1993 Lions itinerary has no such fixture.",
+    "sources": [
+      "Rothmans Rugby Union Yearbook 1994\u201395, pp. 21 and 76"
+    ]
+  },
+  {
+    "id": "NZLX-BISL-1993-06-18-001",
+    "canonical_id": "NZLX-FRA-1994-06-18-001",
+    "reason": "The opponent, score and venue belong to the 1994 France tour. The 1993 Lions itinerary has no such fixture.",
+    "sources": [
+      "Rothmans Rugby Union Yearbook 1994\u201395, pp. 21 and 76"
+    ]
+  },
+  {
+    "id": "NELS-BISL-1993-06-22-001",
+    "canonical_id": "NELS-FRA-1994-06-22-001",
+    "reason": "The opponent, score and venue belong to the 1994 France tour. The 1993 Lions itinerary has no such fixture.",
+    "sources": [
+      "Rothmans Rugby Union Yearbook 1994\u201395, pp. 21 and 76"
+    ]
+  },
+  {
+    "id": "HSBA-BISL-1993-06-29-001",
+    "canonical_id": "HSBA-FRA-1994-06-29-001",
+    "reason": "The opponent, score and venue belong to the 1994 France tour. The 1993 Lions itinerary has no such fixture.",
+    "sources": [
+      "Rothmans Rugby Union Yearbook 1994\u201395, pp. 21 and 76"
+    ]
+  },
+  {
+    "id": "WSM-FJI-1988-06-01-001",
+    "canonical_id": "TON-FJI-1988-06-01-001",
+    "reason": "The 13\u201316 match in Apia was Tonga v Fiji. Western Samoa drew with Fiji on 4 June.",
+    "sources": [
+      "https://www.world.rugby/beta/en/match/4907",
+      "https://www.rugby-encyclopedie.com/Pays/Competitions_internationales/Championnat_du_Pacifique.htm"
+    ]
   }
 ]

@@ -11,9 +11,9 @@
     "date_candidate": 5,
     "unmatched": 66,
     "source_entries": 413,
-    "archive_records": 350,
-    "archive_full_international": 329,
-    "archive_only": 3,
+    "archive_records": 353,
+    "archive_full_international": 332,
+    "archive_only": 6,
     "unmatched_pre2000": 66,
     "unmatched_modern": 0,
     "explained_score_differences": 1
@@ -8947,6 +8947,36 @@
         35
       ],
       "full_intl": 0
+    },
+    {
+      "match_id": "JPN-MYS-1980-11-09-001",
+      "date": "1980-11-09",
+      "opponent": "Malaysia",
+      "score": [
+        91,
+        3
+      ],
+      "full_intl": 1
+    },
+    {
+      "match_id": "JPN-LKA-1980-11-11-001",
+      "date": "1980-11-11",
+      "opponent": "Sri Lanka",
+      "score": [
+        108,
+        0
+      ],
+      "full_intl": 1
+    },
+    {
+      "match_id": "JPN-HKG-1980-11-13-001",
+      "date": "1980-11-13",
+      "opponent": "Hong Kong",
+      "score": [
+        45,
+        6
+      ],
+      "full_intl": 1
     },
     {
       "match_id": "JPN-NZXV-2023-07-15-001",

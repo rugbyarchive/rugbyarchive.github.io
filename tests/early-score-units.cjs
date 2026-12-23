@@ -2,7 +2,7 @@ const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const cases = [
-  ['WAL-NOEN-1882-01-14-001', /1–1.*Marshall.*172 and 252.*North of England win by a goal to a try.*numerical score is under review/],
+  ['WAL-NOEN-1882-01-14-001', /Goals only.*North of England won by one goal to a try.*Marshall.*172 and 252.*conversion is unconfirmed/],
   ['ENG-SCO-1882-03-04-001', /Result marker.*Scotland won on two unconverted tries/],
   ['SCO-WAL-1883-01-08-001', /Goals.*Scotland converted three tries/],
   ['SCO-IRE-1885-03-07-001', /Scoring unit under review/]
@@ -31,7 +31,7 @@ const cases = [
         }
         return totals;
       });
-      assert.deepEqual(check,{cases:70,known:9,open:61});
+      assert.deepEqual(check,{cases:70,known:10,open:60});
       if(width===1440) {
         for (const year of [1882,2024]) {
           const n = await p.evaluate(y=>window.__ARCHIVE.setFilters({yearFrom:y,yearTo:y}).count,year);
@@ -40,8 +40,8 @@ const cases = [
           const csv = fs.readFileSync(await (await pending).path(),'utf8');
           assert.equal(csv.includes('Early scores,'),year===1882);
           assert.equal(csv.split(/\r?\n/).filter(x=>x.startsWith(year+'-')).length,n);
-          assert.equal(csv.includes('Disputed result,'),year===1882);
-          if(year===1882) assert.match(csv,/Disputed result,.*WAL-NOEN-1882-01-14-001.*Marshall.*North of England win by a goal to a try/);
+          assert.equal(csv.includes('Unconfirmed conversion,'),year===1882);
+          if(year===1882) assert.match(csv,/Unconfirmed conversion,.*WAL-NOEN-1882-01-14-001.*North of England won by one goal to a try.*conversion is unconfirmed/);
         }
       }
       for (const [id,message] of cases) {
