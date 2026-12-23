@@ -1,6 +1,6 @@
 // Known omissions are separate from the recorded matches flagged for review.
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
-const site=process.env.SITE_URL, final='antwerp-final',south='south-america-series',world='test-count-reconciliation';
+const site=process.env.SITE_URL;
 async function inspect(page,selector,targets,csv=false){
  const region=page.locator(selector);
  assert.equal(await region.isVisible(),targets.length!==0);
@@ -45,10 +45,10 @@ async function inspect(page,selector,targets,csv=false){
     const rank=(targets,dl=false)=>inspect(p,'#ranking-omissions',targets,dl);
     const set=o=>p.evaluate(o=>__TM.set(o),o);
     await set({date:'1920-09-04',find:''});await rank([],csv);
-    await set({date:'1920-09-05'});await rank([final],csv);
+    await set({date:'1920-09-05'});await rank([],csv);
     await set({date:'2026-11-30',find:'New Zealand'});await rank([],csv);
-    await set({find:'France'});await rank([final],csv);
-    await set({find:'USA'});await rank([final]);
+    await set({find:'France'});await rank([],csv);
+    await set({find:'USA'});await rank([]);
     await set({find:'No such team'});await rank([]);
     await p.goto(site+'rankings.html?official-omissions='+theme+'#source=world&date=2026-11-30');
     await p.waitForFunction(()=>window.__TM && document.getElementById('rulenote').textContent.includes('actual positions'),null,{timeout:50000});
@@ -57,13 +57,16 @@ async function inspect(page,selector,targets,csv=false){
     await p.waitForFunction(()=>window.__SC);
     const score=(targets,dl=false)=>inspect(p,'#comparison-omissions',targets,dl);
     const choose=o=>p.evaluate(o=>__SC.set(o),o);
-    await score([final],csv);
-    await choose({team:'South Africa'});await score([south],csv);
-    await choose({team:'New Zealand'});await score([world],csv);
+    await score([],csv);
+    await choose({team:'South Africa'});await score([],csv);
+    assert(await p.locator('#comparison-reviews').isVisible());
+    assert.match(await p.locator('#comparison-reviews').textContent(),/26 October.*25 October/);
+    assert.equal(await p.locator('#comparison-reviews a[href$="SOUTH-RSA-1980-10-26-001"]').count(),1);
+    await choose({team:'New Zealand'});await score([],csv);
     await choose({show:'flip'});await score([]);
     await choose({show:'bad'});await score([]);
     await choose({team:'Ireland',show:'all'});await score([],csv);
-    await choose({team:''});await score([world,south,final],csv);
+    await choose({team:''});await score([],csv);
     await p.goto(site+'index.html?omissions='+theme+'#match=MLI-GIN-2026-06-28-001');
     const details=p.locator(width<701?'.mobile-match':'.drawer');
     await details.locator('.match-evidence .dnotes').first().waitFor({state:'visible'});

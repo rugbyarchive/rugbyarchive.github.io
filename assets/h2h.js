@@ -87,6 +87,12 @@ function initComparison(){
   var block=document.createElement('section');block.id='era-comparison-controls';block.hidden=true;
   block.innerHTML='<div class="segbtns" id="comparison-mode" role="group" aria-label="Comparison mode"><button type="button" data-mode="meetings">Their meetings</button><button type="button" data-mode="compare">Compare eras</button></div><div id="comparison-dates" hidden><span class="vh" id="era-status" role="status" aria-live="polite" aria-atomic="true"></span><div class="era-date-grid">'+['a','b'].map(function(side){return '<fieldset><legend id="era-'+side+'-name"></legend><label>From<input type="date" id="'+side+'From"></label><label>To<input type="date" id="'+side+'To"></label></fieldset>';}).join('')+'</div><div class="era-options"><label><input type="checkbox" id="sameDates"> Use the same dates</label><label><input type="checkbox" id="testsOnly" checked> Full internationals only</label></div></div>';
   document.querySelector('.pickbar').after(block);
+  var prompt = document.createElement('p');
+  prompt.id = 'meeting-team-note';
+  prompt.className = 'rulenote';
+  prompt.setAttribute('role', 'status');
+  prompt.hidden = true;
+  block.after(prompt);
   var range=document.createElement('div');range.id='meeting-dates';range.className='meeting-dates';range.innerHTML='<label>Meetings from<input type="date" id="meetFrom"></label><label>To<input type="date" id="meetTo"></label><button type="button" class="ghostbtn" id="meet-all-dates">All dates</button><span id="meeting-range-note"></span>';block.append(range);
   ['meetFrom','meetTo'].forEach(function(k){document.getElementById(k).addEventListener('change',function(){S[k]=this.value;refresh();writeHash();});});
   document.getElementById('meet-all-dates').addEventListener('click',function(){S.meetFrom=S.meetTo='';refresh();writeHash();});
@@ -94,12 +100,20 @@ function initComparison(){
   block.addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(!b)return;S.mode=b.dataset.mode;refresh();writeHash();});
   ['aFrom','aTo','bFrom','bTo','sameDates','testsOnly'].forEach(function(k){document.getElementById(k).addEventListener('change',function(){if(k==='sameDates')toggleDates(this.checked);S[k]=this.type==='checkbox'?this.checked:this.value;refresh();writeHash();});});
 }
+function sameTeamMeeting() {
+  return S.mode === 'meetings' && !!S.a && S.a === S.b;
+}
+
 function syncComparison(){
   var both=teamIndexOf(S.a)>=0&&teamIndexOf(S.b)>=0,active=both&&S.mode==='compare';
   document.getElementById('era-comparison-controls').hidden=!both;
   document.getElementById('era-comparison').hidden=!active;
   document.getElementById('comparison-dates').hidden=!active;
-  document.getElementById('meeting-dates').hidden=active;
+  document.getElementById('meeting-dates').hidden = active || sameTeamMeeting();
+  var prompt = document.getElementById('meeting-team-note');
+  prompt.hidden = !sameTeamMeeting();
+  var text = prompt.hidden ? '' : 'You selected ' + S.a + ' twice. Choose a different opponent for their meetings or select Compare eras to compare two periods for ' + S.a + '.';
+  if (prompt.textContent !== text) prompt.textContent = text;
   ['meetFrom','meetTo'].forEach(function(k){document.getElementById(k).value=S[k];});
   document.getElementById('meeting-range-note').textContent=S.meetFrom&&S.meetTo&&S.meetFrom>S.meetTo?'From must be on or before To.':(S.meetFrom||S.meetTo?'Inclusive dates · all rivalry figures use this period':'All recorded meetings');
   document.getElementById('chart-sub').textContent=S.meetFrom||S.meetTo?'Running difference in wins within the selected period; starts level.':'Running difference in wins across the whole rivalry.';
@@ -1085,9 +1099,11 @@ function renderAllOpponents() {
   document.getElementById("rivalry").hidden = true;
   document.getElementById("allopp").hidden = false;
   document.getElementById("opp-title").textContent = S.a;
+  var resume = S.mode === 'compare';
   document.getElementById("opp-sub").textContent =
-    "Record against every opponent. Pick a second team above for the full " +
-    "rivalry, or click an opponent below." +
+    "Record against every opponent across all dates. " +
+    (resume ? "Choose an opponent to return to Compare eras with your selected dates."
+            : "Choose an opponent to see their meetings or filter by date.") +
     (oppRows.some(function (x) { return x.firstUncertain || x.lastUncertain; })
       ? " A question mark means the meeting date is uncertain." : "");
 
@@ -1125,16 +1141,22 @@ function renderAllOpponents() {
       ['Name','Matches played','Wins','Draws','Losses','Win percentage','Points for','Points against','First meeting','Latest meeting'].map(function(label,i){return '<option value="'+i+'"'+(i===oppSort?' selected':'')+'>'+label+'</option>';}).join('')+
       '</select></label><label>Order<select id="mobile-opp-order"><option value="-1"'+(oppDirection===-1?' selected':'')+'>Descending</option><option value="1"'+(oppDirection===1?' selected':'')+'>Ascending</option></select></label>';
   }
+  var settings = dateSettings();
+  function opponentLink(opponent) {
+    var hash = '#a=' + encodeURIComponent(S.a) + '&b=' + encodeURIComponent(opponent);
+    if (settings.length) hash += '&' + settings.join('&');
+    if (S.basis === 'restated') hash += '&era=' + encodeURIComponent(S.era);
+    return esc(hash);
+  }
   var out = view.map(function (x) {
     if (opponentPhone) {
       return '<article class="mobile-opponent" data-opponent="'+esc(x.opp)+'"><h3>'+esc(x.opp)+'</h3>'+
         '<dl>'+[['Played',num(x.st.played)],['Wins',num(x.st.won)],['Draws',num(x.st.drawn)],['Losses',num(x.st.lost)],['Win rate',pct(x.st.won,x.st.played)],['Points for',num(x.st.pf)],['Points against',num(x.st.pa)]].map(function(v){return '<div><dt>'+v[0]+'</dt><dd>'+v[1]+'</dd></div>';}).join('')+'</dl>'+
         '<p>First meeting: '+fmtDate(x.first) + window.RUGBY_SAFE.dateMarker(x.firstUncertain)+'<br>Latest meeting: '+fmtDate(x.last) + window.RUGBY_SAFE.dateMarker(x.lastUncertain)+'</p>'+
-        '<a class="ghostbtn" href="#a='+encodeURIComponent(S.a)+'&b='+encodeURIComponent(x.opp)+'" aria-label="View '+esc(S.a)+' versus '+esc(x.opp)+'">View rivalry →</a></article>';
+        '<a class="ghostbtn" href="'+opponentLink(x.opp)+'" aria-label="'+(resume ? 'Compare eras for ' : 'View rivalry for ')+esc(S.a)+' versus '+esc(x.opp)+'">'+(resume ? 'Compare eras' : 'View rivalry')+' →</a></article>';
     }
     return '<div class="trow" style="grid-template-columns:' + grid + '">' +
-      '<div class="teamcell"><a href="#a=' + encodeURIComponent(S.a) +
-        "&b=" + encodeURIComponent(x.opp) + '">' + esc(x.opp) + "</a></div>" +
+      '<div class="teamcell"><a href="' + opponentLink(x.opp) + '">' + esc(x.opp) + "</a></div>" +
       '<div class="num">' + x.st.played + "</div>" +
       '<div class="num up">' + x.st.won + "</div>" +
       '<div class="num">' + x.st.drawn + "</div>" +
@@ -1200,13 +1222,36 @@ function teamOptions(placeholder) {
 }
 
 function refresh() {
+  // Every opponent covers all dates. Only a deliberate Compare eras
+  // selection keeps separate windows for the next comparison.
+  if (S.a && !S.b) {
+    S.meetFrom = S.meetTo = '';
+    if (S.mode !== 'compare' || invalidEra('a') || invalidEra('b')) {
+      S.mode = 'meetings';
+      S.aFrom = S.aTo = S.bFrom = S.bTo = '';
+      S.sameDates = false;
+      S.testsOnly = true;
+    }
+  }
   window.RUGBY_RELATED_TEAMS.render([S.a, S.b], TEAMS);
   document.getElementById("h2h-start").hidden=!!S.a;
   document.getElementById("export").textContent = "Download as CSV";
   applyBasisNote();
   syncComparison();
   if (S.mode === "compare" && S.a && S.b) { renderComparison(); writeHash(); return; }
-  if (S.a && S.b && S.a !== S.b) renderRivalry();
+  if (sameTeamMeeting()) {
+    // Do not export a previous rivalry while showing the same side twice.
+    meetList = [];
+    showCoverage([]);
+    showReviews([]);
+    ['rivalry', 'allopp', 'basisnote'].forEach(function (id) {
+      document.getElementById(id).hidden = true;
+    });
+    document.getElementById('export').disabled = true;
+    writeHash();
+    return;
+  }
+  if (S.a && S.b) renderRivalry();
   else if (S.a) renderAllOpponents();
   else {
     showCoverage([]);
@@ -1237,18 +1282,10 @@ function clearShareFeedback() {
   if (fallback && !fallback.hidden) fallback.hidden = true;
   if (message && message.textContent) message.textContent = '';
 }
-function writeHash() {
-  // Keep the last usable link while editing the active date range.
-  var invalid = !!(S.a && S.b && (S.mode === 'compare' ? ['a','b'].some(invalidEra) : invalidMeetings()));
-  var copy = document.getElementById('copy-view-link');
-  if (copy) copy.disabled = invalid;
-  if (invalid) {
-    clearShareFeedback();
-    return;
-  }
+function dateSettings() {
   var p = [];
   if(S.mode==="compare")p.push("mode=compare");
-  ['meet', 'a', 'b'].forEach(function (prefix) {
+  if (S.a && (S.b || S.mode === 'compare')) ['meet', 'a', 'b'].forEach(function (prefix) {
     if (prefix === 'meet' ? invalidMeetings() : invalidEra(prefix)) return;
     ['From', 'To'].forEach(function (suffix) {
       var key = prefix + suffix;
@@ -1257,6 +1294,19 @@ function writeHash() {
   });
   if(S.sameDates)p.push("sameDates=1");
   if(!S.testsOnly)p.push("testsOnly=0");
+  return p;
+}
+
+function writeHash() {
+  // Keep the last usable link while editing the active date range.
+  var invalid = sameTeamMeeting() || !!(S.a && S.b && (S.mode === 'compare' ? ['a','b'].some(invalidEra) : invalidMeetings()));
+  var copy = document.getElementById('copy-view-link');
+  if (copy) copy.disabled = invalid;
+  if (invalid) {
+    clearShareFeedback();
+    return;
+  }
+  var p = dateSettings();
   if (S.a) p.push("a=" + encodeURIComponent(S.a));
   if (S.b) p.push("b=" + encodeURIComponent(S.b));
   if (S.a && !S.b) {
@@ -1456,6 +1506,7 @@ function init() {
 }
 
 function exportCSV() {
+  if (sameTeamMeeting()) return;
   var q = window.RUGBY_CSV.quote;
   var out = [];
   if(S.mode==="compare"&&S.a&&S.b){
