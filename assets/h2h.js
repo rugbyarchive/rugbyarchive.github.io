@@ -1413,6 +1413,20 @@ function readHash() {
   schema.oppOrder = L.choice(['asc','desc']);
   var patch=L.parse(location.hash,schema,[['meetFrom','meetTo'],['aFrom','aTo'],['bFrom','bTo']]);
   if(patch===null)return false;
+  // A shared period may be specified on either side. Don't quietly
+  // discard a conflicting date or manufacture a reversed interval.
+  if (patch.sameDates === '1') {
+    var from = patch.aFrom || patch.bFrom;
+    var to = patch.aTo || patch.bTo;
+    if ((patch.aFrom && patch.bFrom && patch.aFrom !== patch.bFrom) ||
+        (patch.aTo && patch.bTo && patch.aTo !== patch.bTo) ||
+        (from && to && from > to)) {
+      L.notice('This link asks for the same dates but gives conflicting periods. Check the dates and try again. Your view is unchanged.');
+      return false;
+    }
+    if (from) patch.aFrom = patch.bFrom = from;
+    if (to) patch.aTo = patch.bTo = to;
+  }
   if ((!patch.a || patch.b) && ('find' in patch || 'oppSort' in patch || 'oppOrder' in patch)) {
     L.notice('An opponent search or sort needs one team. This link was not applied.');
     return false;
@@ -1551,8 +1565,45 @@ function init() {
                 S.a, S.b);
     }
   });
+  // A new comparison replaces the link that opened it. Remember the link
+  // on its own history entry, including the list's search and sort order.
+  var openingOpponent = null;
+  document.getElementById('oppbody').addEventListener('click', function (e) {
+    var link = e.target.closest('a[href^="#"]');
+    if (!link || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey ||
+        e.shiftKey || e.altKey || link.target || link.hasAttribute('download')) return;
+    openingOpponent = link.hash;
+    history.replaceState(Object.assign({}, history.state, {
+      opponentReturn: {view: location.hash, href: link.getAttribute('href')}
+    }), '');
+  });
   window.addEventListener("hashchange", function () {
-    readHash(); syncControls(); refresh();
+    var entry = history.state || {};
+    var opening = openingOpponent === location.hash || entry.opponentOpened === location.hash;
+    var back = entry.opponentReturn;
+    openingOpponent = null;
+    var valid = readHash();
+    syncControls();
+    refresh();
+    if (!valid) return;
+    var target;
+    if (opening && S.a && S.b) {
+      // refresh() may have normalised the fragment. Save its final form for Forward.
+      history.replaceState(Object.assign({}, history.state, {opponentOpened: location.hash}), '');
+      target = document.querySelector('#comparison-mode button[aria-pressed="true"]');
+    } else if (back && back.view === location.hash && S.a && !S.b) {
+      target = Array.from(document.querySelectorAll('#oppbody a[href]')).find(function (link) {
+        return link.getAttribute('href') === back.href;
+      });
+    }
+    if (target && target.getClientRects().length) {
+      target.focus({preventScroll:true});
+      requestAnimationFrame(function () {
+        if (target === document.activeElement) {
+          target.scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});
+        }
+      });
+    }
   });
 
   document.getElementById('opphead').addEventListener('click',function(e){
