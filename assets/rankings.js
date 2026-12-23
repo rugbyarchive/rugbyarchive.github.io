@@ -700,7 +700,11 @@ function chooseSource(source, link) {
   if (status.contains(document.activeElement)) {
     document.querySelector('#f-source [data-v="' + source + '"]').focus();
   }
-  stop(); status.hidden = true; rankingLinkBusy=source==='world'&&!WR.length;
+  stop(); status.hidden = true;
+  // An incoming deep link needs validation before we replace its address.
+  // A source button leaves the archive usable while the download runs.
+  // Keep its URL current so Copy link and Back follow any interim edits.
+  rankingLinkBusy = !!link && source === 'world' && !WR.length;
   function apply() {
     if (request !== sourceRequest) return;
     status.hidden = true; rankingLinkBusy=false;
