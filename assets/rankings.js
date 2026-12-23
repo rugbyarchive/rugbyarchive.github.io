@@ -955,6 +955,9 @@ function updateEmptyState(hasTeams, hasHistory, idleMatch) {
   emptyEl.querySelector('p').textContent = title;
   emptyEl.querySelector('.sub').textContent = detail;
 }
+function officialFixtureWindow(index) {
+  return index > 0 ? {start: WR_EVENTS[index - 1][0] + 1, end: WR_EVENTS[index][0]} : null;
+}
 function refreshOfficial(){
   var now=officialAt(S.day),year=officialAt(S.day-365),idx=officialIndex(),prev=officialAt(idx>0?WR_EVENTS[idx-1][0]:isoToDay('2003-10-06')-1);
   if(selectedMilestone&&selectedMilestone.source==='world'&&selectedMilestone.target===S.day)prev=officialAt(isoToDay(selectedMilestone.date));
@@ -973,9 +976,10 @@ function refreshOfficial(){
   var rec = [];
   var context = idx < 0 ? 'No saved table for this date.' :
     'This is the first saved table. There is no earlier table to compare.';
-  if (idx > 0) {
-    var start = WR_EVENTS[idx-1][0] + 1;
-    var end = WR_EVENTS[idx][0];
+  var fixtureWindow = officialFixtureWindow(idx);
+  if (fixtureWindow) {
+    var start = fixtureWindow.start;
+    var end = fixtureWindow.end;
     label += ' · ' + shortDate(start) + (start === end ? '' : ' – ' + shortDate(end));
     rec = M.filter(function (m) { return m[0] >= start && m[0] <= end; });
     context = rec.length ? rec.map(recentResult).join('') +
@@ -986,7 +990,14 @@ function refreshOfficial(){
   document.getElementById('k-recent').innerHTML = rec.length
     ? context : '<li class="dnote">' + context + '</li>';
   showRankCount();setText('asat-date',pretty(S.day));document.getElementById('datebox').value=dayToISO(S.day);document.getElementById('slider').value=S.day;document.getElementById('slider').setAttribute('aria-valuetext',pretty(S.day));
-  setText('rulenote','World Rugby’s actual positions and ratings. Latest available snapshot: '+(now.snapshot===null?'none':pretty(now.snapshot))+'. '+(selectedMilestone&&selectedMilestone.target===S.day?'Update Δ compares with the saved match-date table for the selected milestone.':'Update Δ compares the latest changed snapshot with its predecessor.')+' No intermediate match ratings are invented.'+((D.official.missing_dates||[]).length?' Weekly backfill is incomplete; the timeline uses saved snapshots.':'')+(now.snapshot!==null&&S.day-now.snapshot>7?' Warning: this snapshot is more than a week older than your selected date.':''));
+  var comparison = 'Update Δ compares the latest changed snapshot with its predecessor.';
+  if (selectedMilestone && selectedMilestone.target === S.day) {
+    comparison = prev.snapshot !== null && now.snapshot !== null
+      ? 'Update Δ compares ' + shortDate(prev.snapshot) + ' with ' + shortDate(now.snapshot) + '.'
+      : 'No saved comparison table is available.';
+    if (fixtureWindow) comparison += ' The match list covers the full update window.';
+  }
+  setText('rulenote','World Rugby’s actual positions and ratings. Latest available snapshot: '+(now.snapshot===null?'none':pretty(now.snapshot))+'. '+comparison+' No intermediate match ratings are invented.'+((D.official.missing_dates||[]).length?' Weekly backfill is incomplete; the timeline uses saved snapshots.':'')+(now.snapshot!==null&&S.day-now.snapshot>7?' Warning: this snapshot is more than a week older than your selected date.':''));
   syncTimeline(selectedIndex());drawHead();spacer.style.height=rows.length*ROW_H+'px';updateEmptyState(now.order.length > 0);paint();setText('perf','');
 }
 
@@ -1446,6 +1457,10 @@ function exportCSV() {
     var baseline = officialAt(isoToDay(selectedMilestone.date)).snapshot;
     reviewMetadata.push(['Milestone match', selectedMilestone.date]);
     reviewMetadata.push(['Comparison snapshot', baseline === null ? 'Unavailable' : dayToISO(baseline)]);
+    var fixtureWindow = officialFixtureWindow(officialIndex());
+    if (fixtureWindow) {
+      reviewMetadata.push(['Archive fixture window', dayToISO(fixtureWindow.start) + ' to ' + dayToISO(fixtureWindow.end)]);
+    }
   }
   if (S.source === 'archive') selectedHosts.forEach(function (entry) {
     reviewMetadata.push(['Home advantage', entry.label + ' · ' + entry.host +

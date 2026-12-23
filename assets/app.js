@@ -3390,6 +3390,10 @@ function readHash(raw) {
   var oldGround = 'Kalevi Keskstaadion';
   var oldCity = 'Yverdon', oldSwissGround = 'Stade Yverdon';
   var previousGrounds = [
+    {from:'Incheon Namdong Asiad Rugby Field', to:'Namdong Asiad Rugby Stadium',
+     note:'This search now uses the common name Namdong Asiad Rugby Stadium for all matches at the ground.'},
+    {from:'Incheon Munhak Stadium', to:'Namdong Asiad Rugby Stadium',
+     note:'Korea played Hong Kong at Namdong Asiad Rugby Stadium in July 2025. This search now shows all matches there.'},
     {from:'Sepp-Doll- Stadion', to:'Sepp-Doll-Stadion',
      note:'We corrected the spacing in Sepp-Doll-Stadion. This search includes both spellings.'},
     {from:'Atatürk Olympic Stadium', to:'Atatürk Olympic Stadium (athletics field)',
@@ -3402,7 +3406,7 @@ function readHash(raw) {
   var formerFinals = '2026 Rugby Europe International Championship';
   var formerAwards = '2023 Rugby Europe International Championship';
   var L=window.RUGBY_LINK, schema={team:L.team(D),opp:L.team(D),dateFrom:L.date,dateTo:L.date,
-    country:L.choice([''].concat(LK.country)),city:L.choice(['','Tallinn',oldCity,oldValmiera].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround,oldLatvianGround,oldHakunila].concat(previousGrounds.map(function (entry) { return entry.from; }),LK.stadium)),comp:L.choice(['',formerFinals,formerAwards,aprilAwards].concat(competitionChoices)),
+    country:L.choice(['','Korea'].concat(LK.country)),city:L.choice(['','Tallinn',oldCity,oldValmiera].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround,oldLatvianGround,oldHakunila].concat(previousGrounds.map(function (entry) { return entry.from; }),LK.stadium)),comp:L.choice(['',formerFinals,formerAwards,aprilAwards].concat(competitionChoices)),
     side:L.choice(['any','home','away','neutral']),result:L.choice(['any','W','D','L']),rankSource:L.choice(['archive','world']),
     sort:L.choice(Object.keys(SORTERS).concat(Object.keys(TEXT_SORT),['result'])),dir:function(v){return v==='1'||v==='-1'?+v:undefined;},
     dows:function(v){if(!v)return [];var a=v.split(',');return a.every(function(n){return /^[0-6]$/.test(n);})?Array.from(new Set(a.map(Number))):undefined;}
@@ -3437,6 +3441,8 @@ function readHash(raw) {
     patch.dateFrom = patch.dateTo = finalsDay;
   }
   // Check the city and country against the current ground name.
+  var oldKorea = patch.country === 'Korea' && !LK.country.includes('Korea') && LK.country.includes('South Korea');
+  if (oldKorea) patch.country = 'South Korea';
   var groundChange = previousGrounds.find(function (entry) { return patch.venue === entry.from; });
   if (groundChange) patch.venue = groundChange.to;
   // Bookmarks used both the park and the name of the rugby pitch within it.
@@ -3507,6 +3513,7 @@ function readHash(raw) {
     }
   }
   var updates = [];
+  if (oldKorea) updates.push('Matches previously filed under Korea are now included under South Korea.');
   if (groundChange) updates.push(groundChange.note);
   if (wasHakunila) {
     updates.push('Ruutisavu Areena is the rugby ground in Hakunila Sports Park. This search includes both names. Other filters still apply.');

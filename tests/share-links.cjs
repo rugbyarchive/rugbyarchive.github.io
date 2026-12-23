@@ -152,6 +152,8 @@ const { pathToFileURL } = require('node:url');
   assert.equal(await p.locator('#link-notice').isVisible(), false);
   await hash(p, 'team=France');
   for (const [oldName, newName, opponent, city, minimum, explanation] of [
+    ['Incheon Namdong Asiad Rugby Field', 'Namdong Asiad Rugby Stadium', 'UAE', 'Incheon', 6, /Namdong/],
+    ['Incheon Munhak Stadium', 'Namdong Asiad Rugby Stadium', 'UAE', 'Incheon', 6, /Namdong/],
     ['Sepp-Doll- Stadion', 'Sepp-Doll-Stadion', 'Slovenia', 'Krems an der Donau', 3, /spacing/],
     ['Atatürk Olympic Stadium', 'Atatürk Olympic Stadium (athletics field)', 'Ukraine', 'Istanbul', 2, /athletics field/],
   ]) {
@@ -178,6 +180,14 @@ const { pathToFileURL } = require('node:url');
     assert.equal(await p.locator('#link-notice').isVisible(), false);
     await hash(p, 'team=France');
   }
+  await hash(p, 'country=Korea&venue=Incheon%20Munhak%20Stadium');
+  assert.equal(await p.evaluate(() => __ARCHIVE.state().country), 'South Korea');
+  assert.equal(await p.evaluate(() => __ARCHIVE.state().venue), 'Namdong Asiad Rugby Stadium');
+  assert.match(await p.locator('#link-notice').innerText(), /South Korea/);
+  const atNamdong = await p.evaluate(() => __ARCHIVE.stats().played);
+  await hash(p, 'country=South%20Korea&venue=Namdong%20Asiad%20Rugby%20Stadium');
+  assert.equal(await p.evaluate(() => __ARCHIVE.stats().played), atNamdong);
+  await hash(p, 'team=France');
   await hash(p, 'venue=Kalevi%20Keskstaadion');
   assert.equal(await p.evaluate(() => __ARCHIVE.state().team), 'France');
   assert.equal(
