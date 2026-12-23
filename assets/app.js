@@ -3057,6 +3057,33 @@ function init() {
   if (tableGuide) tableGuide.addEventListener("toggle", renderTable);
 
   /* ---- filter chips ---- */
+  // Removing a filter can resize the summary or hide it completely.
+  // Keep keyboard focus in view after layout, without chasing a later Tab.
+  function revealFilterFocus(event) {
+    if (event.detail !== 0) return;
+    var target = document.activeElement;
+    if (!target || target === document.body) return;
+    requestAnimationFrame(function () {
+      if (document.activeElement !== target) return;
+      var box = target.getBoundingClientRect();
+      var x = box.left + box.width / 2;
+      var y = box.top + Math.min(box.height / 2, 16);
+      if (target === wrap) {
+        // Keep the column headings together with the start of the table.
+        var table = wrap.closest('.matchtable');
+        var bounds = table.getBoundingClientRect();
+        if (bounds.top < 0 || box.top + 90 > innerHeight ||
+            !wrap.contains(document.elementFromPoint(x, y))) {
+          table.scrollIntoView({block: 'start', inline: 'nearest'});
+        }
+        return;
+      }
+      if (box.top < 4 || box.bottom > innerHeight - 4 ||
+          !target.contains(document.elementFromPoint(x, y))) {
+        target.scrollIntoView({block: "center", inline: "nearest"});
+      }
+    });
+  }
   document.getElementById("chipset").addEventListener("click", function (e) {
     var b = e.target.closest("[data-chip]"); if (!b) return;
     var chipIndex = +b.getAttribute("data-chip"), restoreFocus = document.activeElement === b;
@@ -3075,13 +3102,14 @@ function init() {
         if (show) show.focus();
         else focusCurrentResults(true);
       }
+      revealFilterFocus(e);
     }
   });
-  document.getElementById("chipclear").addEventListener("click", function () {
+  document.getElementById("chipclear").addEventListener("click", function (e) {
     var restoreFocus = document.activeElement === this;
     history.replaceState(null, '', location.pathname + location.search);
     window.RUGBY_LINK.notice(''); resetAll();
-    if (restoreFocus) focusCurrentResults(true);
+    if (restoreFocus) { focusCurrentResults(true); revealFilterFocus(e); }
   });
 
   /* ---- row density ---- */

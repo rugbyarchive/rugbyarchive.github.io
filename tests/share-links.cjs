@@ -346,6 +346,24 @@ const { pathToFileURL } = require('node:url');
     assert.equal(await cup.evaluate(() => __ARCHIVE.stats().played), 12);
     await hash(cup, 'comp=2025%20Bledisloe%20Cup&yearFrom=2024&yearTo=2024');
     assert.equal(await cup.evaluate(() => __ARCHIVE.stats().played), 0);
+    await hash(cup, 'comp=2025%20Bledisloe%20Cup&team=Australia&side=home');
+    const chip = cup.locator('#chipset [data-chip]').first();
+    await chip.press('Enter');
+    await cup.waitForFunction(() => {
+      const el = document.querySelector('#chipset [data-chip]');
+      if (!el || el !== document.activeElement) return false;
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    });
+    assert.equal(await cup.evaluate(() => __ARCHIVE.stats().played), 2);
+    await chip.press('Space');
+    await cup.waitForFunction(() => {
+      const el = document.querySelector('.tablewrap');
+      if (el !== document.activeElement) return false;
+      const r = el.getBoundingClientRect();
+      return r.top + 80 <= innerHeight && el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 12));
+    });
+    assert.equal(new URL(cup.url()).hash, '');
     assert.deepEqual(cup.errors, []);
     await cup.close();
   }
