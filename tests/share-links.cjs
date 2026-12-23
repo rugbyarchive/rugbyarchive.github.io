@@ -336,6 +336,19 @@ const { pathToFileURL } = require('node:url');
       .isVisible(),
   );
   await r.close();
+  // The trophy and the tournament both include Auckland. Only the trophy
+  // selection should restrict results to the two Bledisloe Tests.
+  for (const mobile of [false, true]) {
+    const cup = await page('index', '#comp=2025%20Bledisloe%20Cup', mobile);
+    assert.equal(await cup.locator('#f-comp').inputValue(), '2025 Bledisloe Cup');
+    assert.equal(await cup.evaluate(() => __ARCHIVE.stats().played), 2);
+    await hash(cup, 'comp=2025%20The%20Rugby%20Championship');
+    assert.equal(await cup.evaluate(() => __ARCHIVE.stats().played), 12);
+    await hash(cup, 'comp=2025%20Bledisloe%20Cup&yearFrom=2024&yearTo=2024');
+    assert.equal(await cup.evaluate(() => __ARCHIVE.stats().played), 0);
+    assert.deepEqual(cup.errors, []);
+    await cup.close();
+  }
   const missing = await page('404');
   assert(
     await missing

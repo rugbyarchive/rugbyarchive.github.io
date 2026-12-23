@@ -84,6 +84,9 @@ var VENUE = new Array(N);   // "stadium city country", lower-cased, for search
 })();
 
 // ----------------------------------------------------------------- filters
+// Saved competition links for this trophy predate the Auckland correction.
+var bledisloe2025 = '2025 Bledisloe Cup';
+var competitionChoices = Array.from(new Set(LK.competition.concat(bledisloe2025)));
 var aprilAwards = 'Conference 1 awards (April 2023)';
 var aprilAwardIds = new Set([
   'LUX-MDA-2023-04-14-001', 'CZE-LUX-2023-04-22-001',
@@ -174,7 +177,9 @@ function passes(i, contextDate, ignoreTestStatus) {
   if (S.countryI >= 0 && r[F.country] !== S.countryI) return false;
   if (S.cityI >= 0 && r[F.city] !== S.cityI) return false;
   if (S.venueI >= 0 && r[F.stadium] !== S.venueI) return false;
-  if (S.comp === aprilAwards) {
+  if (S.comp === bledisloe2025) {
+    if (y !== 2025 || LK.trophy[r[F.trophy]] !== 'Bledisloe Cup') return false;
+  } else if (S.comp === aprilAwards) {
     if (!aprilAwardIds.has(r[F.match_id])) return false;
   } else if (S.compI >= 0 && r[F.competition] !== S.compI) return false;
 
@@ -2810,7 +2815,7 @@ function init() {
      when the stadium names are deduplicated in the source data.
      The "— recorded on N of 10,128" coverage notes were removed on request. */
   fillCounted("f-country", venueOptionsFor("country", -1, -1), "Anywhere");
-  fill("f-comp", LK.competition.slice().sort(), "Any competition");
+  fill("f-comp", competitionChoices.slice().sort(), "Any competition");
   syncVenuePickers();
 
   // --- events
@@ -3341,7 +3346,7 @@ function readHash(raw) {
   var formerFinals = '2026 Rugby Europe International Championship';
   var formerAwards = '2023 Rugby Europe International Championship';
   var L=window.RUGBY_LINK, schema={team:L.team(D),opp:L.team(D),dateFrom:L.date,dateTo:L.date,
-    country:L.choice([''].concat(LK.country)),city:L.choice(['','Tallinn',oldCity,oldValmiera].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround,oldLatvianGround,oldHakunila].concat(previousGrounds.map(function (entry) { return entry.from; }),LK.stadium)),comp:L.choice(['',formerFinals,formerAwards,aprilAwards].concat(LK.competition)),
+    country:L.choice([''].concat(LK.country)),city:L.choice(['','Tallinn',oldCity,oldValmiera].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround,oldLatvianGround,oldHakunila].concat(previousGrounds.map(function (entry) { return entry.from; }),LK.stadium)),comp:L.choice(['',formerFinals,formerAwards,aprilAwards].concat(competitionChoices)),
     side:L.choice(['any','home','away','neutral']),result:L.choice(['any','W','D','L']),rankSource:L.choice(['archive','world']),
     sort:L.choice(Object.keys(SORTERS).concat(Object.keys(TEXT_SORT),['result'])),dir:function(v){return v==='1'||v==='-1'?+v:undefined;},
     dows:function(v){if(!v)return [];var a=v.split(',');return a.every(function(n){return /^[0-6]$/.test(n);})?Array.from(new Set(a.map(Number))):undefined;}
