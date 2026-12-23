@@ -576,11 +576,24 @@ function init() {
 
 
   RUGBY_TEAM_SEARCH(document.getElementById("f-team"));
+  var rejectedURL = null;
+  function clearRejectedLink() {
+    if (rejectedURL) window.RUGBY_LINK.notice('');
+    rejectedURL = null;
+  }
+  // An invalid link is replaced by the current address. Back can traverse
+  // two identical addresses without another hashchange.
+  window.addEventListener('popstate', clearRejectedLink);
   window.addEventListener('hashchange',function(){
-    readHash();document.getElementById('f-target').value=S.target;document.getElementById('f-team').value=S.team;
+    if (!readHash()) {
+      writeHash();
+      rejectedURL = location.href;
+      return;
+    }
+    document.getElementById('f-target').value=S.target;document.getElementById('f-team').value=S.team;
     document.querySelectorAll('#f-show [data-v]').forEach(function(b){b.classList.toggle('on',b.dataset.v===S.show);});renderReference();build();
   });
-  readHash();
+  if (!readHash()) rejectedURL = location.href;
   document.getElementById("f-target").value = S.target;
   document.getElementById("f-team").value = S.team;
   [].forEach.call(document.getElementById("f-show").children, function (c) {
@@ -588,14 +601,17 @@ function init() {
   });
 
   document.getElementById("f-target").addEventListener("change", function () {
+    clearRejectedLink();
     S.target = +this.value; renderReference(); build();
   });
   document.getElementById("f-team").addEventListener("change", function () {
+    clearRejectedLink();
     S.team = this.value; build();
   });
   document.getElementById("f-show").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     [].forEach.call(this.children, function (c) { c.classList.remove("on"); });
+    clearRejectedLink();
     b.classList.add("on"); S.show = b.dataset.v; build();
   });
   document.getElementById("tablewrap").addEventListener("scroll", paint,

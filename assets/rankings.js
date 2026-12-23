@@ -708,6 +708,11 @@ function chooseSource(source, link) {
       rejectRankingLink('This ranking date is newer than the latest available official snapshot. The current view is unchanged.');
       return;
     }
+    // Wait for the official data, but validate before mutating the active view.
+    if (link && link.milestone && milestoneTarget(link.milestone) !== link.day) {
+      rejectRankingLink('The ranking date does not match this milestone. Choose the milestone again to see its update. The current view is unchanged.');
+      return;
+    }
     // A source choice is a navigation. Date steps and typing continue to
     // update that entry, so Back returns to the exact view the reader left.
     var changedSource = S.source !== source;
@@ -778,12 +783,42 @@ function milestoneTableKey(snapshot){
   var entries=[];for(var i=0;i<snapshot[1].length;i+=3)entries.push([snapshot[1][i],snapshot[1][i+1],Math.round(snapshot[1][i+2]*100)]);
   entries.sort(function(a,b){return a[0]-b[0];});return JSON.stringify(entries);
 }
+// A shared milestone must use the same comparison as the timeline button.
+// Find the first changed published table after the match. Some saved days
+// repeat the earlier table or have no snapshot of their own.
+function milestoneTarget(date) {
+  var matchDay = isoToDay(date);
+  if (date === '2003-10-06') return matchDay;
+  var i = 0;
+  while (i < WR.length && WR[i][0] <= matchDay) i++;
+  var before = i ? milestoneTableKey(WR[i-1]) : null;
+  for (; i < WR.length; i++) {
+    if (milestoneTableKey(WR[i]) !== before) return WR[i][0];
+  }
+  return matchDay;
+}
 function syncTimeline(index){
   if(selectedMilestone&&(selectedMilestone.target!==S.day||selectedMilestone.source!==S.source))selectedMilestone=null;
   var milestone=JUMPS.find(function(j){return j[1]===(selectedMilestone?selectedMilestone.date:dayToISO(S.day));}),note=document.getElementById('milestone-note');
   if(note){note.hidden=!milestone;note.innerHTML=milestone?esc(shortDate(isoToDay(milestone[1]))+' · '+(milestone[2]||milestone[0]))+(window.RUGBY_SAFE.sourceURL(milestone[3])?' <a href="'+esc(window.RUGBY_SAFE.sourceURL(milestone[3]))+'" target="_blank" rel="noopener noreferrer">Source ↗</a>':''):'';}
-  if(note && milestone && S.source==='world'){
-    note.innerHTML+='<br><strong>Match: '+esc(shortDate(isoToDay(milestone[1])))+'. Official snapshot: '+esc(shortDate(S.day))+'.</strong> '+(selectedMilestone&&selectedMilestone.target>isoToDay(milestone[1])?'Showing the next saved changed table after the match. Changes compare with the saved match-date table and can include other matches.':'No later changed snapshot is available; this table may not reflect the result.');
+  if (note && milestone && S.source === 'world') {
+    var savedDay = officialAt(S.day).snapshot;
+    var matchDate = milestone[1];
+    var snapshotText = savedDay === null ? 'unavailable' : shortDate(savedDay);
+    if (matchDate === '2003-10-06') {
+      note.append(' · Official snapshot: ' + snapshotText + '.');
+    } else {
+      var next = milestoneTarget(matchDate);
+      var description = 'This table may predate the result. No later changed snapshot is available.';
+      if (next > isoToDay(matchDate)) {
+        description = selectedMilestone
+          ? 'Showing the first changed table after the match. Other results may contribute.'
+          : 'The next changed table is dated ' + shortDate(next) + '. Choose this milestone to see it.';
+      }
+      var details = document.createElement('strong');
+      details.textContent = 'Match: ' + shortDate(isoToDay(matchDate)) + '. Official snapshot: ' + snapshotText + '.';
+      note.append(document.createElement('br'), details, ' ' + description);
+    }
   }
 
   var days=eventDays(), official=S.source==='world', first=index;
@@ -985,13 +1020,7 @@ function init() {
     stop();
     [].forEach.call(this.children, function (c) { c.classList.remove("on"); });
     b.classList.add("on");
-    var matchDay=isoToDay(b.dataset.d),target=matchDay;
-    if(S.source==='world'&&b.dataset.d!=='2003-10-06'){
-      var before=null;WR.forEach(function(s){if(s[0]<=matchDay)before=s;});
-      var beforeKey=before?milestoneTableKey(before):null;
-      var after=WR.find(function(s){return s[0]>matchDay&&milestoneTableKey(s)!==beforeKey;});
-      if(after)target=after[0];
-    }
+    var target = S.source === 'world' ? milestoneTarget(b.dataset.d) : isoToDay(b.dataset.d);
     calendarAnchor=null;S.cursor=null;S.day=Math.min(bounds()[1],Math.max(bounds()[0],target));
     selectedMilestone=S.source==='world'&&b.dataset.d!=='2003-10-06'?{date:b.dataset.d,target:S.day,source:S.source}:null;
     refresh();
@@ -1198,7 +1227,17 @@ function readRankingLink(){
     if (candidates.length !== 1) return invalid();
     cursor = candidates[0];
   }
- if(milestone&&(!validDate(milestone)||day===null||isoToDay(milestone)>day))return invalid();
+ if (milestone && (source !== 'world' || day === null || milestone <= '2003-10-06' ||
+     !JUMPS.some(function (j) { return j[1] === milestone; }) || isoToDay(milestone) > day)) return invalid();
+ // Older links used a team name. Current links store the search text.
+ // Do not silently override a different selection with the other field.
+ if (team && find !== null) {
+   var label = nameAt(index, day === null ? DAY_LAST : day);
+   if (![team, label].some(function (v) { return v.toLowerCase() === find.trim().toLowerCase(); })) {
+     return rejectRankingLink('The team and search in this link disagree. The current view is unchanged.');
+   }
+   find = null;
+ }
  rankingLinkNotice('');
  chooseSource(source,{day:day,index:index,unit:unit,dormant:dormant,find:find,sort:sort,dir:+dir,cursor:cursor,milestone:milestone});return true;
 }
@@ -1308,6 +1347,11 @@ function exportCSV() {
     out.push(line.map(q).join(","));
   });
   var reviewMetadata = [];
+  if (S.source === 'world' && selectedMilestone && selectedMilestone.target === S.day) {
+    var baseline = officialAt(isoToDay(selectedMilestone.date)).snapshot;
+    reviewMetadata.push(['Milestone match', selectedMilestone.date]);
+    reviewMetadata.push(['Comparison snapshot', baseline === null ? 'Unavailable' : dayToISO(baseline)]);
+  }
   if (S.source === 'archive') selectedHosts.forEach(function (entry) {
     reviewMetadata.push(['Home advantage', entry.label + ' · ' + entry.host +
       ' hosted despite being listed second. https://rugbyarchive.github.io/' + entry.url]);

@@ -189,7 +189,14 @@ const assert = require('node:assert/strict');
       ['scoring', '__SC'],
       ['rankings', '__TM'],
     ]) {
-      await p.goto(url + file + '.html');
+      // An empty Head to Head selection cannot be shared. Test its disabled
+      // state first, then use an actual selection for both clipboard paths.
+      if (file === 'head-to-head') {
+        await p.goto(url + 'head-to-head.html');
+        await p.waitForFunction(() => !!window.__H2H);
+        assert(await p.locator('#copy-view-link').isDisabled());
+        await p.goto(url + 'head-to-head.html#a=France&b=Japan');
+      } else await p.goto(url + file + '.html');
       await p.waitForFunction((h) => window[h], hook);
       if (file === 'rankings') await p.locator('.tmoptions summary').click();
       await p.locator('#copy-view-link').click();
