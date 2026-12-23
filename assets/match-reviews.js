@@ -7,7 +7,15 @@
 var reviewByMatch = {
   "SLE-GIN-2023-12-17-001": {
     "dateUnderReview": true,
-    "current": ["Sierra Leone", "Guinea", 0, 49, "National Stadium", "Bo", "Sierra Leone"],
+    "current": [
+      "Sierra Leone",
+      "Guinea",
+      0,
+      49,
+      "National Stadium",
+      "Bo",
+      "Sierra Leone"
+    ],
     "pressOnly": true,
     "evidenceOnly": true,
     "title": "Winner and date under review",
@@ -192,7 +200,7 @@ var reviewByMatch = {
   },
   "THA-CEY-1970-01-10-001": {
     "title": "Score and date under review",
-    "note": "The archive retains 18–18 on 10 January. Other records give 19–19 or date the game to 13 January.",
+    "note": "Rugby International lists Thailand v Ceylon on 13 January 1970 at 19–19. The archive carries 18–18 on 10 January. Both the date and score remain disputed.",
     "evidenceOnly": true,
     "current": [
       "Thailand",
@@ -204,11 +212,15 @@ var reviewByMatch = {
       null
     ],
     "neutral": false,
-    "dateUnderReview": true
+    "dateUnderReview": true,
+    "comparisonLink": [
+      "https://www.rugbyinternational.net/countries/thailand.htm",
+      "Rugby International, Thailand results"
+    ]
   },
   "NORTHL-FRA-1994-06-09-001": {
     "title": "Date under review",
-    "note": "The two Rothmans tour lists give 8 and 9 June. Only the fixture on 9 June counts.",
+    "note": "The 1994–95 Rothmans yearbook dates Northland v France to 8 June 1994. The 1995–96 itinerary and match report give 9 June. The archive counts one game on 9 June.",
     "evidenceOnly": true,
     "current": [
       "Northland",
@@ -224,7 +236,7 @@ var reviewByMatch = {
   },
   "NHRB-FRA-1994-06-12-001": {
     "title": "Date under review",
-    "note": "The two Rothmans tour lists give 11 and 12 June. Only the fixture on 12 June counts.",
+    "note": "The 1994–95 Rothmans yearbook dates North Harbour v France to 11 June 1994. The 1995–96 itinerary and match report give 12 June. The archive counts one game on 12 June.",
     "evidenceOnly": true,
     "current": [
       "North Harbour",
@@ -240,7 +252,7 @@ var reviewByMatch = {
   },
   "TTO-BMU-1996-11-02-001": {
     "title": "Date under review",
-    "note": "Bermuda played this fixture in Barbados. The reported day remains uncertain.",
+    "note": "The Royal Gazette report dated 1 November 1996 points to 31 October for the Trinidad and Tobago v Bermuda final. Rugby International lists 1 November. The archive lists 2 November. The date is uncertain.",
     "evidenceOnly": true,
     "current": [
       "Trinidad and Tobago",
@@ -252,11 +264,15 @@ var reviewByMatch = {
       "Barbados"
     ],
     "neutral": true,
-    "dateUnderReview": true
+    "dateUnderReview": true,
+    "comparisonLink": [
+      "https://www.rugbyinternational.net/countries/bermuda.htm",
+      "Rugby International, Bermuda results"
+    ]
   },
   "BHS-BMU-1996-11-01-001": {
     "title": "Date under review",
-    "note": "Bermuda played this fixture in Barbados. The reported day remains uncertain.",
+    "note": "The Royal Gazette report dated 30 October 1996 suggests the Bahamas v Bermuda semi-final was on 29 October. The archive lists it on 1 November. The date is uncertain.",
     "evidenceOnly": true,
     "current": [
       "Bahamas",
@@ -324,16 +340,26 @@ function dateContext(teams, from, to, accepts) {
     alternativeDates = [
       {
         target: 'SLE-GIN-2023-12-17-001',
-        date: '2023-12-18',
+        dates: ['2023-12-18'],
         text: 'An earlier listing gives 18 December for Sierra Leone v Guinea in Bo. The Roon Ba and Rugby International both give 17 December but disagree about the winner. The archive counts one match on 17 December.',
         label: 'View the disputed 17 December result'
       },
       {
         target: 'SOUTH-RSA-1980-10-26-001',
-        date: '1980-10-25',
+        dates: ['1980-10-25'],
         text: 'The tour itinerary gives 25 October for the Santiago match. The match report gives 26 October.',
         label: 'View the 26 October record'
-      }
+      },
+      { target: 'THA-CEY-1970-01-10-001', dates: ['1970-01-13'],
+        text: reviewByMatch['THA-CEY-1970-01-10-001'].note, label: 'View the 10 January record' },
+      { target: 'NORTHL-FRA-1994-06-09-001', dates: ['1994-06-08'],
+        text: reviewByMatch['NORTHL-FRA-1994-06-09-001'].note, label: 'View Northland v France on 9 June' },
+      { target: 'NHRB-FRA-1994-06-12-001', dates: ['1994-06-11'],
+        text: reviewByMatch['NHRB-FRA-1994-06-12-001'].note, label: 'View North Harbour v France on 12 June' },
+      { target: 'BHS-BMU-1996-11-01-001', dates: ['1996-10-29'],
+        text: reviewByMatch['BHS-BMU-1996-11-01-001'].note, label: 'View the semi-final on 1 November' },
+      { target: 'TTO-BMU-1996-11-02-001', dates: ['1996-10-31', '1996-11-01'],
+        text: reviewByMatch['TTO-BMU-1996-11-02-001'].note, label: 'View the final on 2 November' }
     ].filter(function (item) {
       item.index = reviewIndex(item.target);
       var row = ROWS[item.index], issue = row && matchReview(row);
@@ -341,17 +367,20 @@ function dateContext(teams, from, to, accepts) {
       item.teams = [homeName(row), awayName(row)];
       item.href = 'index.html#match=' + item.target;
       // Retire this context if a matching fixture is later published on that day.
-      return !ROWS.some(function (r) {
-        return r[F.date] === item.date && item.teams.includes(homeName(r)) &&
-          item.teams.includes(awayName(r));
+      item.dates = item.dates.filter(function (day) {
+        return !ROWS.some(function (r) {
+          return r[F.date] === day && item.teams.includes(homeName(r)) &&
+            item.teams.includes(awayName(r));
+        });
       });
+      return item.dates.length > 0;
     });
   }
   function inRange(date) { return (!from || date >= from) && (!to || date <= to); }
   return alternativeDates.filter(function (item) {
-    return inRange(item.date) && !inRange(ROWS[item.index][F.date]) &&
+    return !inRange(ROWS[item.index][F.date]) &&
       teams.every(function (team) { return item.teams.includes(team); }) &&
-      (!accepts || accepts(item.index, item.date));
+      item.dates.some(function (day) { return inRange(day) && (!accepts || accepts(item.index, day)); });
   });
 }
 function coverageNote(gap) {

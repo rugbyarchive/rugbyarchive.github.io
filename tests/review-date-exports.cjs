@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 const source=process.env.SITE_URL, baseline=!!process.env.COLLECT_DATE_BASELINE;
-const ids=['SLE-GIN-2023-12-17-001','FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01-001','TTO-BMU-1993-05-15-001','BMU-GUY-1994-05-15-001','BMU-MTQ-1994-05-16-001','BMU-TTO-1994-05-17-001','PRT-WAL-1994-05-18-001'];
+const ids=['SLE-GIN-2023-12-17-001', 'TTO-BMU-1993-05-15-001', 'BMU-GUY-1994-05-15-001', 'BMU-MTQ-1994-05-16-001', 'BMU-TTO-1994-05-17-001', 'BHS-BMU-1996-11-01-001', 'TTO-BMU-1996-11-02-001', 'THA-CEY-1970-01-10-001', 'SOUTH-RSA-1980-10-26-001', 'NORTHL-FRA-1994-06-09-001', 'NHRB-FRA-1994-06-12-001'];
 (async()=>{
  const b=await chromium.launch({channel:'msedge',headless:true});
  const results=[];
@@ -16,8 +16,8 @@ const ids=['SLE-GIN-2023-12-17-001','FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01
  };
  const snapshot={width,theme,filters:[],tests:[]};
  const expected=baseline?'FALSE':'TRUE';
- for(const [team,opp]of [['Portugal','Wales'],['Wales','Portugal']]){
-  const hit=new URL('index.html#dateFrom=1994-05-18&dateTo=1994-05-18&team='+team+'&opp='+opp,source).href;
+ for(const [team,opp]of [['Bahamas','Bermuda'],['Bermuda','Bahamas']]){
+  const hit=new URL('index.html#dateFrom=1996-11-01&dateTo=1996-11-01&team='+team+'&opp='+opp,source).href;
   await page.goto(hit);await page.waitForFunction(()=>window.__ARCHIVE&&__ARCHIVE.stats().played===1);
   const checks=await page.evaluate(()=>{
    const mark=document.querySelectorAll('#tablebody .date-uncertain').length;
@@ -26,15 +26,15 @@ const ids=['SLE-GIN-2023-12-17-001','FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01
    return {mark,overflow,visible};
   });
   assert(!checks.visible&&checks.overflow<=1);assert.equal(checks.mark,Number(!baseline));
-  const raw=await csv(),line=raw.find(x=>x.startsWith('1994-05-18,')&&x.includes('PRT-WAL-1994-05-18-001'));
-  assert(line&&line.endsWith(','+expected+',PRT-WAL-1994-05-18-001'),line);
-  assert.equal(line.split(',')[1],baseline?'Wednesday':'');
-  assert(raw.some(x=>x.includes('Evidence favours 17 May 1994')));
+  const raw=await csv(),line=raw.find(x=>x.startsWith('1996-11-01,')&&x.includes('BHS-BMU-1996-11-01-001'));
+  assert(line&&line.endsWith(','+expected+',BHS-BMU-1996-11-01-001'),line);
+  assert.equal(line.split(',')[1],baseline?'Friday':'');
+  assert(line.includes('Date under review'));
   const state=await page.evaluate(()=>{
-   const scope={dateFrom:'1994-05-18',dateTo:'1994-05-18'};
-   const filters={weekday:__ARCHIVE.setFilters({dows:[3]}).count};
+   const scope={dateFrom:'1996-11-01',dateTo:'1996-11-01'};
+   const filters={weekday:__ARCHIVE.setFilters({dows:[5]}).count};
    filters.noWeekday=__ARCHIVE.setFilters({dows:[]}).count;
-   filters.otherDay=__ARCHIVE.setFilters({dateFrom:'1994-05-17',dateTo:'1994-05-17'}).count;
+   filters.otherDay=__ARCHIVE.setFilters({dateFrom:'1996-10-29',dateTo:'1996-10-29'}).count;
    filters.competition=__ARCHIVE.setFilters({...scope,comp:'1924 Summer Olympics'}).count;
    filters.clear=__ARCHIVE.setFilters({comp:''}).count;
    return filters;
@@ -44,44 +44,50 @@ const ids=['SLE-GIN-2023-12-17-001','FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01
  }
  const all=await page.evaluate(wanted=>{
   __ARCHIVE.reset();
-  const n=__ARCHIVE.setFilters({yearFrom:1988,yearTo:2023}).count;
+  const n=__ARCHIVE.setFilters({yearFrom:1970,yearTo:2023}).count;
   const d=RUGBY_DATA,ix=Object.fromEntries(d.fields.map((k,i)=>[k,i]));
   const rows=d.rows.filter(r=>wanted.includes(r[ix.match_id]));
   return {n,rows:rows.map(r=>[r[ix.match_id],r[ix.date_guessed]])};
  },ids);
- assert.equal(all.rows.length,8);assert(all.rows.every(x=>x[1]===0));
+ assert.equal(all.rows.length,11);assert(all.rows.every(x=>x[1]===0));
  const rows=await csv();
  const flags=ids.map(id=>rows.find(x=>x.endsWith(','+id)));
  assert(flags.every((v,i)=>v&&v.endsWith(','+expected+','+ids[i])),JSON.stringify(flags));
- assert(rows.some(x=>x.endsWith(',FALSE,ENG-SCO-1991-10-26-001')));
+ assert(rows.some(x=>x.endsWith(',FALSE,SCO-ENG-1991-10-26-001')));
  snapshot.tests=flags;
- await page.goto(new URL('head-to-head.html#a=Portugal&b=Wales&meetFrom=1994-05-18&meetTo=1994-05-18',source).href);
+ await page.goto(new URL('head-to-head.html#a=Bahamas&b=Bermuda&meetFrom=1996-11-01&meetTo=1996-11-01',source).href);
  await page.locator('#meetbody .date').first().waitFor();
  const head=await csv();
- const hh=head.find(x=>x.endsWith(',PRT-WAL-1994-05-18-001'));
- assert(hh&&hh.endsWith(','+expected+',PRT-WAL-1994-05-18-001'),JSON.stringify(head.slice(-4)));
+ const hh=head.find(x=>x.endsWith(',BHS-BMU-1996-11-01-001'));
+ assert(hh&&hh.endsWith(','+expected+',BHS-BMU-1996-11-01-001'),JSON.stringify(head.slice(-4)));
  snapshot.h2h=hh;
  assert.equal(await page.locator('#meetbody .date-uncertain').count(),Number(!baseline));
  if(!baseline) {
   const suffix=',Record review,Date uncertain,Match ID';
   assert(head.some(x=>x.endsWith(suffix)));
-  assert(hh.endsWith(',Date under review,TRUE,PRT-WAL-1994-05-18-001'));
-  await page.goto(new URL('head-to-head.html#a=Wales&b=Portugal',source).href);
+  assert(hh.endsWith(',Date under review,TRUE,BHS-BMU-1996-11-01-001'));
+  await page.goto(new URL('head-to-head.html#a=Bermuda&b=Bahamas',source).href);
   await page.waitForFunction(()=>!!window.__H2H);
   const reversed=await csv();
-  assert(reversed.some(x=>x.endsWith(',Date under review,TRUE,PRT-WAL-1994-05-18-001')));
-  assert(reversed.some(x=>x.endsWith(',,FALSE,WAL-PRT-2023-09-16-001')));
-  await page.goto(new URL('head-to-head.html#a=Portugal',source).href);
+  assert(reversed.some(x=>x.endsWith(',Date under review,TRUE,BHS-BMU-1996-11-01-001')));
+  assert(reversed.some(x=>x.endsWith(',,FALSE,BHS-BMU-1997-03-22-001')));
+  await page.goto(new URL('head-to-head.html#a=Bahamas',source).href);
   await page.waitForFunction(()=>!!window.__H2H);
   const opponents=await csv();
   assert(opponents.some(x=>x.endsWith(',Records under review,First date uncertain,Last date uncertain')));
-  assert.equal(opponents.find(x=>x.startsWith('Wales,')).split(',').at(-3),'1');
+  assert.equal(opponents.find(x=>x.startsWith('Bermuda,')).split(',').at(-3),'1');
   assert(opponents.some(x=>x.endsWith(',0,FALSE,FALSE')));
   await page.goto(new URL('scoring.html',source).href);
   await page.locator('#tablebody .date').first().waitFor();
   const scored=await csv();
   assert(scored.some(x=>x.endsWith(suffix)));
-  assert(scored.some(x=>x.endsWith(',Home side under review,FALSE,ENG-FRA-1991-10-19-001')));
+  assert(scored.some(x=>x.endsWith(',Date under review,TRUE,SOUTH-RSA-1980-10-26-001')));
+  assert(scored.some(x=>x.endsWith(',,FALSE,FRA-ENG-1991-10-19-001')));
+  assert(scored.some(x=>x.endsWith(',,FALSE,PRT-WAL-1994-05-17-001')));
+  for(const id of ['PRT-WAL-1994-05-17-001','TON-FJI-1988-06-01-001','FRA-ENG-1991-10-19-001','SCO-ENG-1991-10-26-001']){
+   const result=rows.find(x=>x.endsWith(','+id));
+   assert(result&&result.endsWith(',FALSE,'+id)&&!result.includes('under review'),id);
+  }
   assert(scored.some(x=>x.endsWith(',,FALSE,WAL-PRT-2023-09-16-001')));
 
   // The selected periods can differ. One meeting may count on both sides.
@@ -99,19 +105,19 @@ const ids=['SLE-GIN-2023-12-17-001','FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01
    for(const n of counts)assert(status.includes(n+' under review.'));
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   };
-  await era('Portugal','Wales','1994-05-18','2023-09-16',[1,0],1);
-  await era('Wales','Portugal','2023-09-16','1994-05-18',[0,1],1);
-  await era('Wales','Portugal','1994-05-18','1994-05-18',[1,1],1);
-  await era('Wales','Portugal','2023-09-16','2023-09-16',[],0);
-  await era('South Africa','New Zealand','1981-09-19','1929-07-06',[2,1],3);
+  await era('Bahamas','Bermuda','1996-11-01','1997-03-22',[1,0],1);
+  await era('Bermuda','Bahamas','1997-03-22','1996-11-01',[0,1],1);
+  await era('Bahamas','Bermuda','1996-11-01','1996-11-01',[1,1],1);
+  await era('Wales','Portugal','1994-05-17','1994-05-17',[],0);
+  await era('South Africa','Guinea','1980-10-26','2023-12-17',[1,1],2);
   await page.locator('#testsOnly').check();
   const filtered=await csv();
   assert(filtered.includes('Matches under review,0,1'));
-  assert(filtered.includes('Non-Tests excluded,2,0'));
+  assert(filtered.includes('Non-Tests excluded,1,0'));
   assert.equal(await page.locator('#comparison-reviews li').count(),1);
  }
 
- await page.goto(new URL('rankings.html#source=archive&date=1994-05-18',source).href);
+ await page.goto(new URL('rankings.html#source=archive&date=1996-11-01',source).href);
  await page.waitForFunction(()=>!!window.__TM);
  snapshot.ranks=await page.evaluate(wanted=>{
   const r=RUGBY_RANKINGS,order=r.sets.official_no_lions.rows;
@@ -124,16 +130,16 @@ const ids=['SLE-GIN-2023-12-17-001','FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01
    out.push({step,id,pair});
   }
   return out;
- },ids);
+ },ids.slice(0,8));
  assert.equal(snapshot.ranks.length,8);
  for(const c of snapshot.ranks){assert.equal(c.pair.length,2);assert(c.pair.every(x=>x[1]&&x[2]===!baseline),JSON.stringify(c));}
  const rank=await csv(), header=rank.find(x=>x.includes('Last result date uncertain')).split(',');
  const idx=header.indexOf('Last result date uncertain');
- const rankDates=rank.filter(x=>['Portugal','Wales'].includes(x.split(',')[2]));
+ const rankDates=rank.filter(x=>['Thailand','Ceylon'].includes(x.split(',')[2]));
  assert(rankDates.length===2&&rankDates.every(x=>x.split(',')[idx]===expected),JSON.stringify(rankDates));
  snapshot.rankCSV=rankDates;
  assert.deepEqual(errors,[]);
- console.log('PASS',width,theme,expected,'eight disputed dates and a control, both team orders, weekdays, adjacent day, rivalry, opponents, scoring, independent team dates and rankings');
+ console.log('PASS',width,theme,expected,'eleven disputed dates, eight ranked and resolved controls, both team orders, weekdays, adjacent day, rivalry, opponents, scoring, independent team dates and rankings');
  results.push(snapshot);await page.close();
  }
  if(baseline)fs.writeFileSync(process.env.COLLECT_DATE_BASELINE,JSON.stringify(results,null,2));

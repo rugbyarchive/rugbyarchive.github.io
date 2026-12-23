@@ -300,7 +300,9 @@ function renderComparison(){
   }
   var windows = ['a', 'b'].map(function (side) {
     var teams = [S[side]], from = S[side + 'From'], to = S[side + 'To'];
-    return reviewRules.coverage(teams, from, to).concat(reviewRules.dateContext(teams, from, to));
+    return reviewRules.coverage(teams, from, to).concat(reviewRules.dateContext(teams, from, to, function (i) {
+      return !S.testsOnly || !!ROWS[i][F.full_intl];
+    }));
   });
   var split = S.aFrom !== S.bFrom || S.aTo !== S.bTo;
   showCoverage(windows.flatMap(function (gaps, i) {

@@ -240,27 +240,36 @@ function myScores(r) {
 function selectionCoverage() {
   var context = reviewRules.dateContext([S.team, S.opp].filter(Boolean),
     S.dateFrom, S.dateTo, passes);
-  if (context.length) return context[0];
-  if (!S.team && !S.opp) return null;
-  if (S.comp || S.wc === "1") return null;
+  if (context.length) return context;
+  if (!S.team && !S.opp) return [];
+  if (S.comp || S.wc === "1") return [];
   var selected = [S.team, S.opp].filter(Boolean);
   var lo = Math.max(S.yearFrom || 1871, +(S.dateFrom || "1871").slice(0, 4));
   var hi = Math.min(S.yearTo || 9999, +(S.dateTo || "9999").slice(0, 4));
-  if (selected.length < 2 && selected[0] !== "South America" && hi - lo > 10) return null;
+  if (selected.length < 2 && selected[0] !== "South America" && hi - lo > 10) return [];
   var from = S.dateFrom && +S.dateFrom.slice(0, 4) === lo ? S.dateFrom : lo + "-01-01";
   var to = S.dateTo && +S.dateTo.slice(0, 4) === hi ? S.dateTo : hi + "-12-31";
-  return reviewRules.coverage(selected, from, to, S)[0] || null;
+  return reviewRules.coverage(selected, from, to, S);
 }
 function showSelectionCoverage() {
   var box = document.getElementById("selection-coverage");
   if (!box) return;
-  var gap = selectionCoverage();
-  box.hidden = !gap;
-  if (!gap) return;
-  var link = box.querySelector("a");
-  box.querySelector("span").textContent = gap.text;
-  link.setAttribute("href", gap.href || "about.html#" + gap.target);
-  link.textContent = gap.label;
+  var gaps = selectionCoverage();
+  var key = JSON.stringify(gaps.map(function (gap) { return [gap.target, gap.text]; }));
+  if (box.dataset.gaps === key) return;
+  box.dataset.gaps = key;
+  box.hidden = !gaps.length;
+  var title = box.querySelector('strong');
+  box.replaceChildren(title);
+  gaps.forEach(function (gap, i) {
+    var note = document.createElement('span'), link = document.createElement('a');
+    note.id = 'selection-coverage-note' + (i ? '-' + i : '');
+    note.textContent = gap.text;
+    link.setAttribute('aria-describedby', note.id);
+    link.href = gap.href || 'about.html#' + gap.target;
+    link.textContent = gap.label;
+    box.append(i ? document.createElement('br') : ' · ', note, ' ', link);
+  });
 }
 
 
@@ -1003,7 +1012,9 @@ function reviewHTML(r) {
   // The evidence section already compares these sources and links to each report.
   if (item.evidenceOnly) {
     return '<section class="dgroup wide match-review"><h4>' + esc(item.title) + '</h4>' +
-      '<p class="dnote">' + esc(item.note) + '</p></section>';
+      '<p class="dnote">' + esc(item.note) + '</p>' +
+      (item.comparisonLink ? '<a href="' + esc(item.comparisonLink[0]) + '" target="_blank" rel="noopener noreferrer">' +
+        esc(item.comparisonLink[1]) + '</a>' : '') + '</section>';
   }
   var key = item.source ? encodeURIComponent(item.source) : "";
   var related = item.related ? '<li><a href="index.html#match=' + encodeURIComponent(item.related) +
@@ -1808,7 +1819,7 @@ function renderTable() {
     // Keep one status inside the active dialog, even while results are inert.
     var coverage = document.getElementById("selection-coverage");
     if (coverage && !coverage.hidden) {
-      message += " " + coverage.querySelector("span").textContent;
+      coverage.querySelectorAll('span').forEach(function (note) { message += " " + note.textContent; });
     }
     if (live.textContent !== message) live.textContent = message;
   }
@@ -3593,9 +3604,9 @@ window.addEventListener("hashchange", function (event) {
       const focused = document.activeElement;
       if (location.href !== url || (focused !== document.body &&
           !focused?.closest('dialog.mobile-match:not([open])'))) return;
-      const link = document.querySelector(fromRecovery
+      const link = Array.from(document.querySelectorAll(fromRecovery
         ? '#chipset [data-pending-match] a'
-        : '#selection-coverage:not([hidden]) a');
+        : '#selection-coverage:not([hidden]) a')).find(a => a.href === saved.source);
       if (link?.href !== saved.source || !link.getClientRects().length) return;
       if (fromRecovery && saved.chart?.mode === 'charts') window.FilterCharts.restoreChart(saved.chart);
       link.focus({preventScroll:true});
@@ -3772,8 +3783,7 @@ function exportCSV() {
   if (SC && view.some(function (n) { return ROWS[n][F.date] < (SC.comparison_from || '1891-01-01'); })) {
     details.push(['Early scores', 'Before 1891, recorded figures may represent goals, points or a result marker. See the match details for the scoring unit and disputed results.']);
   }
-  var gap = selectionCoverage();
-  if (gap) details.push(reviewRules.coverageNote(gap));
+  selectionCoverage().forEach(function (gap) { details.push(reviewRules.coverageNote(gap)); });
   var reviews = [];
   view.forEach(function (n) {
     var r = ROWS[n], issue = matchReview(r);

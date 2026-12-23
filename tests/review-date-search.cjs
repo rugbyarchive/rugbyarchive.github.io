@@ -3,11 +3,14 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const base=process.env.SITE_URL, before=!!process.env.CHECK_OLD_DATE_SEARCH;
-const cases=[
- ['Sierra Leone','Guinea','2023-12-18','2023-12-17','SLE-GIN-2023-12-17-001'],
- ['Portugal','Wales','1994-05-17','1994-05-18','PRT-WAL-1994-05-18-001'],
- ['Fiji','Tonga','1988-06-01','1988-05-31','FJI-TON-1988-05-31-001']
-];
+const cases=[['Sierra Leone', 'Guinea', '2023-12-18', '2023-12-17', 'SLE-GIN-2023-12-17-001', 'Rugby International'],
+ ['South America', 'South Africa', '1980-10-25', '1980-10-26', 'SOUTH-RSA-1980-10-26-001', 'tour itinerary'],
+ ['Northland', 'France', '1994-06-08', '1994-06-09', 'NORTHL-FRA-1994-06-09-001', 'Rothmans'],
+ ['North Harbour', 'France', '1994-06-11', '1994-06-12', 'NHRB-FRA-1994-06-12-001', 'Rothmans'],
+ ['Thailand', 'Ceylon', '1970-01-13', '1970-01-10', 'THA-CEY-1970-01-10-001', 'Rugby International'],
+ ['Bahamas', 'Bermuda', '1996-10-29', '1996-11-01', 'BHS-BMU-1996-11-01-001', 'Royal Gazette'],
+ ['Trinidad and Tobago', 'Bermuda', '1996-10-31', '1996-11-02', 'TTO-BMU-1996-11-02-001', 'Royal Gazette'],
+ ['Trinidad and Tobago', 'Bermuda', '1996-11-01', '1996-11-02', 'TTO-BMU-1996-11-02-001', 'Rugby International']];
 (async()=>{
  const b=await chromium.launch({channel:'msedge',headless:true});
  try{
@@ -28,7 +31,7 @@ const cases=[
     const link=box.locator('a');
     assert.equal(await link.count(),1);
     assert.equal(await link.getAttribute('href'),'index.html#match='+id);
-    assert((await box.innerText()).includes(id==='SLE-GIN-2023-12-17-001'?'Rugby International':'World Rugby'));
+    assert((await box.innerText()).includes(cases.find(x=>x[4]===id)[5]));
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    };
    for(const [a,b,day,stored,id]of cases){
@@ -55,7 +58,7 @@ const cases=[
       await p.waitForFunction(href=>document.activeElement?.getAttribute('href')===href,'index.html#match='+id,{timeout:4500});
       assert.equal(await p.locator('dialog[open]').count(),0);
      }
-     for(const mismatch of [{comp:'1924 Summer Olympics'},{wc:'1'},{dows:[3]},{marginMin:121},{opp:'France'}]){
+     for(const mismatch of [{comp:'1924 Summer Olympics'},{wc:'1'},{dows:[3]},{marginMin:121},{opp:'Italy'}]){
       await select({team,opp,comp:'',wc:'any',dows:[],marginMin:null,...mismatch});
       await coverage('#selection-coverage',null);
      }
@@ -76,9 +79,16 @@ const cases=[
     }
     await set({a,b,mode:'compare',aFrom:day,aTo:day,bFrom:day,bTo:day,sameDates:false,testsOnly:false});
     await coverage('#comparison-coverage',id);
+    if(['Northland','North Harbour','South America'].includes(a)){
+     await set({testsOnly:true});
+     await coverage('#comparison-coverage',null);
+     assert(!(await csv()).some(line=>line.includes('Archive coverage')&&line.includes(id)));
+     await set({testsOnly:false});
+     await coverage('#comparison-coverage',id);
+    }
     const out=await csv();
     assert.equal(out.filter(l=>l.includes('Archive coverage')&&l.includes('#match='+id)).length,Number(!before));
-    await set({a:'France',b:'Italy'});
+    await set({a:'Canada',b:'Italy'});
     await coverage('#comparison-coverage',null);
     await set({a,b:'Italy',aFrom:stored,aTo:stored});
     await coverage('#comparison-coverage',null);
@@ -92,7 +102,7 @@ const cases=[
     }
    }
    assert.deepEqual(errors,[]);
-   console.log(before?'BEFORE':'PASS',width,theme,'three disputed dates, date range, both team orders, filters, downloads and comparisons');
+   console.log(before?'BEFORE':'PASS',width,theme,'eight disputed dates, date range, both team orders, filters, downloads and comparisons');
    await p.close();
   }
  }finally{await b.close();}

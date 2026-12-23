@@ -51,9 +51,9 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
    await p.selectOption('#f-b','',{force:true});const one=await csv();
    assert(one.includes('Mode,All opponents')&&one.includes('Meeting dates,All recorded dates')&&!one.some(x=>x.includes('Measure,')));
    await p.selectOption('#f-b',opp,{force:true});assert.deepEqual(await csv(),only);
-   const id='PRT-WAL-1994-05-18-001',day='1994-05-17';
-   await p.goto(base+'head-to-head.html#'+new URLSearchParams({a:'Portugal',b:'Wales',mode:'compare',aFrom:day,aTo:day,bFrom:day,bTo:day}));
-   await p.waitForFunction(()=>document.querySelector('#aFrom').value==='1994-05-17');
+   const id='SLE-GIN-2023-12-17-001',day='2023-12-18';
+   await p.goto(base+'head-to-head.html#'+new URLSearchParams({a:'Sierra Leone',b:'Guinea',mode:'compare',aFrom:day,aTo:day,bFrom:day,bTo:day}));
+   await p.waitForFunction(()=>document.querySelector('#aFrom').value==='2023-12-18');
    const none=await state(),empty=await csv();
    assert(!none.links.length&&none.visible.includes('No matches recorded')&&!none.status.includes('excluded'));
    assert.equal(empty.filter(x=>x.includes(id)).length,1);assert(!empty.some(x=>x.startsWith('Non-Tests excluded')));

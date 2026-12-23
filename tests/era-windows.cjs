@@ -1,6 +1,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const cases=[['Portugal','Wales','1994-05-16','1994-05-17','1994-05-18','PRT-WAL-1994-05-18-001'],['Fiji','Tonga','1988-06-02','1988-06-01','1988-05-31','FJI-TON-1988-05-31-001']];
+const cases=[['Northland', 'France', '1994-06-07', '1994-06-08', '1994-06-09', 'NORTHL-FRA-1994-06-09-001'],
+ ['Sierra Leone', 'Guinea', '2023-12-19', '2023-12-18', '2023-12-17', 'SLE-GIN-2023-12-17-001']];
 (async()=>{
  const b=await chromium.launch({channel:'msedge',headless:true});
  const observations=[],errors=[],before=false;
@@ -38,7 +39,7 @@ const cases=[['Portugal','Wales','1994-05-16','1994-05-17','1994-05-18','PRT-WAL
     assert.deepEqual(split.dates,desired);assert.equal(split.count,1);assert.equal(edits.length,1);assert.equal(out.notes.length,1);
     assert(out.notes[0].includes(id));assert(out.windows.includes(a+' · '+day+' to '+day));
     assert(out.windows.includes(opp+' · '+desired[2]+' to '+desired[3]));
-    assert.equal(aria.split('World Rugby').length,2);
+    assert.equal(aria.split(first==='Northland'?'Rothmans':'Rugby International').length,2);
     await p.reload();await p.waitForFunction(()=>!!window.__H2H);const reloaded=await read();
     assert.equal(reloaded.hash,split.hash);assert.deepEqual(reloaded.dates,desired);
     await p.locator('#sameDates').check();const joined=await read();
