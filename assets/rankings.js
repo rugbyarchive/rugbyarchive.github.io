@@ -720,6 +720,9 @@ function chooseSource(source, link) {
     // A source choice is a navigation. Date steps and typing continue to
     // update that entry, so Back returns to the exact view the reader left.
     var changedSource = S.source !== source;
+    // Play can start again while a source-button download is in flight.
+    // Do not carry the archive timer into the official snapshot sequence.
+    if (changedSource && timer) stop();
     var switching = !link && changedSource;
     rankingLinkNotice('');
     var followLatest = link ? link.day === null : S.day >= bounds()[1];
@@ -1170,11 +1173,11 @@ function rankingViewHash(){
 window.RUGBY_RANKING_URL = function () {
   return pendingArchiveHash ? location.origin + location.pathname + rankingViewHash() : location.href;
 };
-function writeRankingLink(push){
+function writeRankingLink(push, startingPlayback){
   if (!rankingLinksReady) return;
   var h = rankingViewHash();
   if (pendingArchiveHash) {
-    if (pendingArchiveHash === h) return;
+    if (!startingPlayback && pendingArchiveHash === h) return;
     // An edit to the visible archive supersedes the pending navigation.
     // The downloaded snapshots can still be used on the next source switch.
     sourceRequest++;
@@ -1345,6 +1348,9 @@ function toggle() { if (timer) stop(); else start(); }
 function start() {
   if(reducedMotion.matches || !eventDays().length)return;
   if (phoneTimeline.matches) setTimeTravelOpen(true);
+  // Play is an archive action even before its first date change.
+  // A delayed incoming link must not start replaying another table.
+  if (pendingArchiveHash) writeRankingLink(false, true);
   if (atEnd()) {calendarAnchor=null;S.cursor=null;S.day=bounds()[0];refresh();}
   document.getElementById("play").textContent = "❚❚ Pause";
   document.getElementById("play").classList.add("on");
