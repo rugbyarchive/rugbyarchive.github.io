@@ -36,6 +36,7 @@ var awardedResults = new Set((D.awarded_results || []).map(function (i) { return
 // The latest matchday can precede the selected day. Look up the exact
 // replay match, independently of the active team search and table filter.
 var recentReviews = new Map();
+var ratedResults = new Set(SETS.official_no_lions.rows.map(function (i) { return M[i]; }));
 function recentResult(m) {
   var review = recentReviews.get(m);
   var note = review ? '<a class="recent-review" href="' + esc(review.href) +
@@ -44,7 +45,9 @@ function recentResult(m) {
   return '<li><span>' + shortDate(m[0]) +
     (hasUncertainDate(m) ? ' · Date uncertain' : '') + '</span> ' + esc(nameAt(m[1], m[0])) +
     ' <b>' + m[3] + '–' + m[4] + '</b> ' + esc(nameAt(m[2], m[0])) +
-    (awardedResults.has(m) ? ' · Awarded without play' : '') + note + '</li>';
+    (awardedResults.has(m) ? ' · Awarded without play' : '') +
+    (S.source === 'world' && !ratedResults.has(m) ? ' · Outside archive ratings' : '') +
+    note + '</li>';
 }
 var ORDER = D.order;
 
@@ -964,11 +967,24 @@ function refreshOfficial(){
   setText('k-teams',now.order.length);setText('k-teams-sub','in World Rugby’s published table');setText('k-matches','—');setText('k-matches-sub','Published snapshots do not contain match counts');
   var changes=rows.filter(function(r){return r.move!==null;}).sort(function(a,b){return b.move-a.move;}),up=changes[0],dn=changes[changes.length-1];
   setText('k-climb',up&&up.move>0?up.name:'—');setText('k-climb-sub',up&&up.move>0?'Up '+up.move+' places over 12 months':'');setText('k-fall',dn&&dn.move<0?dn.name:'—');setText('k-fall-sub',dn&&dn.move<0?'Down '+(-dn.move)+' places over 12 months':'');
-  var start=idx>0?WR_EVENTS[idx-1][0]:Infinity,end=idx>=0?WR_EVENTS[idx][0]:-Infinity;
-  var rec=SETS.official_no_lions.rows.map(function(i){return M[i];}).filter(function(m){return m[0]>start&&m[0]<=end;});
-  setText('recent-label','Archive matches in this update window');
-  document.getElementById('k-recent').innerHTML=rec.map(recentResult).join('')+
-    '<li class="dnote">Archive context, not verified attribution of World Rugby’s exchange. Other matches or corrections may contribute.</li>';
+  // A World Rugby update spans two changed tables. Include the same fixtures
+  // as the official match timeline, without attributing rating changes to them.
+  var label = 'Archive matches in this update window';
+  var rec = [];
+  var context = idx < 0 ? 'No saved table for this date.' :
+    'This is the first saved table. There is no earlier table to compare.';
+  if (idx > 0) {
+    var start = WR_EVENTS[idx-1][0] + 1;
+    var end = WR_EVENTS[idx][0];
+    label += ' · ' + shortDate(start) + (start === end ? '' : ' – ' + shortDate(end));
+    rec = M.filter(function (m) { return m[0] >= start && m[0] <= end; });
+    context = rec.length ? rec.map(recentResult).join('') +
+      '<li class="dnote">Match dates give context. This list does not show which results World Rugby used.</li>' :
+      'No archive matches in this window.';
+  }
+  setText('recent-label', label);
+  document.getElementById('k-recent').innerHTML = rec.length
+    ? context : '<li class="dnote">' + context + '</li>';
   showRankCount();setText('asat-date',pretty(S.day));document.getElementById('datebox').value=dayToISO(S.day);document.getElementById('slider').value=S.day;document.getElementById('slider').setAttribute('aria-valuetext',pretty(S.day));
   setText('rulenote','World Rugby’s actual positions and ratings. Latest available snapshot: '+(now.snapshot===null?'none':pretty(now.snapshot))+'. '+(selectedMilestone&&selectedMilestone.target===S.day?'Update Δ compares with the saved match-date table for the selected milestone.':'Update Δ compares the latest changed snapshot with its predecessor.')+' No intermediate match ratings are invented.'+((D.official.missing_dates||[]).length?' Weekly backfill is incomplete; the timeline uses saved snapshots.':'')+(now.snapshot!==null&&S.day-now.snapshot>7?' Warning: this snapshot is more than a week older than your selected date.':''));
   syncTimeline(selectedIndex());drawHead();spacer.style.height=rows.length*ROW_H+'px';updateEmptyState(now.order.length > 0);paint();setText('perf','');
