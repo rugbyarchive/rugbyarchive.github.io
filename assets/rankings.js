@@ -700,6 +700,17 @@ function chooseSource(source, link) {
   if (status.contains(document.activeElement)) {
     document.querySelector('#f-source [data-v="' + source + '"]').focus();
   }
+  // The active button can cancel a pending switch. Keep the exact match,
+  // sort and date. Same-source links still need to restore their own view.
+  if (!link && source === S.source) {
+    var cancelling = !status.hidden;
+    status.hidden = true;
+    pendingArchiveHash = null;
+    rankingLinkNotice('');
+    writeRankingLink();
+    if (cancelling) setText('source-notice', 'Archive rankings remain selected. Your place is unchanged.');
+    return;
+  }
   stop(); status.hidden = true;
   // An incoming deep link needs validation before we replace its address.
   // A source button leaves the archive usable while the download runs.
