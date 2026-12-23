@@ -874,11 +874,14 @@ function syncTimeline(index){
   var snapshot = official && S.unit === 'snapshot';
   var between = !snapshot && index >= 0 && days[index] < S.day;
   var status;
+  var seconds = playbackInterval() / 1000;
+  var pace = ' · ' + S.speed + '× = ' + seconds + (seconds === 1 ? ' second' : ' seconds') +
+    (snapshot ? ' per update' : ' per step');
   if (calendarUnit()) {
     status = 'Calendar ' + S.unit.replace('calendar-', '') + ' steps · latest ratings available by this date' +
-      (official ? ' · published ratings may stay unchanged' : '') + ' · ' + (5000 / +S.speed / 1000) + ' seconds per step';
+      (official ? ' · published ratings may stay unchanged' : '') + pace;
   } else if (snapshot) {
-    status = 'Latest changed snapshot: ' + (index >= 0 ? shortDate(days[index]) : 'none') + ' · 1× = 5 seconds per update';
+    status = 'Latest changed snapshot: ' + (index >= 0 ? shortDate(days[index]) : 'none') + pace;
   } else {
     if (!n) {
       status = official ? 'No archive matches on this date' : 'No counted matches on this date';
@@ -886,7 +889,7 @@ function syncTimeline(index){
     } else {
       status = S.unit === 'match' ? 'After match ' + (index - first + 1) + ' of ' + n + ' · ' + matchStepResult(index) + ' · archive order' : 'After the matchday';
     }
-    status += (official ? ' · Published ratings may stay unchanged' : '') + ' · 1× = 5 seconds per step';
+    status += (official ? ' · Published ratings may stay unchanged' : '') + pace;
   }
   setText('step-status', status);
   var previous = document.getElementById('previous'), next = document.getElementById('next');
@@ -1360,6 +1363,7 @@ function calendarAdvance(day,dir){
   date.setUTCDate(Math.min(calendarAnchor.preferred,end));
   calendarAnchor.last = isoToDay(date.toISOString().slice(0,10));return calendarAnchor.last;
 }
+function playbackInterval() { return 5000 / Number(S.speed); }
 function atEnd(){return calendarUnit()?S.day>=bounds()[1]:selectedIndex()>=eventDays().length-1;}
 function step(dir) {
   rankingLinkNotice('');
@@ -1421,7 +1425,7 @@ function start() {
     if(atEnd()){stop();return;}
     step(1);
     if(atEnd())stop();
-  }, 5000 / +S.speed);
+  }, playbackInterval());
 }
 function stop() {
   if (timer) clearInterval(timer);

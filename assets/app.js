@@ -3443,6 +3443,13 @@ function readHash(raw) {
   // Check the city and country against the current ground name.
   var oldKorea = patch.country === 'Korea' && !LK.country.includes('Korea') && LK.country.includes('South Korea');
   if (oldKorea) patch.country = 'South Korea';
+  // Earlier links paired this La Plata ground with Buenos Aires.
+  // Leave Buenos Aires searches alone unless this exact pair has retired.
+  var wasHirschi = patch.venue === 'Estadio Jorge Hirschi' && patch.city === 'Buenos Aires' &&
+    !ROWS.some(function (r) {
+      return LK.stadium[r[F.stadium]] === patch.venue && LK.city[r[F.city]] === patch.city;
+    });
+  if (wasHirschi) patch.city = 'La Plata';
   var groundChange = previousGrounds.find(function (entry) { return patch.venue === entry.from; });
   if (groundChange) patch.venue = groundChange.to;
   // Bookmarks used both the park and the name of the rugby pitch within it.
@@ -3514,6 +3521,7 @@ function readHash(raw) {
   }
   var updates = [];
   if (oldKorea) updates.push('Matches previously filed under Korea are now included under South Korea.');
+  if (wasHirschi) updates.push('Estadio Jorge Hirschi is in La Plata. This search now uses the corrected city.');
   if (groundChange) updates.push(groundChange.note);
   if (wasHakunila) {
     updates.push('Ruutisavu Areena is the rugby ground in Hakunila Sports Park. This search includes both names. Other filters still apply.');
