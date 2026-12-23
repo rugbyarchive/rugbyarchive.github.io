@@ -81,7 +81,13 @@ const filter = 'team=England&yearFrom=2019&yearTo=2019';
       // Back from a paired historical record returns to the comparison
       // link, including when the table has recycled the original match.
       await p.setViewportSize({width,height:800});
-      const first = 'MAS-RSA-1981-09-19-001', second = 'MIDWE-RSA-1981-09-19-001';
+      // The former Midwest duplicate is retired. Keep a negative control
+      // and use a live pair whose identities remain disputed for navigation.
+      await p.goto(base+'index.html#match=MAS-RSA-1981-09-19-001');
+      const resolved = p.locator('.drawer:visible').filter({hasText:'MAS-RSA-1981-09-19-001'}).first();
+      await resolved.waitFor();
+      assert.equal(await resolved.locator('.match-review').count(),0);
+      const first = 'BMU-GUY-1994-05-15-001', second = 'BMU-MTQ-1994-05-16-001';
       const peer = match => p.locator((phone ? 'dialog.mobile-match[open]' : '.drawer:visible') +
         ' .match-review a[href="index.html#match=' + match + '"]').first();
       await p.goto(base+'index.html#match='+first);
@@ -125,14 +131,14 @@ const filter = 'team=England&yearFrom=2019&yearTo=2019';
 
       // The source row was opened manually. Both entries now have the
       // same filter URL, so returning only fires popstate.
-      await p.goto(base+'index.html#team=South%20Africa&yearFrom=1981&yearTo=1981');
+      await p.goto(base+'index.html#team=Bermuda&yearFrom=1994&yearTo=1994');
       await p.reload();
       const filterOrigin = p.url();
       await p.locator('#exp-'+first).press('Enter');
       await peer(second).press('Enter');
       await peer(first).waitFor({state:'visible'});
       await closePeer();
-      await p.evaluate(() => __ARCHIVE.setFilters({team:'South Africa',yearFrom:1981,yearTo:1981}));
+      await p.evaluate(() => __ARCHIVE.setFilters({team:'Bermuda',yearFrom:1994,yearTo:1994}));
       assert.equal(p.url(),filterOrigin);
       await expectOrigin();
       assert.equal(p.url(),filterOrigin);

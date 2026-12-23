@@ -1978,6 +1978,19 @@ function rememberReturn(link) {
     url: location.href, source: link.href, chart,
     kind: comparison ? 'comparison' : report ? 'report' : coverage ? 'coverage' : recovery ? 'recovery' : 'navigation'
   };
+  // An alternate date can lead to a match in this document. Keep the chart
+  // on the search entry so another Forward and Back can revisit it.
+  if (coverage && matchFromHash(link.hash) && link.href.split('#')[0] === location.href.split('#')[0]) {
+    try {
+      const nav = window.navigation;
+      if (nav?.currentEntry && nav.updateCurrentEntry) {
+        nav.updateCurrentEntry({ state: {
+          ...nav.currentEntry.getState(), coverageReturn: archiveReturn
+        } });
+        return true;
+      }
+    } catch { /* Fall back to history.state. */ }
+  }
   // Forward can revisit the same report repeatedly. Use the Navigation
   // entry for those returns. Replacing history.state clears that entry's
   // marker, so keep the single-use history fallback separate.
@@ -3558,9 +3571,13 @@ window.addEventListener("hashchange", function (event) {
      is a load, not a hashchange, and that is how it was always tested. */
   // A link to a match in this document changes just the fragment.
   // Returning to its search does not fire pageshow.
-  const saved = history.state?.archiveReturn;
+  let saved = history.state?.archiveReturn;
+  if (!saved) {
+    try { saved = window.navigation?.currentEntry?.getState()?.coverageReturn; }
+    catch { /* Navigation state is optional. */ }
+  }
   const returning = saved?.url === location.href;
-  const fromCoverage = returning && saved.kind === 'coverage';
+  const fromCoverage = returning && saved.kind === 'coverage' && saved.source === event.oldURL;
   const fromRecovery = returning && saved.kind === 'recovery';
   const oldMatch = event.oldURL && matchFromHash(new URL(event.oldURL).hash);
   const leavingMatch = oldMatch != null && rowForExcel(oldMatch) >= 0 &&
@@ -3597,6 +3614,13 @@ window.addEventListener("hashchange", function (event) {
   }
   openLinkedMatch(raw, undefined, leavingMatch && !fromRecovery && !fromCoverage);
   if (fromCoverage || fromRecovery) {
+    if (fromCoverage && history.state?.archiveReturn) {
+      try {
+        const state = { ...history.state };
+        delete state.archiveReturn;
+        history.replaceState(state, '');
+      } catch { /* Restricted history storage. */ }
+    }
     const url = location.href;
     requestAnimationFrame(() => {
       // Closing a match on a narrower layout can leave focus inside its
@@ -3608,7 +3632,7 @@ window.addEventListener("hashchange", function (event) {
         ? '#chipset [data-pending-match] a'
         : '#selection-coverage:not([hidden]) a')).find(a => a.href === saved.source);
       if (link?.href !== saved.source || !link.getClientRects().length) return;
-      if (fromRecovery && saved.chart?.mode === 'charts') window.FilterCharts.restoreChart(saved.chart);
+      if (saved.chart && (fromCoverage || saved.chart.mode === 'charts')) window.FilterCharts.restoreChart(saved.chart);
       link.focus({preventScroll:true});
       link.scrollIntoView({block:'nearest',inline:'nearest'});
     });

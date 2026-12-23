@@ -329,7 +329,9 @@ function matchReview(r) {
 }
 
 function exportNote(r, issue) {
-  return r[F.match_id] + " (" + (issue.exportNote || issue.title).replace(/\.$/, "") + ")";
+  // The short row label alone does not identify the conflicting account.
+  var detail = issue.exportNote || issue.title + (issue.note ? ". " + issue.note : "");
+  return r[F.match_id] + " (" + detail.replace(/\.$/, "") + ")";
 }
 // No active, fixture-bound omissions in this release.
 function coverage() { return []; }

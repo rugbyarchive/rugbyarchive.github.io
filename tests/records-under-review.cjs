@@ -170,10 +170,16 @@ const cases = [
     const scoringPanel=p.locator('#comparison-reviews');
     const santiago=['SOUTH-RSA-1980-10-26-001'];
     assert.deepEqual(await scoringPanel.locator('a').evaluateAll(a=>a.map(v=>v.hash.slice(7)).sort()),santiago);
+    await scoringPanel.locator('summary').press('Enter');
+    const panelText=await scoringPanel.innerText();
+    assert.match(panelText,/1 match under review/);
+    for(const s of ['Date under review','25 October','26 October'])assert(panelText.includes(s));
+    assert.doesNotMatch(panelText,/home advantage|home designation/i);
     const resultFile=p.waitForEvent('download');
     await p.locator('#export').click();
     const fileText=fs.readFileSync(await (await resultFile).path(),'utf8');
     const reviewLine=fileText.split(/\r?\n/).find(l=>l.startsWith('Records under review,'));
+    assert.match(reviewLine,/26 October.*25 October/);assert.doesNotMatch(reviewLine,/home designation/i);
     assert(reviewLine && santiago.every(k=>reviewLine.includes(k)) && !reviewLine.includes('ENG-FRA-'));
     await p.evaluate(()=>__SC.set({team:'Italy'}));
     assert(await scoringPanel.isHidden());

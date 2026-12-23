@@ -245,13 +245,13 @@ function showReviews() {
   var list = panel.querySelector("ul");
   list.replaceChildren();
   if (!selected.length) return;
-  panel.querySelector("summary").textContent = "Home advantage under review for " +
-    selected.length + (selected.length === 1 ? " match" : " matches");
+  panel.querySelector("summary").textContent = selected.length +
+    (selected.length === 1 ? " match under review" : " matches under review");
   selected.forEach(function (x) {
     var r = x.row, item = document.createElement("li"), link = document.createElement("a");
     link.href = "index.html#match=" + encodeURIComponent(r[F.match_id]);
     link.textContent = homeName(r) + " v " + awayName(r) + ", " + fmtDate(r[F.date]);
-    item.append(link, document.createTextNode(" · " + x.issue.title));
+    item.append(link, document.createTextNode(" · " + x.issue.title + ". " + x.issue.note));
     list.appendChild(item);
   });
 }
@@ -262,7 +262,7 @@ function reviewExportNotes() {
   });
   if (!notes.length) return [];
   return [["Records under review", notes.join("; ") +
-    ". The home designation affects reconstructed rankings. It does not change the scoring calculation."]];
+    ". See the match records for sources."]];
 }
 
 function build() {

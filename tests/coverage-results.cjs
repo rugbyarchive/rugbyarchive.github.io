@@ -15,16 +15,16 @@ const assert = require('node:assert/strict');
       page.setDefaultTimeout(16000);
       for (const theme of ['terminal', 'light']) {
         await page.addInitScript(() => localStorage.setItem('rugby-theme', location.search.endsWith('light') ? 'light' : 'terminal'));
-        await page.goto(base + 'index.html?positive=' + theme + '#team=USA&opp=France&yearFrom=1920&yearTo=1920');
+        await page.goto(base + 'index.html?positive=' + theme + '#team=Bermuda&dateFrom=1996-11-01&dateTo=1996-11-01');
         await page.waitForFunction(() => !!window.__ARCHIVE);
         await page.evaluate(t => localStorage.setItem('rugby-theme', t),theme);
         if (await page.locator('html').getAttribute('data-theme') !== theme) await page.reload();
         assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
         const note = page.locator('#selection-coverage'), link = note.locator('a');
-        const status = page.locator('#livecount'), country = page.locator('#f-country');
+        const status = page.locator('#livecount'), opponent = page.locator('#f-opp');
         const text = await status.textContent();
-        assert.match(text,/^1 match shown\. .*1920 Olympic final/);
-        assert.equal(await link.getAttribute('href'),'about.html#antwerp-final');
+        assert.match(text,/^1 match shown\. .*31 October/);
+        assert.equal(await link.getAttribute('href'),'index.html#match=TTO-BMU-1996-11-02-001');
         assert.equal(await link.getAttribute('aria-describedby'), 'selection-coverage-note');
         if (width === 320) await note.evaluate(el => el.style.fontSize = '28px');
         for (const mode of ['charts', 'matches']) {
@@ -34,10 +34,10 @@ const assert = require('node:assert/strict');
           assert.equal(await page.locator('#filter-charts').isVisible(),mode==='charts');
           for (const gap of [false,true]) {
             if (phone) await page.locator('#filtertoggle').press('Enter');
-            if (!await country.isVisible()) await page.locator('[data-filter-group=where] > summary').press('Enter');
-            await country.focus();
-            if (gap) await country.press('Home');
-            else await country.selectOption({value:'France'});
+            if (!await opponent.isVisible()) await page.locator('[data-filter-group=who] > summary').press('Enter');
+            await opponent.focus();
+            if (gap) await opponent.press('Home');
+            else await opponent.selectOption({value:'Bahamas'});
             await page.waitForFunction(g => document.querySelector('#selection-coverage').hidden !== g,gap);
             assert.equal(await status.textContent(),gap ? text : '1 match shown.');
             assert.equal(await status.count(),1);
@@ -57,7 +57,7 @@ const assert = require('node:assert/strict');
                 await page.keyboard.press('Tab');
                 assert(await page.evaluate(()=>document.querySelector('#match-controls').contains(document.activeElement)));
               } else assert.equal(await page.evaluate(()=>document.activeElement.id),mode==='charts'?'match-controls':'tablewrap');
-            } else assert(await country.evaluate(n=>document.activeElement===n));
+            } else assert(await opponent.evaluate(n=>document.activeElement===n));
             assert.equal(await page.locator('dialog[open]').count(),0);
             assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
           }

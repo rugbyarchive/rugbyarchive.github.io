@@ -14,7 +14,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   for(const theme of ['terminal','light']){
    const item={width,theme,browser:b.version()};
    await p.addInitScript(()=>localStorage.setItem('rugby-theme',location.search.endsWith('light')?'light':'terminal'));
-   await p.goto(base+'index.html?status60='+theme+'#team=USA&opp=France&dateFrom=1920-09-05&dateTo=1920-09-05&country=France');
+   await p.goto(base+'index.html?status60='+theme+'#team=Thailand&opp=Ceylon&dateFrom=1970-01-13&dateTo=1970-01-13&country=France');
    await p.waitForFunction(()=>!!window.__ARCHIVE);
    const live=p.locator('#livecount'),link=p.locator('#selection-coverage a'),field=p.locator('#f-country');
    assert.equal(await p.locator('html').getAttribute('data-theme'),theme);
@@ -25,7 +25,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    await p.evaluate(()=>{window.events60=[];const l=document.querySelector('#livecount');new MutationObserver(e=>events60.push([e.length,l.textContent])).observe(l,{subtree:true,childList:true,characterData:true})});
    await p.keyboard.press('Home');await link.waitFor({state:'visible'});
    const note=await p.locator('#selection-coverage span').textContent();
-   assert.match(note,/1920 Olympic/);
+   assert.match(note,/13 January 1970/);
    const status=await live.textContent();
    const node=(await ax.send('DOM.querySelector',{nodeId:(await ax.send('DOM.getDocument')).root.nodeId,selector:'#livecount'})).nodeId;
    const active=(await ax.send('Accessibility.getPartialAXTree',{nodeId:node})).nodes;
@@ -48,14 +48,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     for(let step=0;step<90&&!await view.evaluate(el=>document.activeElement===el);step++)await p.keyboard.press('Tab');
     assert(await view.evaluate(el=>document.activeElement===el));await p.keyboard.press('Enter');
     item.focus=await p.evaluate(()=>document.activeElement.id||document.activeElement.getAttribute('href'));
-    {assert.equal(item.focus,'about.html#antwerp-final');assert(await link.evaluate(el=>el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().bottom<innerHeight))}
+    {assert.equal(item.focus,'index.html#match=THA-CEY-1970-01-10-001');assert(await link.evaluate(el=>el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().bottom<innerHeight))}
    }
    if(!mobile)await link.focus();
-   await p.keyboard.press('Enter');await p.waitForURL('**/about.html#antwerp-final');
-   await p.locator('#antwerp-final').waitFor({state:'visible'});
+   await p.keyboard.press('Enter');await p.waitForURL('**/index.html#match=THA-CEY-1970-01-10-001');
+   await p.locator('.drawer:visible').filter({hasText:'THA-CEY-1970-01-10-001'}).first().waitFor({state:'visible'});
    await p.goBack();await p.waitForFunction(()=>!!window.__ARCHIVE);await link.waitFor({state:'visible'});
    item.restored=await live.textContent();assert.equal(item.restored,status);
-   assert.equal(await link.getAttribute('href'),'about.html#antwerp-final');
+   assert.equal(await link.getAttribute('href'),'index.html#match=THA-CEY-1970-01-10-001');
    assert.equal(await p.locator('dialog[open]').count(),0);
    if(mobile){
     await p.locator('#filtertoggle').press('Enter');
@@ -65,7 +65,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
     await p.getByRole('button',{name:'View 0 matches',exact:true}).press('Enter');
     assert.equal(await live.textContent(),empty);assert.equal(await p.evaluate(()=>document.activeElement.id),'match-controls');
    }
-   console.log(mode,width,theme,item.focus,item.text.includes('Olympic'),item.mutations.length,err);
+   console.log(mode,width,theme,item.focus,item.text.includes('Ceylon'),item.mutations.length,err);
    assert.deepEqual(err,[]);
   }
   await p.close();
