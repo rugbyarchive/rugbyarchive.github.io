@@ -32,10 +32,13 @@ async function check(browser,width) {
     assert.equal(all.length,1+await p.evaluate(()=>window.RUGBY_DATA.rows.length));
     assert(all[0].endsWith(',Venue note,Attendance context,Record review'+suffix));
     // Check row data directly. No preamble or additional fetch is available.
-    const disputed=all.find(x=>x.endsWith(',AUS-NZL-1929-07-06-001'));
-    if(disputed && /,Australia,8,9,New Zealand,/.test(disputed)){
-      assert(disputed.endsWith(',Result and ground under review,,,FALSE,AUS-NZL-1929-07-06-001'));
-    }
+    const sydney=all.find(x=>x.endsWith(',AUS-NZL-1929-07-06-001'));
+    assert(sydney.includes(',Australia,9,8,New Zealand,'));
+    assert(!sydney.includes('under review'));
+    const disputed=all.find(x=>x.endsWith(',SLE-GIN-2023-12-17-001'));
+    assert(disputed.endsWith(',Winner and date under review,,,TRUE,SLE-GIN-2023-12-17-001'));
+    const genoa=all.find(x=>x.endsWith(',ITA-CHL-2025-11-22-001'));
+    assert(genoa.includes(',21:10,') && genoa.includes('20:10 UTC'));
     // Check row-level venue caveats without fetching match evidence.
     const qualifications=await p.evaluate(()=>window.RUGBY_DATA.venue_notes);
     assert(qualifications);

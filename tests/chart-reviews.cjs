@@ -1,7 +1,7 @@
 // Results, period summaries, chart titles and CSV must use the same review set.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const base=process.env.SITE_URL, id='AUS-NZL-1929-07-06-001';
+const base=process.env.SITE_URL, id='SLE-GIN-2023-12-17-001';
 (async()=>{
  const browser=await chromium.launch({channel:'msedge',headless:true});
  try{
@@ -11,7 +11,7 @@ const base=process.env.SITE_URL, id='AUS-NZL-1929-07-06-001';
    await p.route(/cloudflareinsights|formspree/,r=>r.abort());
    await p.addInitScript(()=>localStorage.setItem('rugby-theme',location.search.endsWith('light')?'light':'terminal'));
    for(const theme of ['terminal','light']){
-    await p.goto(base+'index.html?chartChecks='+theme+'#team=Australia&opp=New%20Zealand&yearFrom=1929&yearTo=1929');
+    await p.goto(base+'index.html?chartChecks='+theme+'#team=Guinea&opp=Sierra%20Leone&yearFrom=2023&yearTo=2023');
     await p.waitForFunction(()=>!!window.__ARCHIVE);
     assert.equal(await p.locator('html').getAttribute('data-theme'),theme);
     const apply=filters=>p.evaluate(filters=>{__ARCHIVE.reset();return __ARCHIVE.setFilters(filters).count},filters);
@@ -29,27 +29,27 @@ const base=process.env.SITE_URL, id='AUS-NZL-1929-07-06-001';
     };
     await sum.waitFor({state:'visible'});
     assert.match(await sum.innerText(),/1 match under review/i);
-    assert.match(await p.locator('#chart-summary').innerText(),/3 played/);
+    assert.match(await p.locator('#chart-summary').innerText(),/1 played/);
     await sum.focus();await p.keyboard.press('Enter');
     await links.first().waitFor({state:'visible'});
     assert.equal(await links.count(),1);
     assert.equal(await links.first().getAttribute('href'),'index.html#match='+id);
-    assert.match(await info.innerText(),/Sydney Cricket Ground/);
+    assert.match(await info.innerText(),/Winner and date under review/);
     await checkWidth();
-    assert.match(await inspect('1920s'),/1 under review/);
+    assert.match(await inspect('2020s'),/1 under review/);
     await p.locator('#chart-group').selectOption('1');
-    assert.match(await inspect('1929'),/1 under review/);
+    assert.match(await inspect('2023'),/1 under review/);
     assert.match(await p.locator('#chart-period option:checked').innerText(),/1 under review/);
     await selected.locator('summary').focus();
     await p.keyboard.press('Enter');
     assert.equal(await periodLinks.count(),1);
     assert.equal(await periodLinks.first().getAttribute('href'),'index.html#match='+id);
-    assert.match(await selected.innerText(),/Sydney Cricket Ground/);
+    assert.match(await selected.innerText(),/Winner and date under review/);
     await checkWidth();
     const title=p.locator('#chart-canvas .chart-hit title').first();
     assert.match(await title.textContent(),/1 under review/);
     await p.locator('#chart-metric').selectOption('wins');
-    assert.match(await inspect('1929'),/66\.7% wins.*1 under review/);
+    assert.match(await inspect('2023'),/100(?:\.0)?% wins.*1 under review/);
     assert(await links.first().isVisible());
     if(theme==='terminal'){
      const button=p.locator('#export');
@@ -65,8 +65,9 @@ const base=process.env.SITE_URL, id='AUS-NZL-1929-07-06-001';
       [{team:'Australia',opp:'New Zealand',yearFrom:1929,yearTo:1929,dateTo:'1929-07-05'},0],
       [{team:'USA',opp:'France',yearFrom:1920,yearTo:1920},0],
       [{team:'Sierra Leone',opp:'Guinea',yearFrom:2023,yearTo:2023},1],
-      [{},28],
-      [{team:'Australia',opp:'New Zealand',dateFrom:'1929-07-06',dateTo:'1929-07-06'},1]
+      [{},12],
+      [{team:'Australia',opp:'New Zealand',dateFrom:'1929-07-06',dateTo:'1929-07-06'},0],
+      [{team:'Guinea',opp:'Sierra Leone',yearFrom:2023,yearTo:2023},1]
     ]){
      await apply(filter);
      if('true'!==await charts.getAttribute('aria-pressed'))await charts.click();
@@ -74,10 +75,10 @@ const base=process.env.SITE_URL, id='AUS-NZL-1929-07-06-001';
      assert.equal(await info.isVisible(),!!count);
      assert.equal(await periodLinks.count(),0);
      assert(await selected.isHidden());
-     if(count===28){
+     if(count===12){
       await sum.click();
-      assert.equal(new Set(await links.evaluateAll(a=>a.map(l=>l.hash))).size,28);
-      await inspect('1929');
+      assert.equal(new Set(await links.evaluateAll(a=>a.map(l=>l.hash))).size,12);
+      await inspect('2023');
       assert.equal(await periodLinks.count(),1);
       assert.equal(await periodLinks.first().getAttribute('href'),'index.html#match='+id);
       await inspect('2024');
@@ -95,13 +96,13 @@ const base=process.env.SITE_URL, id='AUS-NZL-1929-07-06-001';
     await p.waitForFunction(()=>document.activeElement.matches('#chart-reviews a'));
     assert.equal(await links.first().getAttribute('href'),'index.html#match='+id);
     assert.equal(await charts.getAttribute('aria-pressed'),'true');
-    await inspect('1929');
+    await inspect('2023');
     await selected.locator('summary').click();
     await periodLinks.first().press('Enter');
     await p.locator((width<700?'.mobile-match':'.drawer')+' .match-review').first().waitFor({state:'visible'});
     await p.goBack();
     await p.waitForFunction(()=>document.activeElement.matches('#chart-period-reviews a'));
-    assert.match(await p.locator('#chart-period option:checked').innerText(),/1929.*1 under review/);
+    assert.match(await p.locator('#chart-period option:checked').innerText(),/2023.*1 under review/);
     await checkWidth();
     // Rotate or resize while reading a disputed match. Closing it must
     // focus the original review link even if the details UI has changed.
