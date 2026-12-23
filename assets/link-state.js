@@ -34,7 +34,7 @@
   }
   function choice(values) { return function (v) { return values.indexOf(v) >= 0 ? v : undefined; }; }
   function integer(min, max) { return function (v) { if (v === '') return null; return /^-?\d+$/.test(v) && Number.isSafeInteger(+v) && +v >= min && +v <= max ? +v : undefined; }; }
-  function date(v) { if (!v) return ''; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return; var n = Date.parse(v); return Number.isFinite(n) && new Date(n).toISOString().slice(0,10) === v ? v : undefined; }
+  function date(v) { if (!v) return ''; if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v.startsWith('0000-')) return; var n = Date.parse(v); return Number.isFinite(n) && new Date(n).toISOString().slice(0,10) === v ? v : undefined; }
   function team(data) {
     var teams = data.lookups.teams, era = data.lookups.team_era || [], f = {};
     data.fields.forEach(function (n,i) { f[n] = i; });

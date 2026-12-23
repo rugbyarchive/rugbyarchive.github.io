@@ -1427,6 +1427,21 @@ function readHash() {
     if (from) patch.aFrom = patch.bFrom = from;
     if (to) patch.aTo = patch.bTo = to;
   }
+  // An omitted boundary normally defaults to the team's first or last
+  // match. Check that default before replacing the visitor's comparison.
+  // Explicit, ordered ranges with no matches are still valid.
+  var sides = patch.sameDates === '1' ? ['a'] : ['a', 'b'];
+  for (var side of sides) {
+    var start = patch[side + 'From'], end = patch[side + 'To'];
+    if (!patch[side] || !!start === !!end) continue;
+    var played = teamDates(patch[side]);
+    if (!played.length) continue;
+    if ((start && start > played[played.length - 1]) || (end && end < played[0])) {
+      L.notice('This link gives only one date for ' + patch[side] +
+        '. The missing date would put the end before the start. Supply both dates. Your view is unchanged.');
+      return false;
+    }
+  }
   if ((!patch.a || patch.b) && ('find' in patch || 'oppSort' in patch || 'oppOrder' in patch)) {
     L.notice('An opponent search or sort needs one team. This link was not applied.');
     return false;
@@ -1576,6 +1591,11 @@ function init() {
     history.replaceState(Object.assign({}, history.state, {
       opponentReturn: {view: location.hash, href: link.getAttribute('href')}
     }), '');
+  });
+  // A rejected fragment is replaced with the last usable URL. Back can
+  // therefore change the history entry without changing the fragment.
+  window.addEventListener("popstate", function () {
+    window.RUGBY_LINK.notice('');
   });
   window.addEventListener("hashchange", function () {
     var entry = history.state || {};
