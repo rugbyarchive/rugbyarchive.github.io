@@ -1046,8 +1046,18 @@ function init() {
   });
   seg("speed", "speed");
 
-  document.getElementById("f-find").addEventListener("input", function () {
-    S.find = this.value.trim(); refresh();
+  var searchBox = document.getElementById('f-find');
+  searchBox.addEventListener('input', function () {
+    // Keep spaces while the reader is typing. Only clean the input itself on
+    // blur, except for pasted characters that cannot survive a shared link.
+    var text = this.value.slice(0, this.maxLength).replace(/[\uD800-\uDBFF]$/, '').replace(/[\u0000-\u001f]/g, ' ');
+    if (text !== this.value) this.value = text;
+    S.find = teamSearchText(text);
+    if (rejectedViewUrl) rankingLinkNotice('');
+    refresh();
+  });
+  searchBox.addEventListener('blur', function () {
+    this.value = S.find;
   });
 
   headEl.addEventListener("click", function (e) {
@@ -1198,6 +1208,10 @@ function correctedReplay(source, date, after, params) {
   document.getElementById('ranking-link-notice').append(document.createElement('br'), link);
   return true;
 }
+// Match pasted names and shared links the same way, including non-breaking spaces.
+function teamSearchText(text) {
+  return text.trim().replace(/\s+/g, ' ');
+}
 function readRankingLink(){
  var raw=location.hash.slice(1)||location.search.slice(1);
  if (!raw && !rankingLinksReady) return false;
@@ -1212,7 +1226,8 @@ function readRankingLink(){
  function validDate(v){var n=isoToDay(v);return /^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(n)&&dayToISO(n)===v;}
  if(date&&(!validDate(date)||day<(source==='world'?isoToDay('2003-10-06'):DAY_FIRST)||source==='archive'&&day>DAY_LAST))return invalid();
  var unit=p.get('unit')||(source==='world'?'snapshot':'day'),dormant=p.get('dormant')||'hide',find=p.get('find'),sort=p.get('sort')||'rank',dir=p.get('dir')||'1',after=p.get('after'),milestone=p.get('milestone');
- if(!['day','match','calendar-day','week','month','year'].concat(source==='world'?['snapshot']:[]).includes(unit)||!['hide','show'].includes(dormant)||find!==null&&(find.length>120||/[\u0000-\u001f]/.test(find))||!['rank','team','move','rating','chg','impact','rankImpact'].concat(source==='archive'?['played','last']:[]).includes(sort)||!['1','-1'].includes(dir))return invalid();
+ if(!['day','match','calendar-day','week','month','year'].concat(source==='world'?['snapshot']:[]).includes(unit)||!['hide','show'].includes(dormant)||find!==null&&(find.length > document.getElementById('f-find').maxLength||/[\u0000-\u001f]/.test(find))||!['rank','team','move','rating','chg','impact','rankImpact'].concat(source==='archive'?['played','last']:[]).includes(sort)||!['1','-1'].includes(dir))return invalid();
+ if (find !== null) find = teamSearchText(find);
  var cursor=null;
   if (after) {
     if (unit !== 'match' || day === null) return invalid();
@@ -1233,7 +1248,7 @@ function readRankingLink(){
  // Do not silently override a different selection with the other field.
  if (team && find !== null) {
    var label = nameAt(index, day === null ? DAY_LAST : day);
-   if (![team, label].some(function (v) { return v.toLowerCase() === find.trim().toLowerCase(); })) {
+   if (![team, label].some(function (v) { return v.toLowerCase() === find.toLowerCase(); })) {
      return rejectRankingLink('The team and search in this link disagree. The current view is unchanged.');
    }
    find = null;
