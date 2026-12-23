@@ -34,7 +34,7 @@
   button.onclick = async () => {
     fallback.hidden = true;
     status.textContent = '';
-    const url = location.href;
+    const url = typeof window.RUGBY_RANKING_URL === 'function' ? window.RUGBY_RANKING_URL() : location.href;
     try {
       if (!navigator.clipboard?.writeText)
         throw new Error('clipboard unavailable');

@@ -704,10 +704,10 @@ function chooseSource(source, link) {
   // An incoming deep link needs validation before we replace its address.
   // A source button leaves the archive usable while the download runs.
   // Keep its URL current so Copy link and Back follow any interim edits.
-  rankingLinkBusy = !!link && source === 'world' && !WR.length;
+  pendingArchiveHash = link && source === 'world' && !WR.length ? rankingViewHash() : null;
   function apply() {
     if (request !== sourceRequest) return;
-    status.hidden = true; rankingLinkBusy=false;
+    status.hidden = true; pendingArchiveHash=null;
     if (link && link.day !== null && source === 'world' && link.day > WR[WR.length-1][0]) {
       rejectRankingLink('This ranking date is newer than the latest available official snapshot. The current view is unchanged.');
       return;
@@ -747,9 +747,10 @@ function chooseSource(source, link) {
     D.official=window.RUGBY_OFFICIAL;WR=snapshots;WR_EVENTS=window.RUGBY_SNAPSHOTS.changes(WR);apply();
   }).catch(function(){
     if(request!==sourceRequest)return;
-    rankingLinkBusy=false;
+    pendingArchiveHash=null;
     writeRankingLink();
     status.textContent='World Rugby snapshots could not load. Archive rankings are still available. ';
+    var failedView = rankingViewHash();
     var retry=document.createElement('button');retry.type='button';retry.className='ghostbtn';retry.textContent='Try again';
     retry.addEventListener('click', function () {
       // The retry button disappears while loading. Move focus before it goes
@@ -757,7 +758,8 @@ function chooseSource(source, link) {
       if (document.activeElement === retry) {
         document.querySelector('#f-source [data-v="world"]').focus();
       }
-      chooseSource(source, link);
+      // Once the reader has edited the archive, retry from that view.
+      chooseSource(source, failedView === rankingViewHash() ? link : null);
     });
     status.appendChild(retry);
     status.hidden = false;
@@ -1132,7 +1134,7 @@ function init() {
 /* New links use fragments like the other tools; old query links remain valid.
    Parse the complete link before changing state, including real calendar dates. */
 // Rankings share state is validated before changing the view.
-var rankingLinksReady=false,rankingLinkBusy=false;
+var rankingLinksReady=false,pendingArchiveHash=null;
 var rejectedViewUrl = null;
 function rankingLinkNotice(message){
  rejectedViewUrl = null;
@@ -1145,15 +1147,14 @@ function rejectRankingLink(message) {
   // An earlier, slower World Rugby load must not replace a rejected link's
   // visible table later. Copy link must always describe the retained view.
   sourceRequest++;
-  rankingLinkBusy = false;
+  pendingArchiveHash = null;
   document.getElementById('official-status').hidden = true;
   rankingLinkNotice(message);
   writeRankingLink();
   rejectedViewUrl = location.href;
   return false;
 }
-function writeRankingLink(push){
- if(!rankingLinksReady||rankingLinkBusy)return;
+function rankingViewHash(){
  var p=new URLSearchParams();p.set('source',S.source);p.set('date',dayToISO(S.day));
  if(S.find)p.set('find',S.find);if(S.dormant!=='hide')p.set('dormant',S.dormant);
  p.set('unit',S.unit);if(S.sort!=='rank')p.set('sort',S.sort);if(S.dir!==1)p.set('dir',String(S.dir));
@@ -1162,7 +1163,25 @@ function writeRankingLink(push){
     if (m) p.set('after', rankingMatchKey(m));
   }
  if(selectedMilestone&&selectedMilestone.source===S.source&&selectedMilestone.target===S.day)p.set('milestone',selectedMilestone.date);
-  var h = '#' + p.toString();
+  return '#' + p.toString();
+}
+// Preserve an incoming address until its official snapshot can be validated.
+// Copy link describes the table on screen even during that wait.
+window.RUGBY_RANKING_URL = function () {
+  return pendingArchiveHash ? location.origin + location.pathname + rankingViewHash() : location.href;
+};
+function writeRankingLink(push){
+  if (!rankingLinksReady) return;
+  var h = rankingViewHash();
+  if (pendingArchiveHash) {
+    if (pendingArchiveHash === h) return;
+    // An edit to the visible archive supersedes the pending navigation.
+    // The downloaded snapshots can still be used on the next source switch.
+    sourceRequest++;
+    pendingArchiveHash = null;
+    document.getElementById('official-status').hidden = true;
+    setText('source-notice', 'Your changes are shown in the archive. Select World Rugby to switch rankings.');
+  }
   if (location.hash === h && !location.search) return;
   if (push) history.pushState(null, '', location.pathname + h);
   else history.replaceState(null, '', location.pathname + h);
