@@ -41,7 +41,8 @@ function recentResult(m) {
   var note = review ? '<a class="recent-review" href="' + esc(review.href) +
     '" aria-label="' + esc(review.title + ' · ' + review.fixture) + '">' +
     esc(review.title) + '</a>' : '';
-  return '<li><span>' + shortDate(m[0]) + '</span> ' + esc(nameAt(m[1], m[0])) +
+  return '<li><span>' + shortDate(m[0]) +
+    (hasUncertainDate(m) ? ' · Date uncertain' : '') + '</span> ' + esc(nameAt(m[1], m[0])) +
     ' <b>' + m[3] + '–' + m[4] + '</b> ' + esc(nameAt(m[2], m[0])) +
     (awardedResults.has(m) ? ' · Awarded without play' : '') + note + '</li>';
 }
@@ -359,6 +360,10 @@ reviewEntries.forEach(function (entry) {
     });
   }
 });
+// Both recent match lists reference the original replay rows.
+var uncertainResults = new Set();
+uncertainDates.forEach(function (index) { uncertainResults.add(M[index]); });
+function hasUncertainDate(m) { return uncertainResults.has(m); }
 var selectedReviews = [];
 var missingBox = document.getElementById("ranking-omissions");
 var missingEntries = Array.from(missingBox.querySelectorAll("li[data-day]")).map(function (el) {
@@ -467,16 +472,20 @@ function relatedRankingTeams() {
 function refresh() {
   // History navigation can replace a focused note, even on a paused replay.
   // Keep the same link if it still applies. Otherwise read from the new note.
-  var note = document.getElementById('rulenote');
   var active = document.activeElement;
+  var recent = document.getElementById('k-recent');
+  var inRecent = recent.contains(active);
+  var note = inRecent ? recent : document.getElementById('rulenote');
   var href = note.contains(active) && active.getAttribute('href');
   renderRankings();
   if (!href || document.activeElement !== document.body) return;
   var link = Array.from(note.querySelectorAll('a')).find(function (a) {
     return a.getAttribute('href') === href;
   });
-  if (!link) note.tabIndex = -1;
-  (link || note).focus();
+  if (link) return link.focus();
+  var fallback = inRecent ? document.getElementById('recent-label') : note;
+  fallback.tabIndex = -1;
+  fallback.focus();
 }
 
 function renderRankings() {
@@ -564,7 +573,12 @@ function renderRankings() {
     ? "down " + (-dn.move) + " places in 12 months (now " + dn.rank + ")" : "");
 
   var rec = lastIndex >= 0 ? SETS[key].rows.slice(dayStart,lastIndex+1).map(function(i){return M[i];}) : [];
-  setText('recent-label', 'Latest matchday to change ratings' + (rec.length ? ' · ' + shortDate(rec[0][0]) : ''));
+  var label = 'Latest matchday to change ratings';
+  if (rec.length) label += ' · ' + shortDate(rec[0][0]);
+  if (rec.some(hasUncertainDate)) {
+    label += rec.every(hasUncertainDate) ? ' · Date uncertain' : ' · Some dates uncertain';
+  }
+  setText('recent-label', label);
   document.getElementById("k-recent").innerHTML = rec.length
     ? rec.map(recentResult).join('')
     : "<li><span>none yet</span></li>";
