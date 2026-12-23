@@ -3214,7 +3214,9 @@ function init() {
   });
 
   syncDisplayControls();
-  readHash();
+  // An invalid search must not leave a match in the URL for refresh()
+  // to keep and open independently of the rejected filters.
+  if (!readHash()) history.replaceState(null, '', location.pathname + location.search);
   syncControls();
   refresh();
   restoreFilterLayout();
@@ -3338,9 +3340,11 @@ function copyText(text, btn) {
 function matchFromHash(raw) {
   var h = (raw === undefined ? location.hash : raw).replace(/^#/, ""), out = null;
   h.split("&").forEach(function (p) {
-    if (p.slice(0, 6) === "match=") {
+    var at = p.indexOf('=');
+    if (at >= 0) {
       try {
-        var value = decodeURIComponent(p.slice(6));
+        if (decodeURIComponent(p.slice(0, at)) !== 'match') return;
+        var value = decodeURIComponent(p.slice(at + 1));
         out = /^\d+$/.test(value) ? Number(value) : value || null;
       } catch (_) { out = null; }
     }
@@ -3408,8 +3412,11 @@ function readHash(raw) {
   ['yearFrom','yearTo'].forEach(function(k){schema[k]=L.integer(1,9999);});
   ['marginMin','marginMax'].forEach(function(k){schema[k]=L.integer(0,100000);});
   ['oppRankMin','oppRankMax'].forEach(function(k){schema[k]=L.integer(1,TEAMS.length);});
+  // Include the match in conflict detection without treating it as a filter.
+  schema.match = function (v) { return v; };
   var patch=L.parse(raw===undefined?location.hash:raw,schema,[['dateFrom','dateTo'],['yearFrom','yearTo'],['marginMin','marginMax'],['oppRankMin','oppRankMax']]);
   if(patch===null)return false;
+  delete patch.match;
   if (patch.team && patch.team === patch.opp) {
     L.notice('This link selects the same Team and Opponent. Choose different teams. Your current filters are unchanged.');
     return false;
@@ -3549,7 +3556,12 @@ function queueComparisonReturn(saved) {
 }
 
 // Visiting the very match already named in a shared URL has no hashchange.
+let rejectedSearchURL;
 window.addEventListener('popstate', event => {
+  // Restoring the previous URL after a bad link can leave two identical
+  // history entries. Back between them has no hashchange to clear the alert.
+  if (rejectedSearchURL === location.href) window.RUGBY_LINK.notice('');
+  rejectedSearchURL = undefined;
   const comparison = event.state?.archiveReturn;
   if (comparison?.kind === 'comparison' && comparison.url === location.href) {
     queueComparisonReturn(comparison);
@@ -3585,7 +3597,11 @@ window.addEventListener("hashchange", function (event) {
      !!document.activeElement?.closest('#tablewrap, dialog.mobile-match'));
   var raw = location.hash;
   if (!readHash(raw)) {
-    writeHash();
+    // writeHash would retain the *incoming* match, even though we kept
+    // the previous filters. Restore the whole previous selection together.
+    const oldHash = event.oldURL ? new URL(event.oldURL).hash : '';
+    history.replaceState(null, '', location.pathname + location.search + oldHash);
+    rejectedSearchURL = location.href;
     // A pasted search may arrive while the reader is far down the results.
     requestAnimationFrame(function () {
       var note = document.getElementById('link-notice');

@@ -24,7 +24,15 @@
       } catch (_) { bad.push('malformed text'); return; }
       if (!Object.prototype.hasOwnProperty.call(schema, key)) return;
       var parsed = schema[key](value);
-      if (parsed === undefined) bad.push(key); else out[key] = parsed;
+      if (parsed === undefined) { bad.push(key); return; }
+      // Compare normalised values. Repeating a value is harmless, but
+      // choosing the last of two different values changes a shared search.
+      if (Object.prototype.hasOwnProperty.call(out, key) &&
+          JSON.stringify(out[key]) !== JSON.stringify(parsed)) {
+        bad.push('conflicting values for ' + key);
+        return;
+      }
+      out[key] = parsed;
     });
     (ranges || []).forEach(function (r) {
       if (out[r[0]] != null && out[r[0]] !== '' && out[r[1]] != null && out[r[1]] !== '' && out[r[0]] > out[r[1]]) bad.push(r.join('/'));
