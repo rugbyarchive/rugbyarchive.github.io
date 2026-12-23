@@ -26,6 +26,31 @@ assert(site);
       for (const theme of ['terminal', 'light']) {
         const url = site+'head-to-head.html?scope='+theme;
         const range = '#a=South%20Africa&b=South%20America&meetFrom=1980-10-25&meetTo=1980-10-25';
+        // Start a new document, not a hash-only navigation.
+        await p.goto(url+'#a=France&b=France');
+        await p.reload();
+        assert(await p.locator('#copy-view-link').isDisabled());
+        assert(await p.locator('#export').isDisabled());
+        await select('New Zealand');
+        assert(await p.locator('#copy-view-link').isEnabled());
+        await p.locator('#f-a').selectOption('');
+        assert(await p.locator('#copy-view-link').isDisabled());
+        assert(await p.locator('#export').isDisabled());
+        assert(!await visible('allopp') && !await visible('rivalry'));
+        assert.equal(hash(),'#b=New%20Zealand');
+        await p.reload();
+        assert.equal(await p.locator('#f-a').inputValue(),'');
+        assert.equal(await p.locator('#f-b').inputValue(),'New Zealand');
+        assert(await p.locator('#copy-view-link').isDisabled());
+        await p.locator('#f-a').selectOption('France');
+        assert(await p.locator('#copy-view-link').isEnabled());
+        assert(await p.locator('#export').isEnabled());
+        await p.locator('#swap').click();
+        const swapped=hash();
+        await p.reload();
+        assert.equal(hash(),swapped);
+        assert.equal(await p.locator('#f-a').inputValue(),'New Zealand');
+        assert.equal(await p.locator('#f-b').inputValue(),'France');
         await p.goto(url + range);
         await p.waitForFunction(() => !!window.__H2H);
         assert.equal(await p.locator('html').getAttribute('data-theme'),theme);
@@ -104,7 +129,7 @@ assert(site);
         await select('Wales');
         assert.equal(hash(),restored);
         assert.deepEqual(errors,[]);
-        console.log('PASS',width,theme,'date scope, download, comparison, same side and score basis');
+        console.log('PASS',width,theme,'direct load, clear, swap, date scope, download, comparison, same side and score basis');
       }
       await p.close();
     }

@@ -1224,9 +1224,9 @@ function teamOptions(placeholder) {
 function refresh() {
   // Every opponent covers all dates. Only a deliberate Compare eras
   // selection keeps separate windows for the next comparison.
-  if (S.a && !S.b) {
+  if (!S.a || !S.b) {
     S.meetFrom = S.meetTo = '';
-    if (S.mode !== 'compare' || invalidEra('a') || invalidEra('b')) {
+    if (!S.a || S.mode !== 'compare' || invalidEra('a') || invalidEra('b')) {
       S.mode = 'meetings';
       S.aFrom = S.aTo = S.bFrom = S.bTo = '';
       S.sameDates = false;
@@ -1257,8 +1257,10 @@ function refresh() {
     showCoverage([]);
     showReviews([]);
     document.getElementById("rivalry").hidden = true;
-    document.getElementById("allopp").hidden = false;
     document.getElementById("allopp").hidden = true;
+    document.getElementById("export").disabled = true;
+    meetList = [];
+    oppRows = [];
     document.getElementById("opp-title").textContent = "Pick a team";
     document.getElementById("opp-sub").textContent =
       "Choose a team above to see its record against every opponent, then a " +
@@ -1268,6 +1270,8 @@ function refresh() {
     var unit = document.getElementById("oppcount-unit");
     if (unit) unit.textContent = "opponents";
     document.getElementById("opphead").innerHTML = "";
+    clearShareFeedback();
+    writeHash();
   }
 }
 
@@ -1301,12 +1305,12 @@ function writeHash() {
   // Keep the last usable link while editing the active date range.
   var invalid = sameTeamMeeting() || !!(S.a && S.b && (S.mode === 'compare' ? ['a','b'].some(invalidEra) : invalidMeetings()));
   var copy = document.getElementById('copy-view-link');
-  if (copy) copy.disabled = invalid;
+  if (copy) copy.disabled = !S.a || invalid;
   if (invalid) {
     clearShareFeedback();
     return;
   }
-  var p = dateSettings();
+  var p = S.a ? dateSettings() : [];
   if (S.a) p.push("a=" + encodeURIComponent(S.a));
   if (S.b) p.push("b=" + encodeURIComponent(S.b));
   if (S.a && !S.b) {
@@ -1506,7 +1510,7 @@ function init() {
 }
 
 function exportCSV() {
-  if (sameTeamMeeting()) return;
+  if (!S.a || sameTeamMeeting()) return;
   var q = window.RUGBY_CSV.quote;
   var out = [];
   if(S.mode==="compare"&&S.a&&S.b){
@@ -1579,6 +1583,13 @@ window.__H2H = {
     });
   }
 };
+
+// The deferred share script installs Copy after this tool has rendered.
+// Synchronise its initial state even when no selection event has fired.
+document.addEventListener('DOMContentLoaded', function () {
+  var copy = document.getElementById('copy-view-link');
+  if (copy) copy.disabled = document.getElementById('export').disabled;
+}, { once: true });
 
 init();
 
