@@ -367,6 +367,36 @@ const { pathToFileURL } = require('node:url');
     assert.deepEqual(cup.errors, []);
     await cup.close();
   }
+  // Reach the saved selection through normal keyboard traversal after a reload.
+  const landscape = await page('index', '#comp=2025%20Bledisloe%20Cup', true);
+  await landscape.setViewportSize({ width: 844, height: 390 });
+  await landscape.reload();
+  await landscape.waitForFunction(() => window.__ARCHIVE?.stats().played === 2);
+  await landscape.evaluate(() => document.fonts.ready);
+  const checkRing = async (selector) => {
+    const button = landscape.locator(selector);
+    assert(await button.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      const outside = Math.max(0, parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset));
+      const mid = rect.left + rect.width / 2;
+      return el === document.activeElement && el.matches(':focus-visible') &&
+        rect.top >= outside && rect.bottom + outside <= innerHeight &&
+        [rect.top + 2, rect.bottom - 2].every(y => el.contains(document.elementFromPoint(mid, y)));
+    }), 'Focus ring clipped on ' + selector);
+  };
+  const filter = '#chipset [data-chip]';
+  for (let i = 0; i < 60; i++) {
+    await landscape.keyboard.press('Tab');
+    if (await landscape.evaluate(s => document.activeElement.matches(s), filter)) break;
+  }
+  await checkRing(filter);
+  await landscape.keyboard.press('Tab');
+  await checkRing('#chipclear');
+  await landscape.keyboard.press('Shift+Tab');
+  await checkRing(filter);
+  assert.deepEqual(landscape.errors, []);
+  await landscape.close();
   const missing = await page('404');
   assert(
     await missing

@@ -2326,6 +2326,11 @@ html body .segbtns button:focus-visible {
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
+/* Leave room for the focus ring when Tab scrolls a filter to the edge. */
+.chipbar button,
+.chipbar a {
+  scroll-margin-block: 10px;
+}
 .chipbar-label {
   font-size: 12px;
   text-transform: uppercase;
