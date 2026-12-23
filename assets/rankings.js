@@ -817,6 +817,16 @@ function milestoneTarget(date) {
   }
   return matchDay;
 }
+// Identify the match in both the live status and the CSV Step field.
+// The official timeline includes fixtures that do not change ratings.
+function matchStepResult(index) {
+  var row = matchSteps(S.source)[index], m = M[row];
+  var text = nameAt(m[1], m[0]) + ' ' + m[3] + '–' + m[4] + ' ' + nameAt(m[2], m[0]);
+  if (awardedResults.has(m)) text += ' · Awarded without play';
+  if (uncertainDates.has(row)) text += ' · Date uncertain';
+  if (recentReviews.has(m)) text += ' · Under review';
+  return text;
+}
 function syncTimeline(index){
   if(selectedMilestone&&(selectedMilestone.target!==S.day||selectedMilestone.source!==S.source))selectedMilestone=null;
   var milestone=JUMPS.find(function(j){return j[1]===(selectedMilestone?selectedMilestone.date:dayToISO(S.day));}),note=document.getElementById('milestone-note');
@@ -857,7 +867,7 @@ function syncTimeline(index){
       status = official ? 'No archive matches on this date' : 'No counted matches on this date';
       if (between) status += ' · Last matchday: ' + shortDate(days[index]);
     } else {
-      status = S.unit === 'match' ? 'After match ' + (index - first + 1) + ' of ' + n + ' · archive order' : 'After the matchday';
+      status = S.unit === 'match' ? 'After match ' + (index - first + 1) + ' of ' + n + ' · ' + matchStepResult(index) + ' · archive order' : 'After the matchday';
     }
     status += (official ? ' · Published ratings may stay unchanged' : '') + ' · 1× = 5 seconds per step';
   }
