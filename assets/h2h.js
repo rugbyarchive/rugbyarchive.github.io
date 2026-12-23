@@ -85,7 +85,7 @@ function toggleDates(join) {
 }
 function initComparison(){
   var block=document.createElement('section');block.id='era-comparison-controls';block.hidden=true;
-  block.innerHTML='<div class="segbtns" id="comparison-mode" role="group" aria-label="Comparison mode"><button type="button" data-mode="meetings">Their meetings</button><button type="button" data-mode="compare">Compare eras</button></div><div id="comparison-dates" hidden><span class="vh" id="era-status" role="status" aria-live="polite" aria-atomic="true"></span><div class="era-date-grid">'+['a','b'].map(function(side){return '<fieldset><legend id="era-'+side+'-name"></legend><label>From<input type="date" id="'+side+'From"></label><label>To<input type="date" id="'+side+'To"></label></fieldset>';}).join('')+'</div><div class="era-options"><label><input type="checkbox" id="sameDates"> Use the same dates</label><label><input type="checkbox" id="testsOnly" checked> Full internationals only</label></div></div>';
+  block.innerHTML='<div class="segbtns" id="comparison-mode" role="group" aria-label="Comparison mode"><button type="button" data-mode="meetings">Their meetings</button><button type="button" data-mode="compare">Compare eras</button></div><div id="comparison-dates" hidden><span class="vh" id="era-status" role="status" aria-live="polite" aria-atomic="true"></span><div class="era-date-grid">'+['a','b'].map(function(side){return '<fieldset><legend id="era-'+side+'-name"></legend><label>From<input type="date" id="'+side+'From"></label><label>To<input type="date" id="'+side+'To"></label></fieldset>';}).join('')+'</div><div class="era-options"><label><input type="checkbox" id="sameDates"> Use the same dates</label><label><input type="checkbox" id="testsOnly" checked> Full internationals only</label><button type="button" class="ghostbtn" id="era-all-dates">All dates for each team</button></div></div>';
   document.querySelector('.pickbar').after(block);
   var prompt = document.createElement('p');
   prompt.id = 'meeting-team-note';
@@ -98,12 +98,48 @@ function initComparison(){
   document.getElementById('meet-all-dates').addEventListener('click',function(){S.meetFrom=S.meetTo='';refresh();writeHash();});
   var content=document.createElement('section');content.id='era-comparison';content.hidden=true;block.after(content);
   block.addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(!b)return;S.mode=b.dataset.mode;refresh();writeHash();});
-  ['aFrom','aTo','bFrom','bTo','sameDates','testsOnly'].forEach(function(k){document.getElementById(k).addEventListener('change',function(){if(k==='sameDates')toggleDates(this.checked);S[k]=this.type==='checkbox'?this.checked:this.value;refresh();writeHash();});});
+  document.getElementById('era-all-dates').addEventListener('click', function () {
+    independentWindow = null;
+    S.sameDates = false;
+    S.aFrom = S.aTo = S.bFrom = S.bTo = '';
+    refresh();
+  });
+  ['aFrom','aTo','bFrom','bTo','sameDates','testsOnly'].forEach(function (k) {
+    document.getElementById(k).addEventListener('change', function () {
+      if (k === 'sameDates') toggleDates(this.checked);
+      // Empty string requests an initial boundary. Null means a cleared input.
+      S[k] = this.type === 'checkbox' ? this.checked : (this.value || null);
+      refresh();
+    });
+  });
 }
 function sameTeamMeeting() {
   return S.mode === 'meetings' && !!S.a && S.a === S.b;
 }
 
+function teamDates(team) {
+  var ti = teamIndexOf(team);
+  if (ti < 0) return [];
+  return ROWS.filter(function (r) {
+    return r[F.home] === ti || r[F.away] === ti;
+  }).map(function (r) { return r[F.date]; }).sort();
+}
+function changeTeam(side, team) {
+  if (S[side] === team) return;
+  var dates = teamDates(S[side]);
+  // A full record belongs to the team. Keep deliberately limited eras.
+  if (!S.sameDates && dates.length &&
+      S[side + 'From'] === dates[0] && S[side + 'To'] === dates[dates.length - 1]) {
+    S[side + 'From'] = S[side + 'To'] = '';
+  }
+  if (side === 'a') {
+    S.find = '';
+    document.getElementById('opp-find').value = '';
+    document.getElementById('oppwrap').scrollTop = 0;
+  }
+  S[side] = team;
+  refresh();
+}
 function syncComparison(){
   var both=teamIndexOf(S.a)>=0&&teamIndexOf(S.b)>=0,active=both&&S.mode==='compare';
   document.getElementById('era-comparison-controls').hidden=!both;
@@ -124,12 +160,24 @@ function syncComparison(){
   document.querySelectorAll('[data-mode]').forEach(function(b){var on=b.dataset.mode===S.mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
   ['a','b'].forEach(function(side){
     document.getElementById('era-'+side+'-name').textContent=S[side]||'Team';
-    var ti=teamIndexOf(S[side]),dates=ROWS.filter(function(r){return r[F.home]===ti||r[F.away]===ti;}).map(function(r){return r[F.date];}).sort();
-    ['From','To'].forEach(function(end){var k=side+end;if(!S[k])S[k]=dates.length?dates[end==='From'?0:dates.length-1]:'';});
+    var dates = teamDates(S[side]);
+    ['From','To'].forEach(function(end){var k=side+end;if(S[k]==='' || (!active && S[k]===null))S[k]=dates.length?dates[end==='From'?0:dates.length-1]:'';});
   });
   if (independentWindow && (!S.sameDates || independentWindow.a !== S.a || independentWindow.b !== S.b)) independentWindow = null;
   if(S.sameDates){S.bFrom=S.aFrom;S.bTo=S.aTo;}
-  ['aFrom','aTo','bFrom','bTo'].forEach(function(k){var el=document.getElementById(k);el.value=S[k];el.disabled=S.sameDates&&k[0]==='b';});
+  ['aFrom','aTo','bFrom','bTo'].forEach(function (k) {
+    var el = document.getElementById(k);
+    el.value = S[k] || '';
+    el.disabled = S.sameDates && k[0] === 'b';
+    var reversed = S[k[0]+'From'] && S[k[0]+'To'] && invalidEra(k[0]);
+    if (active && !el.disabled && (!S[k] || reversed)) {
+      el.setAttribute('aria-invalid', 'true');
+      el.setAttribute('aria-describedby', 'era-status');
+    } else {
+      el.removeAttribute('aria-invalid');
+      el.removeAttribute('aria-describedby');
+    }
+  });
   ['sameDates','testsOnly'].forEach(function(k){document.getElementById(k).checked=S[k];});
 }
 var reviewRules = window.RUGBY_MATCH_REVIEWS.bind(D, F, homeName, awayName);
@@ -297,6 +345,9 @@ function renderComparison(){
   var target=document.getElementById('era-comparison');
   if (['a', 'b'].some(invalidEra)) {
     var problem = 'Choose a valid From and To date for each team. From must be on or before To.';
+    if (!S.aFrom || !S.aTo || !S.bFrom || !S.bTo) {
+      problem = 'Enter both dates for each team or choose “All dates for each team”.';
+    }
     target.textContent = problem;
     comparisonRows = [];
     showCoverage([]);
@@ -1396,10 +1447,10 @@ function init() {
   }
 
   document.getElementById("f-a").addEventListener("change", function () {
-    S.a = this.value; refresh();
+    changeTeam('a', this.value);
   });
   document.getElementById("f-b").addEventListener("change", function () {
-    S.b = this.value; refresh();
+    changeTeam('b', this.value);
   });
   document.getElementById("swap").addEventListener("click", function () {
     var t = S.a; S.a = S.b; S.b = t; ["From","To"].forEach(function(k){var d=S["a"+k];S["a"+k]=S["b"+k];S["b"+k]=d;}); syncControls(); refresh();
