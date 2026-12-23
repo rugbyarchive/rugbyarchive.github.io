@@ -69,19 +69,38 @@ var S = { a: "", b: "", basis: "played", era: null, find: "", mode:"meetings", m
 
 
 var comparisonRows=[];
-// Keep the second team's independent window on this history entry only.
-// Shared links and downloads describe the dates actually being compared.
+// The independent period belongs to one team in this history entry.
+// Share links and CSV files only describe the currently visible periods.
 var independentWindow = null;
+function rememberSecondPeriod() {
+  independentWindow = invalidEra('b') ? null :
+    {a:S.a, b:S.b, side:'b', from:S.bFrom, to:S.bTo};
+}
 function toggleDates(join) {
   if (join) {
-    independentWindow = invalidEra('b') ? null : {a:S.a, b:S.b, from:S.bFrom, to:S.bTo};
+    rememberSecondPeriod();
     return;
   }
   if (independentWindow && independentWindow.a === S.a && independentWindow.b === S.b) {
-    S.bFrom = independentWindow.from;
-    S.bTo = independentWindow.to;
+    var side = independentWindow.side;
+    S[side + 'From'] = independentWindow.from;
+    S[side + 'To'] = independentWindow.to;
   }
   independentWindow = null;
+}
+function swapTeams() {
+  ['','From','To'].forEach(function (key) {
+    var value = S['a' + key];
+    S['a' + key] = S['b' + key];
+    S['b' + key] = value;
+  });
+  if (S.sameDates && independentWindow) {
+    independentWindow.a = S.a;
+    independentWindow.b = S.b;
+    independentWindow.side = independentWindow.side === 'a' ? 'b' : 'a';
+  }
+  syncControls();
+  refresh();
 }
 function initComparison(){
   var block=document.createElement('section');block.id='era-comparison-controls';block.hidden=true;
@@ -107,6 +126,10 @@ function initComparison(){
   ['aFrom','aTo','bFrom','bTo','sameDates','testsOnly'].forEach(function (k) {
     document.getElementById(k).addEventListener('change', function () {
       if (k === 'sameDates') toggleDates(this.checked);
+      // After a swap, an explicit edit replaces the new first team's period.
+      // Preserve the second team's current dates for when the link is removed.
+      if (S.sameDates && independentWindow && independentWindow.side === 'a' &&
+          (k === 'aFrom' || k === 'aTo')) rememberSecondPeriod();
       // Empty string requests an initial boundary. Null means a cleared input.
       S[k] = this.type === 'checkbox' ? this.checked : (this.value || null);
       refresh();
@@ -1371,9 +1394,14 @@ function writeHash() {
   }
   if (S.basis === "restated") p.push("era=" + S.era);
   var h = p.length ? "#" + p.join("&") : "";
-  if (location.hash !== h || (!h && location.href.endsWith("#"))) {
+  // Swapping two eras of the same team can leave the URL unchanged.
+  var saved = history.state && history.state.eraWindow;
+  var pending = S.sameDates ? independentWindow : null;
+  var periodChanged = pending && (!saved || saved.side !== pending.side ||
+    saved.from !== pending.from || saved.to !== pending.to);
+  if (location.hash !== h || (!h && location.href.endsWith("#")) || periodChanged) {
     clearShareFeedback();
-    history.replaceState(S.sameDates && independentWindow ? {eraWindow:independentWindow} : null, "", location.pathname + location.search + h);
+    history.replaceState(pending ? {eraWindow:pending} : null, "", location.pathname + location.search + h);
   }
 }
 
@@ -1398,7 +1426,8 @@ function readHash() {
   var saved = history.state && history.state.eraWindow;
   independentWindow = S.sameDates && saved && saved.a === S.a && saved.b === S.b &&
     typeof saved.from === 'string' && typeof saved.to === 'string' &&
-    L.date(saved.from) && L.date(saved.to) && saved.from <= saved.to ? saved : null;
+    L.date(saved.from) && L.date(saved.to) && saved.from <= saved.to ?
+    {a:S.a, b:S.b, side:saved.side === 'a' ? 'a' : 'b', from:saved.from, to:saved.to} : null;
   return true;
 }
 
@@ -1452,9 +1481,7 @@ function init() {
   document.getElementById("f-b").addEventListener("change", function () {
     changeTeam('b', this.value);
   });
-  document.getElementById("swap").addEventListener("click", function () {
-    var t = S.a; S.a = S.b; S.b = t; ["From","To"].forEach(function(k){var d=S["a"+k];S["a"+k]=S["b"+k];S["b"+k]=d;}); syncControls(); refresh();
-  });
+  document.getElementById("swap").addEventListener("click", swapTeams);
   document.getElementById("f-basis").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     S.basis = b.dataset.v; syncControls(); refresh();
