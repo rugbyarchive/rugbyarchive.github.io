@@ -154,7 +154,8 @@
       window.__MOBILE_MATCH_OPEN=function(i){
         var detail=window.__ARCHIVE.matchDetail(i);if(!detail)return;
         if(!panel.open)position={table:$('#tablewrap').scrollTop,x:scrollX,y:scrollY};
-        back.textContent=history.state?.chartVisit===detail.id?'Back to charts':'Back to matches';
+        back.textContent=history.state?.statsVisit===detail.id?'Back to stats':
+          history.state?.chartVisit===detail.id?'Back to charts':'Back to matches';
         activeRow=i;panelTitle.textContent=detail.title;panelDate.textContent=detail.date;
         content.innerHTML=detail.html;content.querySelector('.drawer').removeAttribute('id');content.scrollTop=0;
         document.body.classList.add('mobile-modal-open');if(!panel.open)panel.showModal();back.focus({preventScroll:true});
@@ -190,6 +191,8 @@
       // the comparison dialog that Back restored for the previous entry.
       var comparisonURL;
       on(window,'popstate',function(event){
+        var review=event.state?.reviewReturn;
+        if(review?.insight && review.url===location.href)closeMatch(false);
         var saved=event.state?.archiveReturn;
         var comparing=saved?.kind==='comparison' && saved.url===location.href;
         if(!comparing && comparisonURL===location.href && window.__ARCHIVE.linkedRow()<0)closeMatch(false);

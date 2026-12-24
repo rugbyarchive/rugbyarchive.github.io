@@ -1090,7 +1090,8 @@ function rowHTML(i, k) {
       esc(an) + " on " + rowDate(r[F.date]) +
       (unplayedAward(r) ? ". Awarded without play" : "") +
       (review ? '. ' + esc(review.title) : '') +
-      (isOpen && history.state?.chartVisit === r[F.match_id] ? '. Return to charts' : '') + '">' +
+      (isOpen && history.state?.chartVisit === r[F.match_id] ? '. Return to charts' :
+       isOpen && history.state?.statsVisit === r[F.match_id] ? '. Return to stats' : '') + '">' +
       '<span aria-hidden="true">' + (isOpen ? "−" : "+") + "</span></button></div>";
 
   if (OPT.rank) {
@@ -1837,7 +1838,7 @@ function renderTable() {
 function dismissMatchLink(i) {
   var id = matchFromHash();
   if (id === null || i < 0 || rowForExcel(id) !== i) return;
-  if (history.state?.chartVisit === id) {
+  if (history.state?.chartVisit === id || history.state?.statsVisit === id) {
     history.back();
     return;
   }
@@ -2022,7 +2023,8 @@ document.addEventListener('click', event => {
   const link = event.target.closest?.('a[href]');
   if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
   const box = link.closest('.chart-reviews');
-  if (!box) {
+  const insight = window.RugbyInsights.remember(link);
+  if (!box && !insight) {
     const savedReport = rememberReturn(link);
     if (savedReport || !link.matches('.report-link')) return;
     const filters = location.hash.slice(1).split('&').filter(p => p && !p.startsWith('match='));
@@ -2043,12 +2045,13 @@ document.addEventListener('click', event => {
   const destination = new URL(location.href);
   destination.hash = [...filters, link.hash.slice(1)].join('&');
   const reviewReturn = {
-    chart: window.FilterCharts.chartState(), box: box.id, source: link.href,
+    chart: box ? window.FilterCharts.chartState() : null, box: box?.id, insight, source: link.href,
     url: location.href, destination: destination.href, wasOpen: !!open[index]
   };
   try {
     history.replaceState({ ...history.state, reviewReturn }, '');
-    history.pushState({ chartVisit: id, sameChartURL: destination.href === location.href }, '', destination.href);
+    const visit = insight ? { statsVisit: id } : { chartVisit: id };
+    history.pushState({ ...visit, sameReviewURL: destination.href === location.href }, '', destination.href);
   } catch { return; } // Keep native link behaviour when history is unavailable.
   event.preventDefault();
   openLinkedMatch();
@@ -3614,15 +3617,23 @@ function readHash(raw) {
   Object.assign(S,LINK_DEFAULTS,{dows:[]},patch);return true;
 }
 
-function restoreChartReview(saved) {
+function restoreReview(saved) {
   const box = document.getElementById(saved.box);
-  if (!box?.matches('.chart-reviews')) return;
+  if (!saved.insight && !box?.matches('.chart-reviews')) return;
   const index = rowForExcel(matchFromHash(new URL(saved.source).hash));
   if (!saved.wasOpen && open[index]) toggleRow(index, false);
-  window.FilterCharts.restoreChart(saved.chart);
-  const link = Array.from(box.querySelectorAll('a')).find(a => a.href === saved.source);
-  if (!link || box.hidden) return;
-  box.open = true;
+  if (saved.insight && saved.wasOpen && !open[index] && !window.__MOBILE_MATCH_OPEN &&
+      index >= 0 && view.includes(index)) toggleRow(index, true);
+  let link;
+  if (saved.insight) {
+    link = window.RugbyInsights.restore(saved.insight, saved.source);
+    if (!link) return;
+  } else {
+    window.FilterCharts.restoreChart(saved.chart);
+    link = Array.from(box.querySelectorAll('a')).find(a => a.href === saved.source);
+    if (!link || box.hidden) return;
+    box.open = true;
+  }
   requestAnimationFrame(() => {
     if (location.href !== saved.url || !link.getClientRects().length) return;
     link.focus({preventScroll:true});
@@ -3654,8 +3665,9 @@ window.addEventListener('popstate', event => {
     return;
   }
   const saved = event.state?.reviewReturn;
-  if (saved?.url === location.href && saved.destination === saved.url) restoreChartReview(saved);
-  if (event.state?.sameChartURL && event.state.chartVisit === matchFromHash()) openLinkedMatch();
+  if (saved?.url === location.href && saved.destination === saved.url) restoreReview(saved);
+  if ((event.state?.sameReviewURL || event.state?.sameChartURL) &&
+      (event.state.chartVisit || event.state.statsVisit) === matchFromHash()) openLinkedMatch();
 });
 window.addEventListener("hashchange", function (event) {
   if (writingHash) return;
@@ -3705,8 +3717,10 @@ window.addEventListener("hashchange", function (event) {
   refresh();
   restoreFilterLayout();
   const review = history.state?.reviewReturn;
-  if (review?.url === location.href && review.destination === event.oldURL) {
-    restoreChartReview(review);
+  // A filter edit in the match view replaces its URL, but Back still
+  // belongs to the saved statistics link on this history entry.
+  if (review?.url === location.href && (review.insight || review.destination === event.oldURL)) {
+    restoreReview(review);
     return;
   }
   if (returning && saved.kind === 'comparison') {
@@ -3736,7 +3750,11 @@ window.addEventListener("hashchange", function (event) {
       if (link?.href !== saved.source || !link.getClientRects().length) return;
       if (saved.chart && (fromCoverage || saved.chart.mode === 'charts')) window.FilterCharts.restoreChart(saved.chart);
       link.focus({preventScroll:true});
-      link.scrollIntoView({block:'nearest',inline:'nearest'});
+      // Nearest-edge scrolling can round the last fraction of a pixel away.
+      // Leave room for the focus outline when returning to a coverage link.
+      const rect = link.getBoundingClientRect();
+      const atEdge = fromCoverage && (rect.top < 8 || rect.bottom > innerHeight - 8);
+      link.scrollIntoView({block:atEdge ? 'center' : 'nearest',inline:'nearest'});
     });
   }
 });

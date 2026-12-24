@@ -138,6 +138,8 @@ const path = require('node:path');
       'minimum-text',
       'chart-dates',
       'insight-dates',
+      'insight-return',
+      'insight-history',
       'narrow-chart-text',
       'mobile-meetings',
       'mobile-opponents',

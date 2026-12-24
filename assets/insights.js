@@ -3,7 +3,39 @@
   let source='archive', group='bands';
   const esc=window.RUGBY_SAFE.escape;
   function switches(attr,options,current,label){return '<div class="insight-switch" role="group" aria-label="'+label+'">'+options.map(([v,t])=>'<button type="button" '+attr+'="'+v+'" aria-pressed="'+(v===current)+'">'+t+'</button>').join('')+'</div>';}
-  window.RugbyInsights={render:function(D,view,team,analysis,filter,isAward,isDateUncertain){
+  // One match can occur in two different runs. Remember its position among
+  // links to the same match in this panel, not an index into the results.
+  function occurrences(box, href) {
+    return Array.from(box.querySelectorAll('a[href]')).filter(a => a.href === href);
+  }
+  function remember(link) {
+    const box = link.closest('#streak-explanation, #insight-content');
+    if (!box || !link.closest('.insight-scroll')) return null;
+    const scope = document.querySelector('[data-streak-scope][aria-pressed="true"]');
+    return { panel: box.id, occurrence: occurrences(box, link.href).indexOf(link),
+      source, group, scope: scope?.dataset.streakScope };
+  }
+  function restore(saved, href) {
+    const box = document.getElementById(saved.panel);
+    if (!box?.matches('#streak-explanation, #insight-content') || box.hidden) return null;
+    const select = (attr, value) => {
+      const button = Array.from(document.querySelectorAll('[' + attr + ']'))
+        .find(b => b.getAttribute(attr) === value);
+      if (button && button.getAttribute('aria-pressed') !== 'true') button.click();
+    };
+    select('data-insight-source', saved.source);
+    select('data-insight-group', saved.group);
+    select('data-streak-scope', saved.scope);
+    const link = occurrences(box, href)[saved.occurrence];
+    if (!link) return null;
+    const toggle = document.getElementById('statstoggle');
+    if (toggle?.getClientRects().length && !document.body.classList.contains('stats-open')) toggle.click();
+    for (let node = link; node; node = node.parentElement) {
+      if (node.tagName === 'DETAILS') node.open = true;
+    }
+    return link;
+  }
+  window.RugbyInsights={remember,restore,render:function(D,view,team,analysis,filter,isAward,isDateUncertain){
     const box=document.getElementById('rank-insights'),content=document.getElementById('insight-content'),streak=document.getElementById('streak-explanation');
     box.hidden=team<0;streak.hidden=team<0;if(team<0)return;
     const F=Object.fromEntries(D.fields.map((k,i)=>[k,i])),R=D.rows,L=D.lookups;
