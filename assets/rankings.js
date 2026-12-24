@@ -844,6 +844,8 @@ function matchStepResult(index) {
   if (recentReviews.has(m)) text += ' · Under review';
   return text;
 }
+// Keep the date and match context when the motion preference changes.
+var stepSummary = '';
 function syncTimeline(index){
   if(selectedMilestone&&(selectedMilestone.target!==S.day||selectedMilestone.source!==S.source))selectedMilestone=null;
   var milestone=JUMPS.find(function(j){return j[1]===(selectedMilestone?selectedMilestone.date:dayToISO(S.day));}),note=document.getElementById('milestone-note');
@@ -874,14 +876,11 @@ function syncTimeline(index){
   var snapshot = official && S.unit === 'snapshot';
   var between = !snapshot && index >= 0 && days[index] < S.day;
   var status;
-  var seconds = playbackInterval() / 1000;
-  var pace = ' · ' + S.speed + '× = ' + seconds + (seconds === 1 ? ' second' : ' seconds') +
-    (snapshot ? ' per update' : ' per step');
   if (calendarUnit()) {
     status = 'Calendar ' + S.unit.replace('calendar-', '') + ' steps · latest ratings available by this date' +
-      (official ? ' · published ratings may stay unchanged' : '') + pace;
+      (official ? ' · published ratings may stay unchanged' : '');
   } else if (snapshot) {
-    status = 'Latest changed snapshot: ' + (index >= 0 ? shortDate(days[index]) : 'none') + pace;
+    status = 'Latest changed snapshot: ' + (index >= 0 ? shortDate(days[index]) : 'none');
   } else {
     if (!n) {
       status = official ? 'No archive matches on this date' : 'No counted matches on this date';
@@ -889,9 +888,9 @@ function syncTimeline(index){
     } else {
       status = S.unit === 'match' ? 'After match ' + (index - first + 1) + ' of ' + n + ' · ' + matchStepResult(index) + ' · archive order' : 'After the matchday';
     }
-    status += (official ? ' · Published ratings may stay unchanged' : '') + pace;
+    status += (official ? ' · Published ratings may stay unchanged' : '');
   }
-  setText('step-status', status);
+  stepSummary = status;
   var previous = document.getElementById('previous'), next = document.getElementById('next');
   var focused = document.activeElement;
   // A matchday can contain several fixtures. Only match mode can go back within the day.
@@ -1410,14 +1409,25 @@ function syncPlayButton() {
   if (reducedMotion.matches) play.setAttribute('aria-describedby', 'motion-note');
   else play.removeAttribute('aria-describedby');
 }
+function playbackHint(steps) {
+  if (!steps) return '';
+  if (reducedMotion.matches) return ' · Manual stepping';
+  var snapshot = S.source === 'world' && S.unit === 'snapshot';
+  var seconds = playbackInterval() / 1000;
+  return ' · ' + S.speed + '× = ' + seconds + (seconds === 1 ? ' second' : ' seconds') +
+    (snapshot ? ' per update' : ' per step');
+}
 function syncPlaybackControls(steps) {
   var play = document.getElementById('play');
   var disabled = !steps || reducedMotion.matches;
   document.getElementById('motion-note').hidden = !reducedMotion.matches;
-  if (disabled && document.activeElement === play) {
+  var speed = document.getElementById('speed');
+  if (disabled && (document.activeElement === play || speed.contains(document.activeElement))) {
     document.getElementById('step-unit').focus();
   }
+  speed.hidden = disabled;
   play.disabled = disabled;
+  setText('step-status', stepSummary + playbackHint(steps));
   syncPlayButton();
 }
 reducedMotion.addEventListener('change', function () {
