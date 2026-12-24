@@ -1098,6 +1098,7 @@ function init() {
     return datebox.validity.valid && /^\d{4}-\d{2}-\d{2}$/.test(datebox.value);
   }
   function restoreDate() {
+    rankingLinkNotice('');
     datebox.value = dayToISO(S.day);
     datebox.setAttribute("aria-describedby", dateNotice.id);
     dateNotice.hidden = false;
@@ -1280,6 +1281,9 @@ function rankingLinkNotice(message){
 }
 function rankingMatchKey(m){return JSON.stringify([TEAMS[m[1]],TEAMS[m[2]],m[3],m[4]]);}
 function rejectRankingLink(message) {
+  // A rejected bookmark keeps the displayed day, superseding an unfinished edit.
+  clearDateNotice();
+  document.getElementById('datebox').value = dayToISO(S.day);
   // An earlier, slower World Rugby load must not replace a rejected link's
   // visible table later. Copy link must always describe the retained view.
   sourceRequest++;
