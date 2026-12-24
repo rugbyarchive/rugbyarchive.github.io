@@ -87,10 +87,12 @@
  .mobile-jumps button{width:100%}
  .mobile-table-hint{font-size:12px;color:var(--muted);margin:8px 14px}
  .mobile-team-search{display:flex;flex-direction:column;gap:5px;padding:10px 14px}
- .tmsteps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
- .tmsteps label{grid-column:1/-1;grid-row:2}
- .tmsteps #step-status{grid-column:1/-1}
- .tmsteps #previous{grid-column:1;grid-row:1}.tmsteps #next{grid-column:2;grid-row:1}
+ /* Let the two steps stack when large text no longer fits across the panel. */
+ .tmsteps{display:flex;flex-wrap:wrap;gap:8px}
+ .tmsteps label{order:1;flex:1 0 100%;min-width:0;flex-wrap:wrap}
+ .tmsteps select{min-width:0;max-width:100%}
+ .tmsteps #step-status{order:2;flex-basis:100%;min-width:0}
+ .tmsteps #previous,.tmsteps #next{flex:1 1 8em;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
  .sc>.rulebar>.rule.grow:empty{display:none}
  .sc>.rulebar{min-height:0;height:auto}
  .scbody{display:flex;flex-direction:column}
