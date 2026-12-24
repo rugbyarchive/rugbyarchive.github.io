@@ -58,6 +58,8 @@ const path = require('node:path');
       'match-link-notices',
       'date-provenance',
       'recorded-references',
+      'reference-press',
+      'reference-keys',
       'recorded-book-pages', 'additional-book-references', 'yearbook-reference-scopes', 'named-publisher-references', 'tour-bibliography', 'reference-descriptions',
       'recorded-web-links',
       'source-contexts',

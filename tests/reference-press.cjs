@@ -3,14 +3,16 @@ const assert = require('node:assert/strict');
 (async () => {
   const b = await chromium.launch({ channel: 'msedge', headless: true });
   const base = process.env.SITE_URL || 'http://127.0.0.1:8870/';
-  const report=[];
+  const report = [];
   try {
     for (const width of [1440, 390]) {
       const p = await b.newPage({ viewport: { width, height: 900 } });
       let requests = 0,
         fail = true;
       let resume;
-      const gate = new Promise(resolve => { resume = resolve; });
+      const gate = new Promise((resolve) => {
+        resume = resolve;
+      });
       await p.route('**/data/recorded-references.js*', async (route) => {
         if (!fail) await gate;
         requests++;
@@ -35,9 +37,9 @@ const assert = require('node:assert/strict');
       fail = false;
       await button.click();
       const copy = p.locator('.drawer:visible .copylink').first();
-      await copy.evaluate(el => {
-        el.scrollIntoView({block:'center'});
-        el.focus({preventScroll:true});
+      await copy.evaluate((el) => {
+        el.scrollIntoView({ block: 'center' });
+        el.focus({ preventScroll: true });
       });
       resume();
       await p
@@ -47,12 +49,20 @@ const assert = require('node:assert/strict');
         )
         .waitFor();
       assert.equal(await button.getAttribute('aria-expanded'), 'true');
-      assert(await copy.evaluate(el => {
-        const r = el.getBoundingClientRect();
-        const box = el.closest('.mobile-match-content, #tablewrap').getBoundingClientRect();
-        return document.activeElement === el && r.top >= Math.max(0, box.top)-1 &&
-          r.bottom <= Math.min(innerHeight, box.bottom)+1;
-      }), 'The focused copy button must remain visible after references load');
+      assert(
+        await copy.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const box = el
+            .closest('.mobile-match-content, #tablewrap')
+            .getBoundingClientRect();
+          return (
+            document.activeElement === el &&
+            r.top >= Math.max(0, box.top) - 1 &&
+            r.bottom <= Math.min(innerHeight, box.bottom) + 1
+          );
+        }),
+        'The focused copy button must remain visible after references load',
+      );
       const output = button.locator('xpath=following-sibling::div');
       assert.match(await output.innerText(), /have not been rechecked/);
       if (process.env.EVIDENCE_DIR)
@@ -72,57 +82,109 @@ const assert = require('node:assert/strict');
         );
       }
       for (const motion of ['event', 'pixel', 'still', 'drag']) {
-        await button.evaluate(el=>el.scrollIntoView({block:'center'}));
-        await p.evaluate(()=>new Promise(end=>requestAnimationFrame(()=>requestAnimationFrame(end))));
-        await button.waitFor({state:'visible'});
-        const box=await button.evaluate(el=>el.getBoundingClientRect().toJSON());
+        await button.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await p.evaluate(
+          () =>
+            new Promise((end) =>
+              requestAnimationFrame(() => requestAnimationFrame(end)),
+            ),
+        );
+        await button.waitFor({ state: 'visible' });
+        const box = await button.evaluate((el) =>
+          el.getBoundingClientRect().toJSON(),
+        );
         assert(box.width && box.height);
-        const x=box.x+box.width/2,y=box.y+box.height/2;
-        await p.mouse.move(x,y);
+        const x = box.x + box.width / 2,
+          y = box.y + box.height / 2;
+        await p.mouse.move(x, y);
         await p.mouse.down();
-        const isTarget=await button.evaluate((el,point)=>{
-          window._pressEl=el;
-          return document.elementFromPoint(point.x,point.y)===el;
-        },{x,y});
+        const isTarget = await button.evaluate(
+          (el, point) => {
+            window._pressEl = el;
+            return document.elementFromPoint(point.x, point.y) === el;
+          },
+          { x, y },
+        );
         assert(isTarget);
-        await p.evaluate(async motion=>{
-          const panel=document.querySelector('#tablewrap');
-          if(motion==='event')panel.dispatchEvent(new Event('scroll'));
-          if(motion==='pixel'||motion==='drag')panel.scrollTop+=panel.scrollTop>0?-1:1;
-          await new Promise(end=>requestAnimationFrame(()=>requestAnimationFrame(end)));
-        },motion);
-        const state=await button.evaluate((el,point)=>({same:el===window._pressEl,under:el===document.elementFromPoint(point.x,point.y)}),{x,y});
-        if(motion==='drag')await p.mouse.move(x,y+70);
+        await p.evaluate(async (motion) => {
+          const panel = document.querySelector('#tablewrap');
+          if (motion === 'event') panel.dispatchEvent(new Event('scroll'));
+          if (motion === 'pixel' || motion === 'drag')
+            panel.scrollTop += panel.scrollTop > 0 ? -1 : 1;
+          await new Promise((end) =>
+            requestAnimationFrame(() => requestAnimationFrame(end)),
+          );
+        }, motion);
+        const state = await button.evaluate(
+          (el, point) => ({
+            same: el === window._pressEl,
+            under: el === document.elementFromPoint(point.x, point.y),
+          }),
+          { x, y },
+        );
+        if (motion === 'drag') await p.mouse.move(x, y + 70);
         await p.mouse.up();
-        await p.evaluate(()=>new Promise(end=>requestAnimationFrame(()=>requestAnimationFrame(end))));
-        const expanded=await button.getAttribute('aria-expanded');
-        report.push({width,motion,...state,expanded});
-        assert(state.under && state.same,JSON.stringify(report.at(-1)));
-        assert.equal(expanded,motion==='drag'?'true':'false');
-        if(expanded==='false')await button.click();
+        await p.evaluate(
+          () =>
+            new Promise((end) =>
+              requestAnimationFrame(() => requestAnimationFrame(end)),
+            ),
+        );
+        const expanded = await button.getAttribute('aria-expanded');
+        report.push({ width, motion, ...state, expanded });
+        assert(state.under && state.same, JSON.stringify(report.at(-1)));
+        assert.equal(expanded, motion === 'drag' ? 'true' : 'false');
+        if (expanded === 'false') await button.click();
       }
-      if (width>700) {
+      if (width > 700) {
         // A deliberate long scroll still needs the next rows while held.
-        await button.evaluate(el=>el.scrollIntoView({block:'center'}));
-        await p.evaluate(()=>new Promise(end=>requestAnimationFrame(()=>requestAnimationFrame(end))));
-        await button.waitFor({state:'visible'});
-        const box=await button.evaluate(el=>el.getBoundingClientRect().toJSON());
+        await button.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await p.evaluate(
+          () =>
+            new Promise((end) =>
+              requestAnimationFrame(() => requestAnimationFrame(end)),
+            ),
+        );
+        await button.waitFor({ state: 'visible' });
+        const box = await button.evaluate((el) =>
+          el.getBoundingClientRect().toJSON(),
+        );
         assert(box.width && box.height);
-        await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
+        await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
         await p.mouse.down();
-        await button.evaluate(el=>{window._pressEl=el});
-        await p.locator('#tablewrap').evaluate(w=>{if(w.scrollTop<200)throw Error('Test requires an older match');w.scrollTop=0});
-        await p.waitForFunction(()=>[...document.querySelectorAll('#tablewrap .trow')].some(el=>{
-          const r=el.getBoundingClientRect(),w=document.getElementById('tablewrap').getBoundingClientRect();
-          return r.bottom>w.top && r.top<w.bottom && /2026/.test(el.textContent) && !window._pressEl.isConnected;
-        }));
+        await button.evaluate((el) => {
+          window._pressEl = el;
+        });
+        await p.locator('#tablewrap').evaluate((w) => {
+          if (w.scrollTop < 200) throw Error('Test requires an older match');
+          w.scrollTop = 0;
+        });
+        await p.waitForFunction(() =>
+          [...document.querySelectorAll('#tablewrap .trow')].some((el) => {
+            const r = el.getBoundingClientRect(),
+              w = document.getElementById('tablewrap').getBoundingClientRect();
+            return (
+              r.bottom > w.top &&
+              r.top < w.bottom &&
+              /2026/.test(el.textContent) &&
+              !window._pressEl.isConnected
+            );
+          }),
+        );
         await p.mouse.up();
       }
       await p.close();
     }
     console.log(report);
   } finally {
-    if(process.env.PRESS_PROOF) require('node:fs').writeFileSync(process.env.PRESS_PROOF,JSON.stringify(report,null,2));
+    if (process.env.PRESS_PROOF)
+      require('node:fs').writeFileSync(
+        process.env.PRESS_PROOF,
+        JSON.stringify(report, null, 2),
+      );
     await b.close();
   }
-})().catch(e=>{console.error(e);process.exitCode=1});
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

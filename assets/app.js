@@ -3015,11 +3015,11 @@ function init() {
     tablePress = null;
     paint();
   }
-  function endTablePress(e) {
-    if (!tablePress || (e.type !== 'blur' && e.pointerId !== tablePress.id)) return;
+  function finishTablePress() {
+    if (!tablePress) return;
     var pending = tablePress.pending;
     tablePress = null;
-    // The browser dispatches click after pointerup. Never synthesise a click.
+    // Keep the native click that follows pointerup or Space keyup.
     if (pending) requestAnimationFrame(paintOnScroll);
   }
   bodyEl.addEventListener('pointerdown', function (e) {
@@ -3028,9 +3028,26 @@ function init() {
     if (control) tablePress = { control: control, id: e.pointerId,
       top: wrap.scrollTop, left: wrap.scrollLeft, pending: false };
   }, true);
+  function endTablePress(e) {
+    if (tablePress && e.pointerId === tablePress.id) finishTablePress();
+  }
   window.addEventListener('pointerup', endTablePress, true);
   window.addEventListener('pointercancel', endTablePress, true);
-  window.addEventListener('blur', endTablePress);
+  bodyEl.addEventListener('keydown', function (e) {
+    if (e.key !== ' ' || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+    var control = e.target.closest('button:enabled');
+    if (control) tablePress = { control: control, id: 'Space',
+      top: wrap.scrollTop, left: wrap.scrollLeft, pending: false };
+  }, true);
+  window.addEventListener('keyup', function (e) {
+    if (e.key === ' ' && tablePress && tablePress.id === 'Space') finishTablePress();
+  }, true);
+  bodyEl.addEventListener('focusout', function (e) {
+    if (tablePress && tablePress.id === 'Space' && e.target === tablePress.control) {
+      finishTablePress();
+    }
+  }, true);
+  window.addEventListener('blur', finishTablePress);
   wrap.addEventListener('scroll', paintOnScroll, { passive: true });
   // Headings move with the rows, but sit outside the scroll container.
   // Reveal the focused control by moving the rows and heading together.
