@@ -3437,6 +3437,8 @@ function readHash(raw) {
   var oldGround = 'Kalevi Keskstaadion';
   var oldCity = 'Yverdon', oldSwissGround = 'Stade Yverdon';
   var previousGrounds = [
+    {from:'Kai Tak Sports Park', to:'Kai Tak Stadium',
+     note:'Hong Kong played Japan XV at Kai Tak Stadium in October 2025. This search now uses the main stadium and excludes the separate youth ground.'},
     {from:'Incheon Namdong Asiad Rugby Field', to:'Namdong Asiad Rugby Stadium',
      note:'This search now uses the common name Namdong Asiad Rugby Stadium for all matches at the ground.'},
     {from:'Incheon Munhak Stadium', to:'Namdong Asiad Rugby Stadium',

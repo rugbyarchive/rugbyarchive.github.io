@@ -152,6 +152,7 @@ const { pathToFileURL } = require('node:url');
   assert.equal(await p.locator('#link-notice').isVisible(), false);
   await hash(p, 'team=France');
   for (const [oldName, newName, opponent, city, minimum, explanation] of [
+    ['Kai Tak Sports Park', 'Kai Tak Stadium', 'Japan XV', 'Hong Kong', 1, /main stadium/],
     ['Incheon Namdong Asiad Rugby Field', 'Namdong Asiad Rugby Stadium', 'UAE', 'Incheon', 6, /Namdong/],
     ['Incheon Munhak Stadium', 'Namdong Asiad Rugby Stadium', 'UAE', 'Incheon', 6, /Namdong/],
     ['Sepp-Doll- Stadion', 'Sepp-Doll-Stadion', 'Slovenia', 'Krems an der Donau', 3, /spacing/],
