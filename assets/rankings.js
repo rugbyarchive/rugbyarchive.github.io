@@ -1163,6 +1163,7 @@ function init() {
     if (!open) stop();
   });
   phoneTimeline.addEventListener('change', function () {
+    syncMotionNote();
     if (phoneTimeline.matches && travel.getAttribute('aria-expanded') !== 'true') {
       stop();
       // Browsers may move focus to body before the media-query event fires.
@@ -1391,11 +1392,20 @@ function setTimeTravelOpen(open) {
   document.querySelector('.timebar').classList.toggle('time-travel-open', open);
   button.setAttribute('aria-expanded', String(open));
   button.querySelector('span').textContent = open ? 'Collapse' : 'Expand';
+  syncMotionNote();
 }
 var timer = null;
 var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 // Hidden elements referenced via aria-describedby still supply descriptions.
 // Use the motion guidance only while the preference actually disables playback.
+var expandedMotionNote = document.getElementById('motion-note').textContent.trim().replace(/\s+/g, ' ');
+function syncMotionNote() {
+  var compact = phoneTimeline.matches && document.getElementById('time-travel-toggle').getAttribute('aria-expanded') !== 'true';
+  document.getElementById('motion-note').hidden = !reducedMotion.matches;
+  setText('motion-note', compact
+    ? 'Reduced motion is enabled. Expand Time travel to choose a date or step through the rankings.'
+    : expandedMotionNote);
+}
 function syncPlayButton() {
   var play = document.getElementById('play');
   var running = timer !== null;
@@ -1420,7 +1430,7 @@ function playbackHint(steps) {
 function syncPlaybackControls(steps) {
   var play = document.getElementById('play');
   var disabled = !steps || reducedMotion.matches;
-  document.getElementById('motion-note').hidden = !reducedMotion.matches;
+  syncMotionNote();
   var speed = document.getElementById('speed');
   if (disabled && (document.activeElement === play || speed.contains(document.activeElement))) {
     document.getElementById('step-unit').focus();
