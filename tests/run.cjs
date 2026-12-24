@@ -137,6 +137,7 @@ const path = require('node:path');
       'badge-readability',
       'minimum-text',
       'chart-dates',
+      'insight-dates',
       'narrow-chart-text',
       'mobile-meetings',
       'mobile-opponents',

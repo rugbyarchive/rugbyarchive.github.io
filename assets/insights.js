@@ -3,7 +3,7 @@
   let source='archive', group='bands';
   const esc=window.RUGBY_SAFE.escape;
   function switches(attr,options,current,label){return '<div class="insight-switch" role="group" aria-label="'+label+'">'+options.map(([v,t])=>'<button type="button" '+attr+'="'+v+'" aria-pressed="'+(v===current)+'">'+t+'</button>').join('')+'</div>';}
-  window.RugbyInsights={render:function(D,view,team,analysis,filter,isAward){
+  window.RugbyInsights={render:function(D,view,team,analysis,filter,isAward,isDateUncertain){
     const box=document.getElementById('rank-insights'),content=document.getElementById('insight-content'),streak=document.getElementById('streak-explanation');
     box.hidden=team<0;streak.hidden=team<0;if(team<0)return;
     const F=Object.fromEntries(D.fields.map((k,i)=>[k,i])),R=D.rows,L=D.lookups;
@@ -17,7 +17,7 @@
     const name=(r,s)=>L.team_era&&r[F[s+'_as']]!=null?L.team_era[r[F[s+'_as']]]:L.teams[r[F[s]]];
     function rank(i){const r=R[i];if(source==='world'&&!r[F.wr_available])return null;const side=r[F.home]===team?'away':'home',n=r[F[side+(source==='world'?'_wr_rank':'_rank_before')]];return Number.isFinite(n)&&n>0?n:null;}
     function stats(items){let w=0,d=0;items.forEach(i=>{const x=result(R[i]);w+=x==='W';d+=x==='D';});return {p:items.length,w,d,l:items.length-w-d,pct:items.length?(100*w/items.length).toFixed(1)+'%':'—'};}
-    function table(items,ranked){if(!items.length)return '<p>No matches in this selection.</p>';return '<div class="insight-scroll" tabindex="0" aria-label="Match list; scroll for more"><table><thead><tr><th>Date</th><th>Match</th><th>Result</th><th>'+(ranked?'Opponent rank':'Status')+'</th></tr></thead><tbody>'+items.map(i=>{const r=R[i];return '<tr><td>'+esc(r[F.date])+'</td><td><a href="index.html#match='+encodeURIComponent(r[F.match_id])+'">'+esc(name(r,'home')+' '+r[F.home_score]+'–'+r[F.away_score]+' '+name(r,'away'))+(awarded(i)?' · Awarded without play':'')+'</a></td><td>'+result(r)+'</td><td>'+(ranked?'#'+rank(i):r[F.full_intl]===1?'Test':r[F.full_intl]===0?'Non-Test':'Unknown')+'</td></tr>';}).join('')+'</tbody></table></div>';}
+    function table(items,ranked){if(!items.length)return '<p>No matches in this selection.</p>';return '<div class="insight-scroll" tabindex="0" aria-label="Match list; scroll for more"><table><thead><tr><th>Date</th><th>Match</th><th>Result</th><th>'+(ranked?'Opponent rank':'Status')+'</th></tr></thead><tbody>'+items.map(i=>{const r=R[i];return '<tr><td>'+esc(r[F.date])+window.RUGBY_SAFE.dateMarker(isDateUncertain(r))+'</td><td><a href="index.html#match='+encodeURIComponent(r[F.match_id])+'">'+esc(name(r,'home')+' '+r[F.home_score]+'–'+r[F.away_score]+' '+name(r,'away'))+(awarded(i)?' · Awarded without play':'')+'</a></td><td>'+result(r)+'</td><td>'+(ranked?'#'+rank(i):r[F.full_intl]===1?'Test':r[F.full_intl]===0?'Non-Test':'Unknown')+'</td></tr>';}).join('')+'</tbody></table></div>';}
     document.getElementById('insight-team').textContent='— '+L.teams[team];
     function renderRanks(){
       const known=list.filter(i=>rank(i)!==null),ranks=known.map(rank),high=Math.min(...ranks),low=Math.max(...ranks),nAwards=awards(known);

@@ -2600,16 +2600,19 @@ function renderAnalysis(a) {
   bar.children[1].style.width = (100 * a.drawn / tot) + "%";
   bar.children[2].style.width = (100 * a.lost / tot) + "%";
 
+  function recordDate(row) {
+    return fmtDate(row[F.date]) + (reviewRules.uncertainDate(row) ? " (date uncertain)" : "");
+  }
   function rec(x, unit) {
     if (!x) return "–";
     return scoreline(x.r) + "  ·  " + x.d + " " + unit + "  ·  " +
-           fmtDate(x.r[F.date]);
+           recordDate(x.r);
   }
   setText("k-bigwin", rec(a.bigWin, "pt margin"));
   setText("k-bigloss", rec(a.bigLoss, "pt margin"));
   setText("k-highest", rec(a.highest, "pts total"));
   setText("k-span", a.first
-    ? fmtDate(a.first[F.date]) + "  →  " + fmtDate(a.last[F.date]) : "–");
+    ? (a.first === a.last ? recordDate(a.first) : recordDate(a.first) + "  →  " + recordDate(a.last)) : "–");
 
   function runTxt(n, span) {
     if (!n) return "–";
@@ -2664,7 +2667,7 @@ function refresh() {
   window.renderRankingRecords(S.team, S.opp);
   window.RugbyInsights.render(D, view, perspectiveIndex(), a, function(source,lo,hi){
     S.rankSource=source;S.oppRankMin=lo;S.oppRankMax=hi;syncControls();refresh();
-  },unplayedAward);
+  },unplayedAward,reviewRules.uncertainDate);
   drawHead();
   renderTable();
   /* Kept as a number, no longer painted on the page: how many milliseconds a
