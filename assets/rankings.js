@@ -472,7 +472,17 @@ function relatedRankingTeams() {
   return matches.filter(function (name) { return name.toLowerCase() === query; });
 }
 
+function clearDateNotice() {
+  var notice = document.getElementById("ranking-date-notice");
+  if (notice && !notice.hidden) {
+    notice.hidden = true;
+    notice.textContent = "";
+    document.getElementById("datebox").removeAttribute("aria-describedby");
+  }
+}
+
 function refresh() {
+  clearDateNotice();
   // History navigation can replace a focused note, even on a paused replay.
   // Keep the same link if it still applies. Otherwise read from the new note.
   var active = document.activeElement;
@@ -1073,16 +1083,50 @@ function init() {
     rankingLinkNotice('');
     stop(); calendarAnchor=null;S.cursor=null; S.day = +this.value; refresh();
   });
-  document.getElementById("datebox").addEventListener("change", function () {
+  var datebox = document.getElementById("datebox");
+  var dateNotice = document.createElement("p");
+  dateNotice.id = "ranking-date-notice";
+  dateNotice.className = "note";
+  dateNotice.setAttribute("role", "alert");
+  dateNotice.setAttribute("aria-atomic", "true");
+  dateNotice.hidden = true;
+  slider.before(dateNotice);
+
+  function acceptableDate() {
+    return datebox.validity.valid && /^\d{4}-\d{2}-\d{2}$/.test(datebox.value);
+  }
+  function restoreDate() {
+    datebox.value = dayToISO(S.day);
+    datebox.setAttribute("aria-describedby", dateNotice.id);
+    dateNotice.hidden = false;
+    dateNotice.textContent = "Choose a date between " + longDate(datebox.min) +
+      " and " + longDate(datebox.max) + ". The rankings still show " + pretty(S.day) + ".";
+  }
+
+  // Some native date fields fire change for each digit of a year, including
+  // 0002, 0020 and 0201 on the way to 2019. Leave partial edits in the field.
+  datebox.addEventListener("input", function () {
     stop();
-    if (!this.value || this.value < this.min || this.value > this.max) {
-      this.value = dayToISO(S.day);
-      rankingLinkNotice('Choose a date between ' + longDate(this.min) + ' and ' + longDate(this.max) + '. The current date is unchanged.');
+    clearDateNotice();
+  });
+  datebox.addEventListener("change", function () {
+    stop();
+    if (!acceptableDate()) {
+      if (document.activeElement !== datebox) restoreDate();
       return;
     }
     rankingLinkNotice('');
     calendarAnchor=null;S.cursor=null; S.day = isoToDay(this.value);
     refresh();
+  });
+  datebox.addEventListener("blur", function () {
+    if (!acceptableDate()) restoreDate();
+  });
+  datebox.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && !acceptableDate()) {
+      event.preventDefault();
+      restoreDate();
+    }
   });
   document.getElementById("today").addEventListener("click", function () {
     rankingLinkNotice('');
