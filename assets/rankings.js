@@ -1395,6 +1395,21 @@ function setTimeTravelOpen(open) {
 }
 var timer = null;
 var reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+// Hidden elements referenced via aria-describedby still supply descriptions.
+// Use the motion guidance only while the preference actually disables playback.
+function syncPlayButton() {
+  var play = document.getElementById('play');
+  var running = timer !== null;
+  var replay = !running && !play.disabled && document.getElementById('next').disabled;
+  var label = running ? 'Pause' : replay ? 'Replay' : 'Play';
+  setText('play', (running ? '❚❚ ' : '▶ ') + label);
+  var name = replay ? 'Replay from ' + shortDate(bounds()[0]) : label;
+  if (play.getAttribute('aria-label') !== name) play.setAttribute('aria-label', name);
+  play.classList.toggle('on', running);
+  if (play.getAttribute('aria-pressed') !== String(running)) play.setAttribute('aria-pressed', String(running));
+  if (reducedMotion.matches) play.setAttribute('aria-describedby', 'motion-note');
+  else play.removeAttribute('aria-describedby');
+}
 function syncPlaybackControls(steps) {
   var play = document.getElementById('play');
   var disabled = !steps || reducedMotion.matches;
@@ -1403,6 +1418,7 @@ function syncPlaybackControls(steps) {
     document.getElementById('step-unit').focus();
   }
   play.disabled = disabled;
+  syncPlayButton();
 }
 reducedMotion.addEventListener('change', function () {
   if (reducedMotion.matches) stop();
@@ -1418,21 +1434,17 @@ function start() {
   // A delayed incoming link must not start replaying another table.
   if (pendingArchiveHash) writeRankingLink(false, true);
   if (atEnd()) {calendarAnchor=null;S.cursor=null;S.day=bounds()[0];refresh();}
-  document.getElementById("play").textContent = "❚❚ Pause";
-  document.getElementById("play").classList.add("on");
-  document.getElementById("play").setAttribute("aria-pressed", "true");
   timer = setInterval(function () {
     if(atEnd()){stop();return;}
     step(1);
     if(atEnd())stop();
   }, playbackInterval());
+  syncPlayButton();
 }
 function stop() {
   if (timer) clearInterval(timer);
   timer = null;
-  document.getElementById("play").textContent = "▶ Play";
-  document.getElementById("play").classList.remove("on");
-  document.getElementById("play").setAttribute("aria-pressed", "false");
+  syncPlayButton();
 }
 
 // --------------------------------------------------------------------- CSV
