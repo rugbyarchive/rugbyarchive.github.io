@@ -119,6 +119,7 @@ const path = require('node:path');
       'compact-archive',
       'ranking-date-download',
       'ranking-source-range',
+      'ranking-search-recovery',
       'rankings-links',
       'rankings-loading',
       'csv-export',

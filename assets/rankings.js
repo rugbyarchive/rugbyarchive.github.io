@@ -986,6 +986,8 @@ function updateEmptyState(hasTeams, hasHistory, idleMatch) {
   // table, changing a search alone cannot bring back a single side.
   var allIdle = S.source === 'archive' && hasHistory && !hasTeams && S.dormant === 'hide';
   document.getElementById('show-idle-teams').hidden = !allIdle && !idleMatch;
+  var noMatch = !rows.length && hasTeams && S.find && !idleMatch;
+  document.getElementById('clear-team-search').hidden = !noMatch;
   emptyEl.hidden = rows.length > 0;
   emptyEl.parentElement.classList.toggle("no-results", !rows.length);
   if (rows.length) return;
@@ -995,7 +997,11 @@ function updateEmptyState(hasTeams, hasHistory, idleMatch) {
     detail = 'Their last counted result was over four years ago. Show idle teams to see their ratings on this date.';
   } else if (S.find && hasTeams) {
     title = 'No teams match your search.';
-    detail = 'Try another team name or clear the search. The selected date and other filters still apply.';
+    var query = Array.from(S.find);
+    var label = query.length > 20 ? query.slice(0, 19).join('') + '…' : S.find;
+    var table = S.source === 'world' ? 'World Rugby' : 'the archive';
+    detail = 'You searched for “' + label + '” in ' + table + ' on ' + shortDate(S.day) +
+      '. Clearing the search keeps your date and filters.';
   } else if (S.source === 'world') {
     title = 'No published ranking table is available for this date.';
     detail = 'Choose a later date or the latest available snapshot.';
@@ -1227,6 +1233,11 @@ function init() {
   seg("speed", "speed");
 
   var searchBox = document.getElementById('f-find');
+  document.getElementById('clear-team-search').addEventListener('click', function () {
+    searchBox.value = '';
+    searchBox.dispatchEvent(new Event('input', { bubbles: true }));
+    wrap.focus({ preventScroll: true });
+  });
   searchBox.addEventListener('input', function () {
     // Keep spaces while the reader is typing. Only clean the input itself on
     // blur, except for pasted characters that cannot survive a shared link.

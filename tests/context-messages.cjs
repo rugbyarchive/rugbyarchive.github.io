@@ -77,7 +77,7 @@ const assert = require('node:assert/strict');
         assert.match(
           await p.locator('#basisnote').innerText(),
           new RegExp(
-            `${expected.eligible} of ${expected.total} meetings in this view`,
+            `${expected.eligible} of ${expected.total} ${expected.total === 1 ? 'meeting' : 'meetings'} in this view`,
           ),
         );
       }
