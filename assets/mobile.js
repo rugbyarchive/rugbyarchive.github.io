@@ -163,10 +163,10 @@
       on(document,'rugby-evidence-change',function(){
         if(!panel.open||activeRow===null)return;
         var scroll=content.scrollTop,focused=document.activeElement;
-        var buttons=Array.from(content.querySelectorAll('button,a'));
+        var controls=Array.from(content.querySelectorAll('button,a,.match-copy-url'));
         var retry=focused && focused.hasAttribute('data-evidence-retry');
         var pending=focused && focused.matches('.match-evidence h4');
-        var restore=buttons.indexOf(focused)>=0 || pending;
+        var restore=controls.includes(focused) || pending;
         var bounds=restore && focused.getBoundingClientRect(), viewport=content.getBoundingClientRect();
         var visible=restore && bounds.bottom>viewport.top && bounds.top<viewport.bottom;
         var detail=window.__ARCHIVE.matchDetail(activeRow);

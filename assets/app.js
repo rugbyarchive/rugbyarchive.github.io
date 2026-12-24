@@ -1481,8 +1481,7 @@ function drawerHTML(i) {
     scoringBlock(r, i) + evidenceHTML +
     window.RUGBY_REFERENCE_SECTION(r[F.match_id]) +
     '<section class="dgroup wide"><h4>Record notes</h4>' + noteHTML +
-      '<p class="dnote"><button type="button" class="linkbtn copylink"' +
-      ' data-link="' + esc(link) + '">Copy a link to this match</button></p>' +
+      matchCopyControl(link) +
       '<p class="dnote"><a class="report-link" href="report.html?match=' +
       encodeURIComponent(r[F.match_id] || '') + '">Report an error in this match</a></p>' +
     "</section></div>";
@@ -1737,6 +1736,7 @@ function syncHeadScroll() {
 function matchActionKey(el) {
   var control = el && el.closest('.copylink, [data-recorded-references], a[href]');
   return { recovery:el.matches('[data-evidence-retry], .match-evidence h4'),
+    manual:el.matches('.match-copy-url'),
     copy:control && control.matches('.copylink'),
     references:control && control.hasAttribute('data-recorded-references'),
     href:control && control.getAttribute('href'),
@@ -1750,6 +1750,7 @@ function findMatchAction(drawer, sel) {
     if (target && target.tagName === 'H4') target.tabIndex = -1;
     return target;
   }
+  if (sel.manual) return drawer.querySelector('.match-copy-url:not([hidden])') || drawer.querySelector('.copylink');
   if (sel.copy) return drawer.querySelector('.copylink');
   if (sel.references) return drawer.querySelector('[data-recorded-references]');
   if (!sel.href) return null;
@@ -3386,26 +3387,66 @@ function syncDisplayControls() {
 
 /* Clipboard, with a fallback: navigator.clipboard is unavailable on a
    file:// page in several browsers, which is exactly how he opens this. */
-function copyText(text, btn) {
-  var was = btn.textContent;
-  function done(ok) {
-    btn.textContent = ok ? "Link copied" : "Press Ctrl+C to copy";
-    setTimeout(function () { btn.textContent = was; }, 2200);
+// Drawers can be rebuilt while the browser is answering a clipboard request.
+// Keep a manual link tied to its match, including across a change of layout.
+var matchCopies = new Map();
+document.addEventListener('focusin', event => {
+  if (event.target.matches('.match-copy-url')) event.target.select();
+});
+function matchCopyControl(link) {
+  var copy = matchCopies.get(link);
+  return '<div class="dnote match-copy">' +
+    '<button type="button" class="linkbtn copylink" data-link="' + esc(link) +
+      '">Copy a link to this match</button>' +
+    ' <span class="share-status" role="status" aria-live="polite" aria-atomic="true">' +
+      esc(copy?.message || '') + '</span>' +
+    '<textarea rows="3" class="match-copy-url" aria-label="Link to this match" readonly' +
+      (copy?.manual ? '>' + esc(copy.url) : ' hidden>') + '</textarea></div>';
+}
+
+async function copyText(text, btn) {
+  const path = btn.dataset.link;
+  const request = { url:text };
+  matchCopies.set(path, request);
+  const active = document.activeElement;
+  btn.parentElement.querySelector('.share-status').textContent = '';
+  try {
+    await navigator.clipboard.writeText(text);
+    request.message = 'Link copied.';
+  } catch {
+    request.manual = true;
+    request.message = 'Automatic copy unavailable. Copy the link below.';
   }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(function () { done(true); },
-                                             function () { fallback(); });
-  } else { fallback(); }
-  function fallback() {
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.position = "fixed"; ta.style.top = "-1000px";
-    document.body.appendChild(ta); ta.select();
-    var ok = false;
-    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-    document.body.removeChild(ta);
-    done(ok);
+  if (matchCopies.get(path) !== request) return;
+  const current = () => Array.from(document.querySelectorAll('.drawer .copylink'))
+    .find(el => el.dataset.link === path && el.getClientRects().length);
+  const button = current();
+  if (!button) {
+    matchCopies.delete(path);
+    return;
+  }
+  const group = button.parentElement;
+  const input = group.querySelector('.match-copy-url');
+  input.hidden = !request.manual;
+  input.value = request.manual ? text : '';
+  group.querySelector('.share-status').textContent = request.message;
+  // Never take focus back from someone who has moved on to another action.
+  if (request.manual && (document.activeElement === button ||
+      (document.activeElement === active && active === document.body))) {
+    input.focus();
+    input.select();
+    input.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  if (bodyEl.contains(button)) measureOpen();
+  if (!request.manual) {
+    setTimeout(() => {
+      if (matchCopies.get(path) !== request) return;
+      matchCopies.delete(path);
+      const control = current();
+      if (!control) return;
+      control.parentElement.querySelector('.share-status').textContent = '';
+      if (bodyEl.contains(control)) measureOpen();
+    }, 3000);
   }
 }
 

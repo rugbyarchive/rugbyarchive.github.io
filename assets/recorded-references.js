@@ -74,9 +74,10 @@
       if (panel.dataset.referencePanel !== mid) return;
       var active = document.activeElement;
       var focused = panel.contains(active);
-      if (active && active.matches('.copylink, .report-link') &&
+      if (active && active.matches('.copylink, .report-link, .match-copy-url') &&
           panel.closest('.drawer') === active.closest('.drawer') && !clipped(active)) {
-        follow = active.matches('.copylink') ? '.copylink' : '.report-link';
+        follow = active.matches('.match-copy-url') ? '.match-copy-url' :
+          active.matches('.copylink') ? '.copylink' : '.report-link';
       }
       panel.innerHTML = contents(mid);
       if (focused) panel.querySelector('button').focus({preventScroll:true});

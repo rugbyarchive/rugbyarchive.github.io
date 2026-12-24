@@ -140,6 +140,8 @@ const path = require('node:path');
       'insight-dates',
       'insight-return',
       'insight-history',
+      'match-copy',
+      'match-copy-loading',
       'narrow-chart-text',
       'mobile-meetings',
       'mobile-opponents',
