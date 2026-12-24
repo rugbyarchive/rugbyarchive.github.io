@@ -43,7 +43,11 @@ const {chromium}=require('playwright'), assert=require('node:assert/strict');
    }
    return rows;
   });
-  assert.equal(tests.length,144);
+  const awardCount=await page.evaluate(()=>RUGBY_DATA.rows.filter(r=>/Awarded\/(Forfeit|Walkover)/.test(RUGBY_DATA.lookups.match_type[r[RUGBY_DATA.fields.indexOf('match_type')]]||'')).length);
+  assert(awardCount>=18);
+  assert.equal(tests.length,(awardCount+3)*8);
+  assert.equal(new Set(tests.map(t=>t.id)).size,awardCount+3);
+  assert.equal(tests.filter(t=>!t.award).length,24);
   for(const r of tests){
    const msg=JSON.stringify(r);
    assert.equal(r.played,1,msg);assert(r.overflow<=1,msg);

@@ -31,7 +31,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
    return {count,visible,sidebar:q('#split-venue').innerText,notice:q('#comparison-awards').innerText,chart:q('.mobile-chart-readout')?.innerText||'',stats:__H2H.stats(),width:document.documentElement.scrollWidth-innerWidth,summary:q('#m-unit').innerText,basis:q('#f-basis [data-v="played"]').textContent};
   },{x,basis});
   const msg=JSON.stringify({x,basis,snapshot,width});
-  assert.equal(snapshot.count,1,msg);assert.equal(snapshot.summary,'meeting',msg);
+  assert.equal(snapshot.count,1,msg);assert.equal(snapshot.summary,x.award?'result':'meeting',msg);
   assert.equal(snapshot.visible.includes('Awarded'),x.award,msg);assert.equal(snapshot.notice.includes('awarded without play'),x.award,msg);assert.equal(snapshot.sidebar.includes('Awarded without play'),x.award,msg);
   if(width<700)assert.equal(snapshot.chart.includes('Awarded without play'),x.award,msg);
   assert.equal(snapshot.basis,x.award?'As recorded':'As played',msg);

@@ -121,6 +121,7 @@ const path = require('node:path');
       'ranking-source-range',
       'scope-and-retry',
       'award-filter',
+      'award-totals',
       'ranking-search-recovery',
       'rankings-links',
       'rankings-loading',

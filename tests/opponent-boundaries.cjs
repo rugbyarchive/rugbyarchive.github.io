@@ -24,14 +24,14 @@ const teams = ['Portugal','Bermuda','Scotland','Ireland','New Zealand','British 
         const start=lines.findIndex(l=>l.includes('First date uncertain,Last date uncertain'));
         assert(start>=0,'Missing first and last meeting flags');
         const expected=lines.slice(start+1).filter(l=>/,(TRUE|FALSE),(TRUE|FALSE)$/.test(l)).map(l=>l.split(',').slice(-2).map(v=>v==='TRUE'));
-        if(a==='Portugal')assert(lines.some(l=>/^Wales,.*1994-05-18,.*TRUE,FALSE$/.test(l)));
-        if(a==='Bermuda')assert(lines.some(l=>/^Martinique,.*1994-05-16,FALSE,TRUE$/.test(l)));
+        if(a==='Portugal')assert(lines.some(l=>/^Wales,.*1994-05-17,2023-09-16,0,FALSE,FALSE$/.test(l)));
+        if(a==='Bermuda')assert(lines.some(l=>/^Martinique,.*1994-05-16,1,FALSE,TRUE$/.test(l)));
         const result=await p.evaluate(()=>{
           const rows=Array.from(document.querySelectorAll('#oppbody .trow, #oppbody .mobile-opponent'));
           let clipped=0;
           const flags=rows.map(row=>{
             const phone=row.matches('.mobile-opponent');
-            const dates=phone?[row.querySelector('p')]:Array.from(row.querySelectorAll('.date'));
+            const dates=phone?[row.querySelector('p:last-of-type')]:Array.from(row.querySelectorAll('.date'));
             for(const date of dates){
               if(date.scrollWidth>date.clientWidth+1)clipped++;
               for(const m of date.querySelectorAll('.date-uncertain')){
@@ -56,7 +56,7 @@ const teams = ['Portugal','Bermuda','Scotland','Ireland','New Zealand','British 
         observed+=result.flags.flat().filter(Boolean).length;
         if(!before)assert.deepEqual(result.flags,expected,a);
       }
-      assert(total>100&&pairs>=22&&marked>=pairs);
+      assert(total>=464&&pairs>=22&&marked>=pairs);
       assert.equal(observed,before?0:marked);
       assert.deepEqual(errors,[]);
       console.log(before?'BASELINE':'PASS',width,total,'opponents',pairs,'affected pairs',observed,'of',marked,'date flags');

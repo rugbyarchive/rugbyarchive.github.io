@@ -403,22 +403,24 @@ function renderComparison(){
   }));
   var profiles=[eraProfile('a'),eraProfile('b')];
   var hasReviews = profiles.some(function (p) { return p.reviewCount > 0; });
+  var hasAwards = profiles.some(function (p) { return p.awards; });
   var hasExclusions = profiles.some(function (p) { return p.omitted; });
   announceEras((S.testsOnly ? 'Full internationals only. ' : 'All fixtures. ') +
     ['a', 'b'].map(function (side, i) {
       var n = profiles[i].played;
       return S[side] + ', ' + rangeWords(S[side + 'From'], S[side + 'To']) +
-        ', ' + num(n) + (n === 1 ? ' match.' : ' matches.') +
+        ', ' + num(n) + (hasAwards ? (n === 1 ? ' result.' : ' results.') : (n === 1 ? ' match.' : ' matches.')) +
+        (profiles[i].awards ? ' ' + num(profiles[i].awards) + ' awarded without play.' : '') +
         (hasReviews ? ' ' + num(profiles[i].reviewCount) + ' under review.' : '') +
         (profiles[i].omitted ? ' ' + nonTests(profiles[i].omitted) + ' excluded.' : '');
     }).join(' ') + coverageWords());
   showReviews(profiles.flatMap(function (profile) { return profile.seq.map(function (m) { return m.i; }); }));
   function average(s,k){return s.played?(s[k]/s.played).toFixed(1):'—';}
-  function match(record){if(!record)return '—';var r=ROWS[record.i];return annotatedDate(r)+' · '+homeName(r)+' '+r[F.home_score]+'–'+r[F.away_score]+' '+awayName(r);}
+  function match(record){if(!record)return '—';var r=ROWS[record.i];return annotatedDate(r)+(awarded(r)?' · Awarded':'')+' · '+homeName(r)+' '+r[F.home_score]+'–'+r[F.away_score]+' '+awayName(r);}
   function ratio(a,b){return b?a/b:null;}
   function rate(s,key){var c=s.context[key];return c.n?pct(c.w,c.n)+' · '+c.w+'/'+c.n+' won':'Unavailable · 0 matches';}
   var metrics=[
-    ['Matches played',function(s){return num(s.played);}],
+    [hasAwards ? 'Results recorded' : 'Matches played',function(s){return num(s.played);}],
     ['Wins',function(s){return num(s.won);},function(s){return s.played?s.won:null;},1],
     ['Draws',function(s){return num(s.drawn);}],
     ['Losses',function(s){return num(s.lost);},function(s){return s.played?s.lost:null;},-1],
@@ -447,6 +449,11 @@ function renderComparison(){
   if (hasReviews) metrics.splice(1, 0, ['Matches under review', function (p) { return num(p.reviewCount); }]);
   // Keep the CSV range machine-readable. Read a one-day column heading just once.
   var headings = ['Measure', S.a + ' · ' + rangeWords(S.aFrom, S.aTo), S.b + ' · ' + rangeWords(S.bFrom, S.bTo)];
+  // An award counts in the official result, but it is not a match played.
+  // Keep that split visible in the comparison table and its CSV.
+  if (hasAwards) metrics.splice(1, 0,
+    ['Matches played', function (p) { return num(p.played - p.awards); }],
+    ['Awards included', function (p) { return num(p.awards); }]);
   var body=metrics.map(function(m){var values=profiles.map(m[1]),numbers=m[2]?profiles.map(function(p){var v=m[2](p);return v===null?null:+v.toFixed(1);}):[null,null];comparisonRows.push([m[0]].concat(values));return '<tr><th scope="row">'+esc(m[0])+'</th>'+values.map(function(v,i){var rec=m[0]==='Biggest win'?profiles[i].big:m[0]==='Biggest defeat'?profiles[i].bigAgainst:null;var cls='',label='';if(numbers.every(function(n){return n!==null;})&&numbers[0]!==numbers[1]){var better=(numbers[i]-numbers[1-i])*m[3]>0;cls=better?'era-better':'era-worse';label=better?'Better figure':'Weaker figure';}return '<td class="'+cls+'"'+(label?' aria-label="'+label+': '+esc(displayDates(v))+'"':'')+'>'+(rec?'<a href="index.html#match='+encodeURIComponent(ROWS[rec.i][F.match_id])+'">'+esc(displayDates(v))+'</a>':esc(displayDates(v)))+(label?'<span class="era-comparison-label" aria-hidden="true">'+label+'</span>':'')+'</td>';}).join('')+'</tr>';}).join('');
   function nonTests(n) { return num(n) + (n === 1 ? ' non-Test' : ' non-Tests'); }
   var links = ['a', 'b'].map(function (side, i) {
@@ -460,7 +467,7 @@ function renderComparison(){
     return '<td><a class="ghostbtn" href="index.html#' + esc(params.toString().replace(/\+/g, '%20')) + '">' +
       esc(label) + '<span class="vh">, ' + esc(context) + '</span></a></td>';
   }).join('');
-  target.innerHTML='<h2>Overall records against all opponents</h2><p class="note">'+(S.testsOnly?'Full internationals only':'All recorded fixtures')+' · '+(exportAwards.length?'scores as recorded':'scores as played')+' · inclusive dates. Win percentage includes draws in the denominator. <span class="era-better">Better figure</span> and <span class="era-worse">weaker figure</span> labels compare the two selected periods. Ties, unavailable figures, match counts, draws and opponent-strength context stay neutral. Totals also reflect how many matches were played.</p><div class="era-table-wrap"><table class="era-table"><thead><tr>'+headings.map(function(v){return '<th scope="col">'+esc(v)+'</th>';}).join('')+'</tr></thead><tbody>'+body+'<tr><th scope="row">Explore</th>'+links+'</tr></tbody></table></div><p class="note">Runs follow the selected fixture scope in date order; excluding non-Tests may join wins separated by those fixtures. A period with no matches has no rate or average. Rankings average known opponent positions per match: lower is stronger, unknown ranks are excluded. Archive ranks are reconstructed before each match and include idle sides; published match-date tables are available from October 2003 and may precede kickoff. Different opponents, schedules and historical scoring rules affect comparisons; these figures do not predict who would win.</p>';
+  target.innerHTML='<h2>Overall records against all opponents</h2><p class="note">'+(S.testsOnly?'Full internationals only':'All recorded fixtures')+' · '+(hasAwards?'scores as recorded':'scores as played')+' · inclusive dates. '+(hasAwards?'Wins, points, streaks and percentages include awards at the recorded score. Home and away follow the fixture listing. ':'')+'Win percentage includes draws in the denominator. <span class="era-better">Better figure</span> and <span class="era-worse">weaker figure</span> labels compare the two selected periods. Ties, unavailable figures, match counts, draws and opponent-strength context stay neutral. Totals also reflect how many matches were played.</p><div class="era-table-wrap"><table class="era-table"><thead><tr>'+headings.map(function(v){return '<th scope="col">'+esc(v)+'</th>';}).join('')+'</tr></thead><tbody>'+body+'<tr><th scope="row">Explore</th>'+links+'</tr></tbody></table></div><p class="note">Runs follow the selected fixture scope in date order; excluding non-Tests may join wins separated by those fixtures. A period with no matches has no rate or average. Rankings average known opponent positions per match: lower is stronger, unknown ranks are excluded. Archive ranks are reconstructed before each match and include idle sides; published match-date tables are available from October 2003 and may precede kickoff. Different opponents, schedules and historical scoring rules affect comparisons; these figures do not predict who would win.</p>';
 }
 
 // ------------------------------------------------------------------ helpers
@@ -537,13 +544,14 @@ function annotatedDate(r) {
   return r[F.date] + (reviewRules.uncertainDate(r) ? ' (date uncertain)' : '');
 }
 function analyse(list, ai) {
-  var st = { played: list.length, won: 0, drawn: 0, lost: 0, pf: 0, pa: 0,
+  var st = { played: list.length, awards: 0, won: 0, drawn: 0, lost: 0, pf: 0, pa: 0,
              restated: 0, big: null, bigAgainst: null, highest: null,
              wStreak: 0, wSpan: null, lStreak: 0, lSpan: null,
              uStreak: 0, uSpan: null, gap: null, seq: [] };
   var w = 0, l = 0, u = 0, wS = null, lS = null, uS = null, prev = null;
   for (var k = 0; k < list.length; k++) {
     var i = list[k], r = ROWS[i], sc = scores(i);
+    if (awarded(r)) st.awards++;
     if (sc[2]) st.restated++;
     var mine = r[F.home] === ai ? sc[0] : sc[1];
     var theirs = r[F.home] === ai ? sc[1] : sc[0];
@@ -795,7 +803,8 @@ function renderRivalry() {
   document.getElementById("a-wins").textContent = st.won;
   document.getElementById("b-wins").textContent = st.lost;
   document.getElementById("m-total").textContent = num(st.played);
-  document.getElementById("m-unit").textContent = st.played === 1 ? "meeting" : "meetings";
+  document.getElementById("m-unit").textContent = st.awards
+    ? (st.played === 1 ? "result" : "results") : (st.played === 1 ? "meeting" : "meetings");
   document.getElementById("m-draws").textContent =
     st.drawn ? st.drawn + (st.drawn === 1 ? " draw" : " draws") : "no draws";
   document.getElementById("m-span").textContent = st.played
@@ -1197,22 +1206,29 @@ function renderAllOpponents() {
   var countUnit = document.getElementById("oppcount-unit");
   if (countUnit) countUnit.textContent = view.length === 1 ? "opponent" : "opponents";
   document.getElementById("export").textContent = S.find ? "Download all opponents as CSV" : "Download as CSV";
+  // Search narrows the displayed list. The CSV still contains every opponent.
+  var includesAwards = view.some(function (x) { return x.st.awards; });
+  var firstDate = includesAwards ? 'First date' : 'First met';
+  var lastDate = includesAwards ? 'Last date' : 'Last met';
   var grid = OPPGRID;
   var head = document.getElementById("opphead");
   opponentPhone = matchMedia('(max-width:700px)').matches;
   head.style.gridTemplateColumns = grid;
-  head.innerHTML = ["Opponent", "P", "W", "D", "L", "Win%", "For", "Against",
-                    "First met", "Last met"]
+  if (includesAwards && !opponentPhone) {
+    document.getElementById('comparison-awards').textContent += ' A star marks each total that includes an award.';
+  }
+  head.innerHTML = ["Opponent", includesAwards ? "Total" : "P", "W", "D", "L", "Win%", "For", "Against",
+                    firstDate, lastDate]
     .map(function (l, i) {
       var active = i === oppSort, dir = oppDirection === 1 ? 'ascending' : 'descending';
-      var label = ['Opponent','Played','Won','Drawn','Lost','Win percentage','Points for','Points against','First met','Last met'][i];
+      var label = ['Opponent',includesAwards ? 'Total results' : 'Played','Won','Drawn','Lost','Win percentage','Points for','Points against',firstDate,lastDate][i];
       return '<button type="button" data-opp-sort="'+i+'" class="'+(i>0&&i<8?'num':'')+(active?' sorted':'')+'"'+
         (active ? ' data-direction="'+dir+'"' : '')+' title="Sort by '+label+'">'+l+
         (active ? '<span aria-hidden="true">'+(oppDirection===1?' ▲':' ▼')+'</span>' : '')+'</button>';
     }).join("");
   if (opponentPhone) {
     head.innerHTML = '<label>Sort opponents<select id="mobile-opp-sort">'+
-      ['Name','Matches played','Wins','Draws','Losses','Win percentage','Points for','Points against','First meeting','Latest meeting'].map(function(label,i){return '<option value="'+i+'"'+(i===oppSort?' selected':'')+'>'+label+'</option>';}).join('')+
+      ['Name',includesAwards ? 'Total results' : 'Matches played','Wins','Draws','Losses','Win percentage','Points for','Points against',includesAwards ? firstDate : 'First meeting',includesAwards ? lastDate : 'Latest meeting'].map(function(label,i){return '<option value="'+i+'"'+(i===oppSort?' selected':'')+'>'+label+'</option>';}).join('')+
       '</select></label><label>Order<select id="mobile-opp-order"><option value="-1"'+(oppDirection===-1?' selected':'')+'>Descending</option><option value="1"'+(oppDirection===1?' selected':'')+'>Ascending</option></select></label>';
   }
   var settings = dateSettings();
@@ -1223,15 +1239,18 @@ function renderAllOpponents() {
     return esc(hash);
   }
   var out = view.map(function (x) {
+    var awardText = x.st.awards ? num(x.st.played - x.st.awards) + ' played, ' + num(x.st.awards) + ' awarded without play' : '';
     if (opponentPhone) {
       return '<article class="mobile-opponent" data-opponent="'+esc(x.opp)+'"><h3>'+esc(x.opp)+'</h3>'+
-        '<dl>'+[['Played',num(x.st.played)],['Wins',num(x.st.won)],['Draws',num(x.st.drawn)],['Losses',num(x.st.lost)],['Win rate',pct(x.st.won,x.st.played)],['Points for',num(x.st.pf)],['Points against',num(x.st.pa)]].map(function(v){return '<div><dt>'+v[0]+'</dt><dd>'+v[1]+'</dd></div>';}).join('')+'</dl>'+
-        '<p>First meeting: '+fmtDate(x.first) + window.RUGBY_SAFE.dateMarker(x.firstUncertain)+'<br>Latest meeting: '+fmtDate(x.last) + window.RUGBY_SAFE.dateMarker(x.lastUncertain)+'</p>'+
+        '<dl>'+[[x.st.awards ? 'Results' : 'Played',num(x.st.played)],['Wins',num(x.st.won)],['Draws',num(x.st.drawn)],['Losses',num(x.st.lost)],['Win rate',pct(x.st.won,x.st.played)],['Points for',num(x.st.pf)],['Points against',num(x.st.pa)]].map(function(v){return '<div><dt>'+v[0]+'</dt><dd>'+v[1]+'</dd></div>';}).join('')+'</dl>'+
+        (awardText ? '<p>'+awardText+'</p>' : '')+
+        '<p>'+(awardText ? 'First date: ' : 'First meeting: ')+fmtDate(x.first) + window.RUGBY_SAFE.dateMarker(x.firstUncertain)+'<br>'+(awardText ? 'Last date: ' : 'Latest meeting: ')+fmtDate(x.last) + window.RUGBY_SAFE.dateMarker(x.lastUncertain)+'</p>'+
         '<a class="ghostbtn" href="'+opponentLink(x.opp)+'" aria-label="'+(resume ? 'Compare eras for ' : 'View rivalry for ')+esc(S.a)+' versus '+esc(x.opp)+'">'+(resume ? 'Compare eras' : 'View rivalry')+' →</a></article>';
     }
     return '<div class="trow" style="grid-template-columns:' + grid + '">' +
       '<div class="teamcell"><a href="' + opponentLink(x.opp) + '">' + esc(x.opp) + "</a></div>" +
-      '<div class="num">' + x.st.played + "</div>" +
+      '<div class="num">' + x.st.played + (awardText ?
+        '<span aria-hidden="true" title="'+awardText+'">*</span><span class="vh">, '+awardText+'</span>' : '') + "</div>" +
       '<div class="num up">' + x.st.won + "</div>" +
       '<div class="num">' + x.st.drawn + "</div>" +
       '<div class="num down">' + x.st.lost + "</div>" +
@@ -1689,9 +1708,10 @@ function exportCSV() {
   } else {
     out.push(["Team", S.a].map(q).join(","));
     out.push("");
-    out.push(["Opponent", "Played", "Won", "Drawn", "Lost", "Win %",
-              "Points for", "Points against", "First met",
-              "Last met", "Records under review", "First date uncertain", "Last date uncertain"].map(q).join(","));
+    var includesAwards = exportAwards.length > 0;
+    out.push(["Opponent", includesAwards ? "Results recorded" : "Played", "Won", "Drawn", "Lost", "Win %",
+              "Points for", "Points against", includesAwards ? "First date" : "First met",
+              includesAwards ? "Last date" : "Last met", "Records under review", "First date uncertain", "Last date uncertain"].map(q).join(","));
     oppRows.forEach(function (x) {
       out.push([x.opp, x.st.played, x.st.won, x.st.drawn, x.st.lost,
         pct(x.st.won, x.st.played), x.st.pf, x.st.pa, x.first,
