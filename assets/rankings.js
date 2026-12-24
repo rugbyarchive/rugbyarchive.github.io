@@ -472,7 +472,9 @@ function relatedRankingTeams() {
   return matches.filter(function (name) { return name.toLowerCase() === query; });
 }
 
+var dateNoticePending = false;
 function clearDateNotice() {
+  dateNoticePending = false;
   var notice = document.getElementById("ranking-date-notice");
   if (notice && !notice.hidden) {
     notice.hidden = true;
@@ -1119,8 +1121,30 @@ function init() {
     calendarAnchor=null;S.cursor=null; S.day = isoToDay(this.value);
     refresh();
   });
+  // On a tap, the browser can send pointerup before the compatibility
+  // mousedown that moves focus. Keep the layout stable through the click.
+  var leavingByMouse = false;
+  window.addEventListener("mousedown", function () {
+    leavingByMouse = document.activeElement === datebox && !acceptableDate();
+  }, true);
+  function finishDateClick() {
+    leavingByMouse = false;
+    if (!dateNoticePending) return;
+    setTimeout(function () {
+      if (!dateNoticePending) return;
+      dateNoticePending = false;
+      restoreDate();
+    }, 0);
+  }
+  window.addEventListener("mouseup", finishDateClick, true);
+  window.addEventListener("blur", finishDateClick);
   datebox.addEventListener("blur", function () {
-    if (!acceptableDate()) restoreDate();
+    if (acceptableDate()) return;
+    if (!leavingByMouse) restoreDate();
+    else {
+      datebox.value = dayToISO(S.day);
+      dateNoticePending = true;
+    }
   });
   datebox.addEventListener("keydown", function (event) {
     if (event.key === "Enter" && !acceptableDate()) {
