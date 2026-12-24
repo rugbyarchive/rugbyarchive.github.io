@@ -96,7 +96,7 @@ var S = {
   team: "", opp: "", side: "any",
   yearFrom: null, yearTo: null, dateFrom:"", dateTo:"", dows: [],
   country: "", city: "", venue: "",
-  comp: "", wc: "any", elig: "any", mclass: "any", full: "any",
+  comp: "", wc: "any", award: "any", elig: "any", mclass: "any", full: "any",
   result: "any", marginMin: null, marginMax: null,
   oppRankMin: null, oppRankMax: null, rankSource: "archive", neutralFilter: "any", breakdownFilter: "any",
   sort: "date", dir: -1
@@ -184,6 +184,7 @@ function passes(i, contextDate, ignoreTestStatus) {
   } else if (S.compI >= 0 && r[F.competition] !== S.compI) return false;
 
   if (S.wc !== "any" && r[F.world_cup] !== +S.wc) return false;
+  if (S.award !== "any" && unplayedAward(r) !== (S.award === "1")) return false;
   if (S.elig !== "any" && r[F.eligible] !== +S.elig) return false;
   if (S.mclass !== "any" && r[F.match_class] !== +S.mclass) return false;
   if (!ignoreTestStatus && S.full !== "any" && r[F.full_intl] !== +S.full) return false;
@@ -2406,6 +2407,7 @@ function activeFilters() {
   if (S.mclass !== "any") add("mclass", MCLASS[+S.mclass], ["mclass"]);
   if (S.full === "1") add("full", "full internationals only", ["full"]);
   if (S.full === "0") add("full", "excluding full internationals", ["full"]);
+  if (S.award !== "any") add("award", S.award === "1" ? "only awards without play" : "exclude awards without play", ["award"]);
   if (S.elig === "1") add("elig", "counts towards rankings", ["elig"]);
   if (S.elig === "0") add("elig", "does not count towards rankings", ["elig"]);
   if (S.wc === "1") add("wc", "World Cup only", ["wc"]);
@@ -2431,7 +2433,7 @@ function activeFilters() {
 }
 
 var DEFAULTS = {dateFrom:"",dateTo:"", rankSource: "archive", neutralFilter: "any", breakdownFilter: "any", team: "", opp: "", country: "", city: "", venue: "", comp: "",
-                 side: "any", wc: "any", elig: "any", result: "any",
+                 side: "any", wc: "any", award: "any", elig: "any", result: "any",
                  mclass: "any", full: "any", yearFrom: null, yearTo: null,
                  marginMin: null, marginMax: null, oppRankMin: null,
                  oppRankMax: null };
@@ -2451,7 +2453,7 @@ function renderChips() {
   var list = activeFilters();
   var groupKeys = {
     who: ['team', 'opp', 'side'], when: ['dates', 'years', 'dows'],
-    where: ['country', 'city', 'venue'], status: ['comp', 'wc', 'full', 'mclass', 'elig'],
+    where: ['country', 'city', 'venue'], status: ['comp', 'wc', 'full', 'mclass', 'award', 'elig'],
     result: ['result', 'margin', 'opprank', 'neutralFilter', 'breakdownFilter']
   };
   document.querySelectorAll('[data-filter-group]').forEach(function (group) {
@@ -2897,6 +2899,7 @@ function init() {
   }
   onNum("f-year-from", "yearFrom"); onNum("f-year-to", "yearTo");
   onNum("f-margin-min", "marginMin"); onNum("f-margin-max", "marginMax");
+  onSel('f-award','award');
   onSel('f-rank-source','rankSource');onSel('f-neutral','neutralFilter');onSel('f-breakdown','breakdownFilter');
   document.getElementById('rank-preset').addEventListener('change',function(){var v=this.value;if(v==='custom'){document.getElementById('rank-custom').hidden=false;return;}S.oppRankMin=v?(v.indexOf('top')===0?1:+v):null;S.oppRankMax=v?+v.replace('top',''):null;syncControls();refresh();});
   onNum("f-oppr-min", "oppRankMin"); onNum("f-oppr-max", "oppRankMax");
@@ -3289,7 +3292,7 @@ function init() {
 function resetAll() {
   S.dateFrom=S.dateTo="";
   S.team = S.opp = S.country = S.city = S.venue = S.comp = "";
-  S.side = S.wc = S.elig = S.result = S.mclass = S.full = "any";
+  S.side = S.wc = S.award = S.elig = S.result = S.mclass = S.full = "any";
   S.yearFrom = S.yearTo = S.marginMin = S.marginMax = null;
   S.oppRankMin = S.oppRankMax = null;S.rankSource="archive";S.neutralFilter=S.breakdownFilter="any";
   S.dows = [];
@@ -3304,6 +3307,7 @@ function syncControls() {
   });
   document.querySelectorAll('.numeric-error').forEach(function(el) { el.hidden = true; el.textContent = ''; });
   document.getElementById('f-rank-source').value=S.rankSource;
+  document.getElementById('f-award').value=S.award;
   document.getElementById('f-neutral').value=S.neutralFilter;document.getElementById('f-breakdown').value=S.breakdownFilter;
   var rankPreset=S.oppRankMin===null&&S.oppRankMax===null?'':S.oppRankMin===S.oppRankMax&&[1,2,3,4,5].includes(S.oppRankMin)?String(S.oppRankMin):S.oppRankMin===1&&[5,10].includes(S.oppRankMax)?'top'+S.oppRankMax:'custom';
   document.getElementById('rank-preset').value=rankPreset;
@@ -3407,7 +3411,7 @@ function matchFromHash(raw) {
 
 // ---------------------------------------------- shareable / bookmarkable
 var HASH_KEYS = ["dateFrom","dateTo","rankSource", "neutralFilter", "breakdownFilter", "team", "opp", "side", "yearFrom", "yearTo", "country",
-                 "city", "venue", "comp", "wc", "elig", "mclass", "full", "result",
+                 "city", "venue", "comp", "wc", "award", "elig", "mclass", "full", "result",
                  "marginMin", "marginMax", "oppRankMin", "oppRankMax",
                  "sort", "dir"];
 var writingHash = false;
@@ -3466,7 +3470,7 @@ function readHash(raw) {
     sort:L.choice(Object.keys(SORTERS).concat(Object.keys(TEXT_SORT),['result'])),dir:function(v){return v==='1'||v==='-1'?+v:undefined;},
     dows:function(v){if(!v)return [];var a=v.split(',');return a.every(function(n){return /^[0-6]$/.test(n);})?Array.from(new Set(a.map(Number))):undefined;}
   };
-  ['wc','elig','full','neutralFilter','breakdownFilter'].forEach(function(k){schema[k]=L.choice(['any','0','1']);});
+  ['wc','award','elig','full','neutralFilter','breakdownFilter'].forEach(function(k){schema[k]=L.choice(['any','0','1']);});
   schema.mclass=L.choice(['any','0','1','2','3','4']);
   ['yearFrom','yearTo'].forEach(function(k){schema[k]=L.integer(1,9999);});
   ['marginMin','marginMax'].forEach(function(k){schema[k]=L.integer(0,100000);});

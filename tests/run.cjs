@@ -120,6 +120,7 @@ const path = require('node:path');
       'ranking-date-download',
       'ranking-source-range',
       'scope-and-retry',
+      'award-filter',
       'ranking-search-recovery',
       'rankings-links',
       'rankings-loading',
