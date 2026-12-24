@@ -475,6 +475,12 @@ function relatedRankingTeams() {
 var dateNoticePending = false;
 function clearDateNotice() {
   dateNoticePending = false;
+  var sourceNotice = document.getElementById('source-notice');
+  if (sourceNotice.hasAttribute('data-date-shift')) {
+    sourceNotice.removeAttribute('data-date-shift');
+    sourceNotice.textContent = '';
+    sourceNotice.className = 'vh';
+  }
   var notice = document.getElementById("ranking-date-notice");
   if (notice && !notice.hidden) {
     notice.hidden = true;
@@ -732,6 +738,7 @@ function chooseSource(source, link) {
   var dateAtRequest = rankingDateRevision;
   var notice = document.getElementById('source-notice');
   if (!notice.classList.contains('vh')) {
+    notice.removeAttribute('data-date-shift');
     notice.textContent = '';
     notice.className = 'vh';
   }
@@ -784,6 +791,7 @@ function chooseSource(source, link) {
     // Play can start again while a source-button download is in flight.
     // Do not carry the archive timer into the official snapshot sequence.
     if (changedSource && timer) stop();
+    var previousDay = S.day;
     var switching = !link && changedSource;
     rankingLinkNotice('');
     var followLatest = link ? link.day === null : S.day >= bounds()[1];
@@ -799,8 +807,19 @@ function chooseSource(source, link) {
     if (switching) writeRankingLink(true);
     sourceControls();refresh();
     if (changedSource) {
-      setText('source-notice', (source === 'world' ? 'World Rugby rankings' : 'Archive rankings') +
-        ' shown for ' + shortDate(S.day) + '.');
+      var message = (source === 'world' ? 'World Rugby rankings' : 'Archive rankings') +
+        ' shown for ' + shortDate(S.day) + '.';
+      if (switching && previousDay !== S.day) {
+        notice.className = 'note';
+        notice.setAttribute('data-date-shift', '');
+        if (followLatest) {
+          message += ' Each source has its own latest date. The previous source ended on ' + shortDate(previousDay) + '.';
+        } else {
+          var edge = previousDay < S.day ? 'first' : 'last';
+          message += ' This is the ' + edge + ' available date. ' + shortDate(previousDay) + ' is outside this range.';
+        }
+      }
+      setText('source-notice', message);
     }
   }
   if(source!=='world'||WR.length){apply();return;}
