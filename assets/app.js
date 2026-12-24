@@ -3001,7 +3001,37 @@ function init() {
     });
     observeRowGeometry();
   }
-  wrap.addEventListener("scroll", paint, { passive: true });
+  // A tiny scroll during a press used to replace the button between
+  // pointerdown and click. Keep native hit testing, including drag-away.
+  var tablePress = null;
+  function paintOnScroll() {
+    if (tablePress && tablePress.control.isConnected &&
+        Math.abs(wrap.scrollTop - tablePress.top) <= 8 &&
+        Math.abs(wrap.scrollLeft - tablePress.left) <= 8) {
+      syncHeadScroll();
+      tablePress.pending = true;
+      return;
+    }
+    tablePress = null;
+    paint();
+  }
+  function endTablePress(e) {
+    if (!tablePress || (e.type !== 'blur' && e.pointerId !== tablePress.id)) return;
+    var pending = tablePress.pending;
+    tablePress = null;
+    // The browser dispatches click after pointerup. Never synthesise a click.
+    if (pending) requestAnimationFrame(paintOnScroll);
+  }
+  bodyEl.addEventListener('pointerdown', function (e) {
+    if (!e.isPrimary || e.button !== 0) return;
+    var control = e.target.closest('button, a[href]');
+    if (control) tablePress = { control: control, id: e.pointerId,
+      top: wrap.scrollTop, left: wrap.scrollLeft, pending: false };
+  }, true);
+  window.addEventListener('pointerup', endTablePress, true);
+  window.addEventListener('pointercancel', endTablePress, true);
+  window.addEventListener('blur', endTablePress);
+  wrap.addEventListener('scroll', paintOnScroll, { passive: true });
   // Headings move with the rows, but sit outside the scroll container.
   // Reveal the focused control by moving the rows and heading together.
   function revealTableControl(e) {
