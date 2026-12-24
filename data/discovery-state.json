@@ -1,26 +1,26 @@
 {
   "index.html": {
-    "sha256": "60d833ef9400741b49641990ec79eb9a840ff9caa46af3c73860a7f923049804",
+    "sha256": "15a948a774d6055eaba4981398a6b35bbe90bb2af7f32eb545ff626ff87ec3f8",
     "lastmod": "2026-12-24"
   },
   "about.html": {
-    "sha256": "facdc484a2fad283e75aad11ed4e4102e8e5f1ea16c08e9aaef5399b0b0e0e92",
+    "sha256": "662b604c6ec0e4a62b1bedaf842754a86711c6151e742e6814b4ab06b979cd4a",
     "lastmod": "2026-12-24"
   },
   "head-to-head.html": {
-    "sha256": "a681a6fecde021dd3c304cf0a448a4cc9fb1aa1d174b3f6ab32799ebdf919cb4",
+    "sha256": "122f23747f77abe2292511e328fd3875679ce3628da301913fc071b2c9765f34",
     "lastmod": "2026-12-24"
   },
   "rankings.html": {
-    "sha256": "cc14e89591197ca13eba9c7a21c21275ce8e6fe3be95c0fbd3e1b1889d9406c9",
+    "sha256": "90d7acdb251d2986aa5eb4a78a482da35471105fb1b8b1a967b628fd8de29e3d",
     "lastmod": "2026-12-24"
   },
   "scoring.html": {
-    "sha256": "847b15487d8b6b69d9e0b7037be4e7094f66d0c28853a677ef53e326fe01a5df",
+    "sha256": "b58358e7cc878e01afce98d7d6eda486ac1fedbb1f27d8c1a126237d60e4692a",
     "lastmod": "2026-12-24"
   },
   "discover.html": {
-    "sha256": "016a708c8e5259173bd87aeb36d670d46a66900a03ed69aecdd3a92c90871f02",
+    "sha256": "810ab81e6f23521674db004f1c0de4ca659d3da67de8d274ee9109b0fa711414",
     "lastmod": "2026-12-24"
   },
   "team/argentina.html": {
@@ -68,7 +68,7 @@
     "lastmod": "2026-12-24"
   },
   "team/portugal.html": {
-    "sha256": "0cd70e76504425ec22a0156af4405a65e4dd98e355640e59355e1eb5c23b5b72",
+    "sha256": "a96e18609351a122e3b96e93fcfad5efa450a01ef352b8f5dba6e84cf593f95b",
     "lastmod": "2026-12-24"
   },
   "team/samoa.html": {

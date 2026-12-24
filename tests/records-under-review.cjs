@@ -102,7 +102,8 @@ const cases = [
       assert.deepEqual(cases.filter(([id])=>row.includes(id)).map(([id])=>id),names);
       assert.deepEqual((row.match(/[A-Z0-9]+-[A-Z0-9]+-\d{4}-\d\d-\d\d-\d{3}/g)||[]).sort(),names.sort());
       if(!team){
-        assert.equal(table.length,11369);
+        assert.equal(table.length,11368);
+        assert.ok(!JSON.stringify(table).includes('ENGA-PRT-2024-02-25-001'));
         for(const mid of resolved)assert(table.some(l=>l.endsWith(','+mid)&&!l.includes('under review')),mid);
         for(const mid of ['PRT-WAL-1994-05-18-001','ENG-FRA-1991-10-19-001','ENG-SCO-1991-10-26-001','FJI-TON-1988-05-31-001','WSM-FJI-1988-06-01-001']){
           assert(!table.some(l=>l.endsWith(','+mid)));

@@ -34,10 +34,12 @@
       if(typeof alias==='string'){id=alias;row=await find(id);}
     }
   }catch(error){recover('The match details could not load. Please refresh or find the match again.');return;}
-  if (!row && id === 'BRA-CHL-2020-10-25-001') {
-    recover('Chile XV v Brazil XV on 25 October 2020 is excluded because both teams were representative sides. ');
+  var leicester = id === 'ENGA-PRT-2024-02-25-001';
+  if (!row && (leicester || id === 'BRA-CHL-2020-10-25-001')) {
+    recover(leicester ? 'England A v Portugal A on 25 February 2024 is excluded because neither side was a senior national team. '
+      : 'Chile XV v Brazil XV on 25 October 2020 is excluded because both teams were representative sides. ');
     var reason = document.createElement('a');
-    reason.href = 'about.html#montevideo-2020';
+    reason.href = leicester ? 'about.html#leicester-2024' : 'about.html#montevideo-2020';
     reason.textContent = 'Read the correction';
     loading.appendChild(document.createElement('br'));
     loading.appendChild(reason);

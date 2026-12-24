@@ -2275,6 +2275,12 @@ function showMatchNotice(excelRow) {
   if (!bar || !set) return;
   bar.hidden = false;
   var matchId = typeof excelRow === 'number' ? (window.RUGBY_LEGACY_MATCH_IDS || {})[excelRow] : excelRow;
+  if (matchId === 'ENGA-PRT-2024-02-25-001') {
+    set.insertAdjacentHTML('beforeend',
+      '<span class="fchip warn" role="status">England A v Portugal A, 25 Feb 2024. Neither side was a senior national team. <a href="about.html#leicester-2024">Why this match is excluded</a></span>');
+    matchExplanation(set.lastElementChild);
+    return;
+  }
   if (matchId === 'BRA-CHL-2020-10-25-001') {
     set.insertAdjacentHTML('beforeend',
       '<span class="fchip warn" role="status">Chile XV v Brazil XV, 25 Oct 2020. Both were representative sides. <a href="about.html#montevideo-2020">Why this match is excluded</a></span>');
