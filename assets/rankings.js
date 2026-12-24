@@ -724,7 +724,17 @@ function sortRows() {
 // Official snapshots retain their published positions, including tie ordering.
 var WR = [], WR_EVENTS = [], sourceRequest = 0;
 function officialAt(day) { return window.RUGBY_SNAPSHOTS.at(WR, day); }
+function validRankingDate(input) {
+  return input.validity.valid && /^\d{4}-\d{2}-\d{2}$/.test(input.value);
+}
+var rankingDateRevision = 0;
 function chooseSource(source, link) {
+  var dateAtRequest = rankingDateRevision;
+  var notice = document.getElementById('source-notice');
+  if (!notice.classList.contains('vh')) {
+    notice.textContent = '';
+    notice.className = 'vh';
+  }
   var request = ++sourceRequest, status = document.getElementById('official-status');
   if (status.contains(document.activeElement)) {
     document.querySelector('#f-source [data-v="' + source + '"]').focus();
@@ -748,6 +758,17 @@ function chooseSource(source, link) {
   function apply() {
     if (request !== sourceRequest) return;
     status.hidden = true; pendingArchiveHash=null;
+    // A slow first download can finish between two digits of a year.
+    // Leave an unfinished edit in the native field. A fresh source choice
+    // can use the downloaded snapshots without starting another request.
+    var field = document.getElementById('datebox');
+    if (source === 'world' && rankingDateRevision !== dateAtRequest &&
+        document.activeElement === field && !validRankingDate(field)) {
+      writeRankingLink();
+      notice.className = 'note';
+      setText('source-notice', 'Archive rankings remain selected. To switch after editing the date, select World Rugby again.');
+      return;
+    }
     if (link && link.day !== null && source === 'world' && link.day > WR[WR.length-1][0]) {
       rejectRankingLink('This ranking date is newer than the latest available official snapshot. The current view is unchanged.');
       return;
@@ -1094,9 +1115,6 @@ function init() {
   dateNotice.hidden = true;
   slider.before(dateNotice);
 
-  function acceptableDate() {
-    return datebox.validity.valid && /^\d{4}-\d{2}-\d{2}$/.test(datebox.value);
-  }
   function restoreDate() {
     rankingLinkNotice('');
     datebox.value = dayToISO(S.day);
@@ -1109,12 +1127,13 @@ function init() {
   // Some native date fields fire change for each digit of a year, including
   // 0002, 0020 and 0201 on the way to 2019. Leave partial edits in the field.
   datebox.addEventListener("input", function () {
+    rankingDateRevision++;
     stop();
     clearDateNotice();
   });
   datebox.addEventListener("change", function () {
     stop();
-    if (!acceptableDate()) {
+    if (!validRankingDate(datebox)) {
       if (document.activeElement !== datebox) restoreDate();
       return;
     }
@@ -1126,7 +1145,7 @@ function init() {
   // mousedown that moves focus. Keep the layout stable through the click.
   var leavingByMouse = false;
   window.addEventListener("mousedown", function () {
-    leavingByMouse = document.activeElement === datebox && !acceptableDate();
+    leavingByMouse = document.activeElement === datebox && !validRankingDate(datebox);
   }, true);
   function finishDateClick() {
     leavingByMouse = false;
@@ -1140,7 +1159,7 @@ function init() {
   window.addEventListener("mouseup", finishDateClick, true);
   window.addEventListener("blur", finishDateClick);
   datebox.addEventListener("blur", function () {
-    if (acceptableDate()) return;
+    if (validRankingDate(datebox)) return;
     if (!leavingByMouse) restoreDate();
     else {
       datebox.value = dayToISO(S.day);
@@ -1148,7 +1167,7 @@ function init() {
     }
   });
   datebox.addEventListener("keydown", function (event) {
-    if (event.key === "Enter" && !acceptableDate()) {
+    if (event.key === "Enter" && !validRankingDate(datebox)) {
       event.preventDefault();
       restoreDate();
     }

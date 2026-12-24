@@ -117,6 +117,7 @@ const path = require('node:path');
       'share-links',
       'archive-loading',
       'compact-archive',
+      'ranking-date-download',
       'rankings-links',
       'rankings-loading',
       'csv-export',
