@@ -136,6 +136,7 @@ const path = require('node:path');
       'social-metadata',
       'badge-readability',
       'minimum-text',
+      'chart-dates',
       'narrow-chart-text',
       'mobile-meetings',
       'mobile-opponents',
