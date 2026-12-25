@@ -77,8 +77,10 @@
 // The archive has its own return handling for charts and match reports.
 (function () {
   'use strict';
-  if (!document.querySelector('#opp-find, #step-unit, #f-target')) return;
-  const navigation = '.mainnav a[href], .mobile-nav a[href]';
+  const help = 'a.export-help[href]';
+  const navigation = document.querySelector('#opp-find, #step-unit, #f-target')
+    ? '.mainnav a[href], .mobile-nav a[href], ' + help
+    : help;
   document.addEventListener('click', event => {
     if (event.defaultPrevented || event.detail !== 0 || event.button !== 0 ||
         event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) return;
@@ -104,6 +106,13 @@
       const focused = document.activeElement;
       if (saved.view !== location.href || (focused !== document.body && focused?.href !== saved.target)) return;
       const targets = Array.from(document.querySelectorAll(navigation)).filter(a => a.href === saved.target);
+      // Reopen only the panel containing the exact link the reader followed.
+      const printing = targets.find(a => a.matches(help));
+      if (printing) {
+        for (let el = printing.parentElement; el; el = el.parentElement) {
+          if (el.tagName === 'DETAILS') el.open = true;
+        }
+      }
       let link = targets.find(a => !a.closest('details:not([open])') && a.getClientRects().length);
       if (!link) {
         const mobile = targets.find(a => a.closest('.mobile-menu'));

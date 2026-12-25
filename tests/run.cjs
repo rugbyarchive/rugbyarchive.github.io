@@ -145,6 +145,7 @@ const path = require('node:path');
       'view-share-focus',
       'view-share-change',
       'view-share-reset',
+      'printing-return',
       'narrow-chart-text',
       'mobile-meetings',
       'mobile-opponents',
