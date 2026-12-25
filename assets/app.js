@@ -1848,6 +1848,7 @@ function dismissMatchLink(i) {
     return part && part.slice(0, 6) !== 'match=';
   }).join('&');
   history.replaceState(history.state, '', location.pathname + location.search + (rest ? '#' + rest : ''));
+  window.dispatchEvent(new Event('rugby:view-changed'));
 }
 function toggleRow(i, force) {
   if (force === undefined) {
@@ -3492,6 +3493,7 @@ function writeHash() {
   var h = parts.length ? "#" + parts.join("&") : "";
   if (location.hash !== h || (!h && location.href.endsWith("#"))) {
     history.replaceState(null, "", location.pathname + location.search + h);
+    window.dispatchEvent(new Event('rugby:view-changed'));
   }
   writingHash = false;
 }

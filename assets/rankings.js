@@ -1374,6 +1374,7 @@ function writeRankingLink(push, startingPlayback){
   if (location.hash === h && !location.search) return;
   if (push) history.pushState(null, '', location.pathname + h);
   else history.replaceState(null, '', location.pathname + h);
+  window.dispatchEvent(new Event('rugby:view-changed'));
 }
 // These old replay keys changed after a date or score correction.
 // Offer a replacement only when the current table has exactly one matching step.

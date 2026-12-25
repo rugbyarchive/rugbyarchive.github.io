@@ -17,8 +17,8 @@
   const fallback = document.createElement('div');
   fallback.className = 'share-fallback';
   fallback.hidden = true;
-  const input = document.createElement('input');
-  input.type = 'text';
+  const input = document.createElement('textarea');
+  input.rows = 4;
   input.readOnly = true;
   input.setAttribute('aria-label', 'Link to this view');
   const close = document.createElement('button');
@@ -26,26 +26,49 @@
   close.className = 'ghostbtn';
   close.textContent = 'Close link';
   close.onclick = () => {
-    fallback.hidden = true;
+    clearFeedback();
     button.focus();
   };
   fallback.append(input, close);
   anchor.after(button, status, fallback);
+  const viewURL = () =>
+    typeof window.RUGBY_RANKING_URL === 'function' ? window.RUGBY_RANKING_URL() : location.href;
+  let request = 0;
+  // Each result belongs to the view that was copied. An old prompt can
+  // finish after someone changes a filter or leaves the comparison.
+  function clearFeedback() {
+    request++;
+    fallback.hidden = true;
+    input.value = '';
+    status.textContent = '';
+  }
+  window.addEventListener('rugby:view-changed', clearFeedback);
+  window.addEventListener('hashchange', clearFeedback);
+  window.addEventListener('popstate', clearFeedback);
+  input.addEventListener('focus', () => input.select());
   button.onclick = async () => {
+    const current = ++request;
+    const initial = document.activeElement;
     fallback.hidden = true;
     status.textContent = '';
-    const url = typeof window.RUGBY_RANKING_URL === 'function' ? window.RUGBY_RANKING_URL() : location.href;
+    const url = viewURL();
+    const stillCurrent = () => current === request && !button.disabled && url === viewURL();
     try {
       if (!navigator.clipboard?.writeText)
         throw new Error('clipboard unavailable');
       await navigator.clipboard.writeText(url);
-      status.textContent = 'Link copied.';
+      if (stillCurrent()) status.textContent = 'Link copied.';
     } catch (_) {
+      if (!stillCurrent()) return;
       input.value = url;
       fallback.hidden = false;
       status.textContent = 'Select and copy this link.';
-      input.focus();
-      input.select();
+      // A permission prompt may finish after the visitor has moved on.
+      if (document.activeElement === initial && (initial === button || initial === document.body)) {
+        input.focus();
+        input.select();
+        fallback.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
     }
   };
 })();

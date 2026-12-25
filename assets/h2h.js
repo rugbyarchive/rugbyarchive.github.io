@@ -1374,10 +1374,7 @@ function opponentQuery(value) {
 }
 // A previous copy or clipboard fallback belongs to the previous search.
 function clearShareFeedback() {
-  var fallback = document.querySelector('.share-fallback');
-  var message = document.querySelector('.share-status');
-  if (fallback && !fallback.hidden) fallback.hidden = true;
-  if (message && message.textContent) message.textContent = '';
+  window.dispatchEvent(new Event('rugby:view-changed'));
 }
 function dateSettings() {
   var p = [];
