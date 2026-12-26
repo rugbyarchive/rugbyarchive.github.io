@@ -3518,12 +3518,13 @@ function readHash(raw) {
   ].filter(function (entry) {
     return !LK.stadium.includes(entry.from) && LK.stadium.includes(entry.to);
   });
+  var oldJurongCity = 'Jurong West';
   var oldHakunila = 'Hakunila Sports Park';
   var oldValmiera = 'Valmeira', oldLatvianGround = 'Valmiera Daliņu Stadions';
   var formerFinals = '2026 Rugby Europe International Championship';
   var formerAwards = '2023 Rugby Europe International Championship';
   var L=window.RUGBY_LINK, schema={team:L.team(D),opp:L.team(D),dateFrom:L.date,dateTo:L.date,
-    country:L.choice(['','Korea'].concat(LK.country)),city:L.choice(['','Tallinn',oldCity,oldValmiera].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround,oldLatvianGround,oldHakunila].concat(previousGrounds.map(function (entry) { return entry.from; }),LK.stadium)),comp:L.choice(['',formerFinals,formerAwards,aprilAwards].concat(competitionChoices)),
+    country:L.choice(['','Korea'].concat(LK.country)),city:L.choice(['','Tallinn',oldCity,oldValmiera,oldJurongCity].concat(LK.city)),venue:L.choice(['',oldGround,oldSwissGround,oldLatvianGround,oldHakunila].concat(previousGrounds.map(function (entry) { return entry.from; }),LK.stadium)),comp:L.choice(['',formerFinals,formerAwards,aprilAwards].concat(competitionChoices)),
     side:L.choice(['any','home','away','neutral']),result:L.choice(['any','W','D','L']),rankSource:L.choice(['archive','world']),
     sort:L.choice(Object.keys(SORTERS).concat(Object.keys(TEXT_SORT),['result'])),dir:function(v){return v==='1'||v==='-1'?+v:undefined;},
     dows:function(v){if(!v)return [];var a=v.split(',');return a.every(function(n){return /^[0-6]$/.test(n);})?Array.from(new Set(a.map(Number))):undefined;}
@@ -3572,6 +3573,20 @@ function readHash(raw) {
   // Bookmarks used both the park and the name of the rugby pitch within it.
   var wasHakunila = patch.venue === oldHakunila && !LK.stadium.includes(oldHakunila);
   if (wasHakunila) patch.venue = 'Ruutisavu Areena';
+  // The only ground previously indexed under this district was Jurong West Stadium.
+  // Preserve its scope even if we later add other Singapore stadiums.
+  var wasJurong = patch.city === oldJurongCity && !LK.city.includes(oldJurongCity);
+  if (wasJurong) {
+    var jurongGround = 'Jurong West Stadium';
+    if ((patch.country && patch.country !== 'Singapore') ||
+        (patch.venue && patch.venue !== jurongGround) ||
+        !LK.city.includes('Singapore') || !LK.stadium.includes(jurongGround)) {
+      L.notice('The locations in this link do not go together in the archive. Your filters are unchanged.');
+      return false;
+    }
+    patch.city = 'Singapore';
+    patch.venue = jurongGround;
+  }
   // Resolve former spellings before checking the location combination.
   var wasValmiera = patch.city === oldValmiera && !LK.city.includes(oldValmiera);
   var wasDalina = patch.venue === oldLatvianGround && !LK.stadium.includes(oldLatvianGround);
@@ -3642,6 +3657,9 @@ function readHash(raw) {
   if (groundChange) updates.push(groundChange.note);
   if (wasHakunila) {
     updates.push('Ruutisavu Areena is the rugby ground in Hakunila Sports Park. This search includes both names. Other filters still apply.');
+  }
+  if (wasJurong) {
+    updates.push('We now list Jurong West Stadium under Singapore. This search includes all matches at the ground that meet your other filters.');
   }
   if (wasValmiera || wasDalina) {
     updates.push('We corrected the spelling of Valmiera and now list the ground as Jana Dalina Stadions. This search includes both spellings. Other filters still apply.');
