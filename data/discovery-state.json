@@ -1,118 +1,118 @@
 {
   "index.html": {
-    "sha256": "8b36b98f27f5957f330f62adf7454af72bd8c6090d98292edcd1ffcafd621bdf",
+    "sha256": "13b77261437ba2cc4a2637990a810ee8285bdb52ef671d2ee8a61f486337734a",
     "lastmod": "2026-12-27"
   },
   "about.html": {
-    "sha256": "e99cc9f73f31f740660fcc4be7327e79600c6fbaa8cd1ed36ff114d3d7b121aa",
+    "sha256": "e762947e02d23fa2d8c772808f37ff81f556cae4234b714006364ca3b7c38283",
     "lastmod": "2026-12-27"
   },
   "head-to-head.html": {
-    "sha256": "41c313a62c03b254b8c997c017251e1cf6908d97e6fd2ac73fa7ee8d83708a87",
+    "sha256": "eb46cb4e5b743b53b41986c25a41a5369028e02650cc7a01a86797642b27a7f2",
     "lastmod": "2026-12-27"
   },
   "rankings.html": {
-    "sha256": "d26440d1205434089b3b1b8fd5f15d23d40e16198d4e646b5d1fec17a5f102b4",
+    "sha256": "4127f06e85d1110a54d6e9777df30489dd72cfcc0b58de641bc0dd8c87ff9f81",
     "lastmod": "2026-12-27"
   },
   "scoring.html": {
-    "sha256": "27eac1fcab789476e1588ea1c1a53f632715aec0da4393c5b9bcf2a2c39450ea",
+    "sha256": "c6d4ce7b67dd1ad588a9e9096a58841ddc18b113c16f2bccbf3c88359b28d41e",
     "lastmod": "2026-12-27"
   },
   "discover.html": {
-    "sha256": "acedf256c65fcd10ea2155987c89be1dd5be9c707d80f6f242b89a8372ee57b6",
-    "lastmod": "2026-12-26"
+    "sha256": "126ae25877f21685e764a33720e5bcb02968387d6e524a5534f7a8b770279b9a",
+    "lastmod": "2026-12-27"
   },
   "team/argentina.html": {
-    "sha256": "106262f30eafeeb72ca1d263b0257965d225d6a71313c9ec88c20570e5e352ec",
-    "lastmod": "2026-12-26"
+    "sha256": "1bb7d42b9411c104fa283e293988d92b1be0771b91df8284a797a6ec75e9f2cb",
+    "lastmod": "2026-12-27"
   },
   "team/australia.html": {
-    "sha256": "2a493ce960566134e345cc90273a63e68e2e780521019ffb711083843a5f7db7",
-    "lastmod": "2026-12-26"
+    "sha256": "f9be96666d09192aad883c01772183f6df971fadc27ed488be868b3b55bb7d75",
+    "lastmod": "2026-12-27"
   },
   "team/chile.html": {
-    "sha256": "f5c45347fccbb3f49842c9c86cdb9cd6058363a459528793c50142cb0f22d005",
-    "lastmod": "2026-12-26"
+    "sha256": "5e620054f078461235ff84408b9b77a692abf83f543c0213eea6308b2ac6444b",
+    "lastmod": "2026-12-27"
   },
   "team/england.html": {
-    "sha256": "989b3849ae51469b6fd960295857f1e69f3ebebfba4084891ac39d27403df6c1",
-    "lastmod": "2026-12-26"
+    "sha256": "54d1f40a9fa0b631106da5633587d206d3e2e52315657d261141965437b1393f",
+    "lastmod": "2026-12-27"
   },
   "team/fiji.html": {
-    "sha256": "e594bdb8abc9d39afa4762d568de404fd0b6f3657181ea46e6f047973a780f55",
-    "lastmod": "2026-12-26"
+    "sha256": "648630d160c7f086cff18b8616ce2a21d5d4bd0fd1f96fc867c431dd9eed6094",
+    "lastmod": "2026-12-27"
   },
   "team/france.html": {
-    "sha256": "bba136336744b9752373bb0df09cebc76f5344cd1592614780d8e1befdc9803d",
-    "lastmod": "2026-12-26"
+    "sha256": "f99b0e8653d9030c5c3583c6f572301dbcd3592719552ec39ead2ba8d734698f",
+    "lastmod": "2026-12-27"
   },
   "team/georgia.html": {
-    "sha256": "b2ae02059678211488e5c590b59a6fe591d6b5b97e2c903cd68ea02e0f8a111b",
-    "lastmod": "2026-12-26"
+    "sha256": "bef2c1ca6c6ad7629a91316fa41cd7ad6e218d35472fd9a7b8ec5e91cce11e57",
+    "lastmod": "2026-12-27"
   },
   "team/ireland.html": {
-    "sha256": "4644a3cc3ae42bd43c9035b64a889525d6803a4ee423641e125a3be5021035e9",
-    "lastmod": "2026-12-26"
+    "sha256": "1b50ac74c41516719a54af4797920ca5c03425862fcc6cab0e6d6791f4c11917",
+    "lastmod": "2026-12-27"
   },
   "team/italy.html": {
-    "sha256": "1c70b60513adccb552393631390ca0b66a017ba22aa26f1db95fdf477e0fef88",
-    "lastmod": "2026-12-26"
+    "sha256": "2f4034da644406e5b795ffa68c63a7354ca24846af060be9168e8d06d21616e1",
+    "lastmod": "2026-12-27"
   },
   "team/japan.html": {
-    "sha256": "3615031e64dd201fd174258d5aae02d3bbce90bf97b8bf59103a8912e3b6932d",
-    "lastmod": "2026-12-26"
+    "sha256": "b9800ad44d29487518bcd89057f3e69b53d4b1843ecf30d4015f359995b211cc",
+    "lastmod": "2026-12-27"
   },
   "team/new-zealand.html": {
-    "sha256": "de273e75d290a8a0800f0fb3bab821f08cf7c013072b10fd6e98b4a3c44bca61",
-    "lastmod": "2026-12-26"
+    "sha256": "3ff255d9cbd6ac78d71f93a8dddf2b0077de464e97375d6f2f2b9d3c9a53259e",
+    "lastmod": "2026-12-27"
   },
   "team/portugal.html": {
-    "sha256": "989ca6a2ec5b12d3c580d97b1eb3f164b043904b46f05b513029b9efac6c7992",
-    "lastmod": "2026-12-26"
+    "sha256": "2f5b96ba9aec21eee471e596b86d13d97c3c243d4029def4f46da689b112541b",
+    "lastmod": "2026-12-27"
   },
   "team/samoa.html": {
-    "sha256": "f14197d68815d2bd877f25a0c8c416497d9bf2e58ba3d0275893d9e0065fb077",
-    "lastmod": "2026-12-26"
+    "sha256": "cb294cd6d7ef3ee5fd6937b756374a83f5fdafa93022fbb0b994254ecbcb17ba",
+    "lastmod": "2026-12-27"
   },
   "team/scotland.html": {
-    "sha256": "0ff1ca11a85683e0e166890ef491b4f37360093433c2a3c6b6ddc0e3f333e2d6",
-    "lastmod": "2026-12-26"
+    "sha256": "99c8bc43dd20dcefa82c1f3e40a4936d4817ec4014935db5476769c2a3d009af",
+    "lastmod": "2026-12-27"
   },
   "team/south-africa.html": {
-    "sha256": "2c371aa0dab8b579355810e94d7f5c50626e185f542916506fcaa34d8d75e56c",
-    "lastmod": "2026-12-26"
+    "sha256": "c83147214931e346067e701d8f3af2fe4eaddacc21c0d1377de2ccedb7b35215",
+    "lastmod": "2026-12-27"
   },
   "team/spain.html": {
-    "sha256": "d80792d0acfe8304da531f365447e0f3e2c380bb8fc9215c48da5427a5e35e32",
-    "lastmod": "2026-12-26"
+    "sha256": "960a59580e7829c68a4c3ec14d4a1908ecdcc81cae9595b523f744c9952c182e",
+    "lastmod": "2026-12-27"
   },
   "team/tonga.html": {
-    "sha256": "e2cc27be8edc7a2f073d6d0fd5ed97dff434ef3309dfaa002dcd545034d31ed0",
-    "lastmod": "2026-12-26"
+    "sha256": "bf687fc16c754e51a8138342000356eae741f8a5a9eeacb50b7e4c42227ac7a5",
+    "lastmod": "2026-12-27"
   },
   "team/usa.html": {
-    "sha256": "98f24ef5f77ca680be5e4bb747ff78f4ff50d3d6895fcadca6af4c6392b067b7",
-    "lastmod": "2026-12-26"
+    "sha256": "e248b782c80d52acbff5bd5a72289a3dd56a6e2ecb24da8aa33887dcd90041a8",
+    "lastmod": "2026-12-27"
   },
   "team/uruguay.html": {
-    "sha256": "f951f0be2af425e68b9f1ae6e5703720125d73f2221f4ce05d3beb65e8abfe9b",
-    "lastmod": "2026-12-26"
+    "sha256": "58ef03a3935971baedcd26f8b81539740e8d4a18e84876165bc7fba4f919f311",
+    "lastmod": "2026-12-27"
   },
   "team/wales.html": {
-    "sha256": "1cf91e4d608257008136d05d259e0411e443a98058549dd7a83345ea97990061",
-    "lastmod": "2026-12-26"
+    "sha256": "0852cd8db96e819c2d0449c052105122ad15d4634a4dc052784508b50da450ac",
+    "lastmod": "2026-12-27"
   },
   "rivalry/japan-fiji.html": {
-    "sha256": "1dfb85e31be0b5500e22297c92f6b340c23f063459ec979a3ef4f3fe0ec02203",
-    "lastmod": "2026-12-26"
+    "sha256": "242c97bfdddd7c200e7234b2db152c466ac436dd70d09f8ca22175b4427596fa",
+    "lastmod": "2026-12-27"
   },
   "rivalry/france-new-zealand.html": {
-    "sha256": "f03d721a57422eef50009165daed6676b4016beaf135150c580b7230532af71b",
-    "lastmod": "2026-12-26"
+    "sha256": "74f2c71465df8905d5b3d812f22b0d9e3612e4525d2dd7d9e72ce80c2c53f221",
+    "lastmod": "2026-12-27"
   },
   "rivalry/australia-south-africa.html": {
-    "sha256": "e89b4d990a7f4708d96e51eb8c9434d6e38d5541f0f60a999e33e2a8c2f26be5",
-    "lastmod": "2026-12-26"
+    "sha256": "0f4fe1f13257a53433723039e525e3afdcfd62c9f17d25890d2e3e79c67ce404",
+    "lastmod": "2026-12-27"
   }
 }
