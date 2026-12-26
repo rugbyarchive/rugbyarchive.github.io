@@ -1331,8 +1331,8 @@ function drawerHTML(i) {
     (unplayed ? dd("Result", "<strong>Awarded without play</strong>") : "") +
     dd("Competition or tour", c.comp ? esc(c.comp) : null) +
     (c.trophy ? "<dt>Trophy</dt><dd>" + esc(c.trophy) + "</dd>" : "") +
-    dd(unplayed ? "Listed stadium" : "Stadium", c.stadium ? esc(c.stadium) +
-      (venueWarning ? " · " + esc(venueWarning) : "") : null) +
+    dd(unplayed ? "Listed stadium" : "Stadium", (c.stadium ? esc(c.stadium) : NR()) +
+      (venueWarning ? " · " + esc(venueWarning) : "")) +
     dd(unplayed ? "Listed city" : "City", c.city ? esc(c.city) : null) +
     dd(unplayed ? "Listed country" : "Country", c.country ? esc(c.country) : null) +
     /* 167 dates are typed as text in the workbook and could mean two days.
