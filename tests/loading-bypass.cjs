@@ -83,6 +83,45 @@ const assert = require('node:assert/strict');
     assert(await p.locator('[data-retry]').isVisible());
     await p.close();
   }
+  // A timeout is not an integrity failure. Let the real, delayed response
+  // arrive and ensure the original link and keyboard focus still work.
+  for (const route of [
+    'index.html#team=France',
+    'rankings.html#source=archive&date=2015-10-03&unit=day',
+    'scoring.html#team=France',
+    'head-to-head.html#a=France&b=New%20Zealand',
+  ]) {
+    const p = await browser.newPage({ viewport: { width: 390, height: 920 } });
+    await p.clock.install();
+    await p.route(/cloudflareinsights|formspree/, (r) => r.abort());
+    let resume;
+    const hold = new Promise((resolve) => { resume = resolve; });
+    const file = /[/]data[/](archive-data|rankings-core)[.]js/;
+    await p.route(file, async (req) => {
+      await hold;
+      await req.continue();
+    });
+    const requested = p.waitForRequest(file);
+    await p.goto(base + route, { waitUntil: 'commit' });
+    await requested;
+    await p.locator('#loading').waitFor();
+    await p.clock.fastForward(16000);
+    const retry = p.locator('#dataerror [data-retry]');
+    await retry.waitFor();
+    await retry.focus();
+    assert(!(await p.locator('#app').isVisible()));
+    resume();
+    await p.waitForLoadState('load');
+    await p.locator('#app').waitFor();
+    assert(!(await p.locator('#dataerror').isVisible()), route);
+    assert(!(await p.locator('#release-error').isVisible()), route);
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'app');
+    const actual = new URLSearchParams(new URL(p.url()).hash.slice(1));
+    for (const [key, value] of new URLSearchParams(route.split('#')[1])) {
+      assert.equal(actual.get(key), value, key);
+    }
+    await p.close();
+  }
   await browser.close();
   console.log(
     'PASS loading and bypass: four tools explain no-JS, recover hung data, offer focusable results/controls without changing URLs, hide debug timings.',

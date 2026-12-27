@@ -35,7 +35,18 @@
     var loading = document.getElementById('loading');
     var error = document.getElementById('dataerror');
     if (!loading || loading.hidden || !error) return;
-    window.__dataFailed = true;
+    // A slow, valid response can still finish. A failed script or an integrity
+    // error keeps the app hidden, so the appropriate retry notice stays in place.
+    document.addEventListener('DOMContentLoaded', function () {
+      var app = document.getElementById('app');
+      if (!app || app.hidden || error.hidden) return;
+      var moveFocus = error.contains(document.activeElement);
+      error.hidden = true;
+      if (moveFocus) app.focus({preventScroll:true});
+    }, {once:true});
+    var title = error.querySelector('h2'), message = error.querySelector('p');
+    if (title) title.textContent = 'The archive is taking longer than usual to load.';
+    if (message) message.textContent = 'You can wait or try again. Your link will be kept.';
     loading.hidden = true;
     error.hidden = false;
     error.setAttribute('role', 'alert');
