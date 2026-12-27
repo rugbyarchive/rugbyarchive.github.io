@@ -47,6 +47,20 @@ const vm = require('node:vm');
     await p.waitForFunction(() => !!window.__ARCHIVE);
     if (hash.includes('match='))
       await p.locator('.mobile-match').waitFor({ state: 'visible' });
+    const core = await p.evaluate(() => {
+      const scripts = Array.from(document.scripts);
+      const guard = scripts.findIndex((s) => s.src.includes('/assets/release-guard.js'));
+      const data = scripts.filter((s) => s.src.includes('/data/archive-data.js'));
+      const records = performance.getEntriesByType('resource')
+        .filter((r) => r.name.includes('/data/archive-data.js'));
+      return {
+        guardFirst: guard >= 0 && guard < scripts.indexOf(data[0]),
+        deferred: data.length === 1 && data[0].defer && data[0].parentNode === document.head,
+        pinned: data[0].integrity.startsWith('sha256-') && data[0].crossOrigin === 'anonymous',
+        requests: records.length,
+      };
+    });
+    assert.deepEqual(core, { guardFirst: true, deferred: true, pinned: true, requests: 1 });
     assert.equal(p.requests.length, 0);
     assert.deepEqual(p.errors, []);
     await p.close();
