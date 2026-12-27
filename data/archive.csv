@@ -8854,7 +8854,7 @@
 2015-09-19,France,Italy,32,10,H,22,1,1,1,0,1,,,,2015 Rugby World Cup,,,,60.7006,6,50.4513,16,France,Italy,0,7,81.11,14,70.56,FRA-ITA-2015-09-19-001,1,2,2,6,0,0,0,1,1,1,0,0,0
 2015-09-19,Canada,Ireland,7,50,A,43,1,1,1,0,1,Millennium Stadium,Cardiff,Wales,2015 Rugby World Cup,,,,46.4781,23,63.9675,5,Canada,Ireland,0,18,65.33,6,84.4,CAN-IRE-2015-09-19-001,1,1,1,0,0,0,0,7,6,1,0,0,0
 2015-09-20,Wales,Uruguay,54,9,H,45,0,1,1,0,1,Millennium Stadium,Cardiff,Wales,2015 Rugby World Cup,,,,64.2176,4,46.681,22,Wales,Uruguay,0,5,84.62,20,61.72,WAL-URY-2015-09-20-001,1,8,7,0,0,0,0,0,0,3,0,0,0
-2015-09-20,Samoa,USA,25,16,H,9,1,1,1,0,1,Brighton Community Stadium,Brighton,England,2015 Rugby World Cup,,,,56.8973,11,52.7843,15,Samoa,USA,0,12,75.33,15,70.41,SAM-USA-2015-09-20-001,1,,,,,,,,,,,,
+2015-09-20,Samoa,USA,25,16,H,9,1,1,1,0,1,Brighton Community Stadium,Brighton,England,2015 Rugby World Cup,Pool B,,29178,56.8973,11,52.7843,15,Samoa,USA,0,12,75.33,15,70.41,SAM-USA-2015-09-20-001,1,2,0,5,0,0,0,2,0,2,0,0,0
 2015-09-20,Argentina,New Zealand,16,26,A,10,1,1,1,0,1,Wembley Stadium,London,England,2015 Rugby World Cup,,,,58.3312,9,72.0186,1,Argentina,New Zealand,0,8,78.39,1,92.89,ARG-NZL-2015-09-20-001,1,1,1,3,0,0,0,2,2,4,0,0,0
 2015-09-23,Japan,Scotland,10,45,A,35,1,1,1,0,1,Kingsholm,Gloucester,England,2015 Rugby World Cup,Pool B,,14354,58.7621,8,55.8212,12,Japan,Scotland,0,11,76.18,12,75.9,JPN-SCO-2015-09-23-001,1,1,1,1,0,0,0,5,4,4,0,0,0
 2015-09-23,France,Romania,38,11,H,27,1,1,1,0,1,,,,2015 Rugby World Cup,,,,60.7006,6,50.447,17,France,Romania,0,7,81.11,17,66.24,FRA-ROU-2015-09-23-001,1,5,5,1,0,0,0,1,0,2,0,0,0
@@ -8862,10 +8862,10 @@
 2015-09-24,Namibia,New Zealand,14,58,A,44,1,1,1,0,1,,London,England,2015 Rugby World Cup,,,,49.7392,18,72.0186,1,Namibia,New Zealand,0,19,61.82,1,92.89,NAM-NZL-2015-09-24-001,1,1,0,3,0,0,0,9,5,1,0,0,0
 2015-09-25,Argentina,Georgia,54,9,H,45,1,1,1,0,1,Kingsholm,Gloucester,England,2015 Rugby World Cup,,,,58.3312,9,55.5465,12,Argentina,Georgia,0,8,78.39,13,72.64,ARG-GEO-2015-09-25-001,1,7,5,2,1,0,0,0,0,3,0,0,0
 2015-09-26,Sweden,Belgium,20,48,A,28,0,0,1,0,1,,,,2014-16 European Nations Cup Division 1B,,,,32.5265,127,43.9427,29,Sweden,Belgium,0,55,44.7,26,56.46,SWE-BEL-2015-09-26-001,1,,,,,,,,,,,,
-2015-09-26,Samoa,South Africa,6,46,A,40,1,1,1,0,1,Villa Park,Birmingham,England,2015 Rugby World Cup,,,,58.0747,10,60.5198,7,Samoa,South Africa,0,10,76.35,6,81.15,SAM-RSA-2015-09-26-001,1,0,0,2,0,0,0,6,2,4,0,0,0
+2015-09-26,Samoa,South Africa,6,46,A,40,1,1,1,0,1,Villa Park,Birmingham,England,2015 Rugby World Cup,Pool B,,39526,58.0747,10,60.5198,7,Samoa,South Africa,0,10,76.35,6,81.15,SAM-RSA-2015-09-26-001,1,0,0,2,0,0,0,6,2,4,0,0,0
 2015-09-26,England,Wales,25,28,A,3,0,1,1,0,1,Twickenham,London,England,2015 Rugby World Cup,,,,64.4332,3,64.2176,4,England,Wales,0,3,85.03,4,84.62,ENG-WAL-2015-09-26-001,1,1,1,5,1,0,0,1,1,7,0,0,0
 2015-09-26,Canada,Italy,18,23,A,5,1,1,1,0,1,,,,2015 Rugby World Cup,,,,46.4781,23,50.4513,16,Canada,Italy,0,18,65.33,15,70.56,CAN-ITA-2015-09-26-001,1,2,1,2,0,0,0,2,2,3,0,0,0
-2015-09-27,Scotland,USA,39,16,H,23,1,1,1,0,1,,Leeds,England,2015 Rugby World Cup,,,,59.7035,9,51.6069,16,Scotland,USA,0,12,75.9,16,69.39,SCO-USA-2015-09-27-001,1,5,4,2,0,0,0,1,1,3,0,0,0
+2015-09-27,Scotland,USA,39,16,H,23,1,1,1,0,1,Elland Road,Leeds,England,2015 Rugby World Cup,Pool B,,33521,59.7035,9,51.6069,16,Scotland,USA,0,12,75.9,16,69.39,SCO-USA-2015-09-27-001,1,5,4,2,0,0,0,1,1,3,0,0,0
 2015-09-27,Ireland,Romania,44,10,H,34,1,1,1,0,1,,,,2015 Rugby World Cup,,,,63.9675,4,50.447,17,Ireland,Romania,0,5,84.4,17,66.24,IRE-ROU-2015-09-27-001,1,,,,,,,,,,,,
 2015-09-27,Australia,Uruguay,65,3,H,62,1,1,1,0,1,Villa Park,Birmingham,England,2015 Rugby World Cup,,,,66.2719,3,46.681,22,Australia,Uruguay,0,2,86.67,20,61.72,AUS-URY-2015-09-27-001,1,11,5,0,0,0,0,0,0,1,0,0,0
 2015-09-29,Namibia,Tonga,21,35,A,14,1,1,1,0,1,,,,2015 Rugby World Cup,,,,49.7392,18,54.308,13,Namibia,Tonga,0,19,61.82,13,72.44,NAM-TON-2015-09-29-001,1,3,3,0,0,0,0,5,2,2,0,0,0
