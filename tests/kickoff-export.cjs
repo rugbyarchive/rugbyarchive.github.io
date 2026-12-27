@@ -52,7 +52,7 @@ async function check(browser,width) {
     const start=all.find(x=>x.endsWith(','+match));
     assert(start.endsWith(',21:10,,FALSE,'+match),start);
     const provisional=all.find(x=>x.endsWith(','+qualifier));
-    assert(provisional.includes('15:30,Provisional.'),provisional);
+    assert(provisional.endsWith(',14:00,Provisional. The match poster says 14:00 and the accompanying article says 15:30.,FALSE,'+qualifier),provisional);
     assert.deepEqual(requests,[]);
     const date='2026-02-05';
     const count=await p.evaluate(d=>window.__ARCHIVE.setFilters({dateFrom:d,dateTo:d,team:'France'}).count,date);

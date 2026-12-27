@@ -42,7 +42,7 @@ async function check(browser, width, theme) {
     await para.waitFor();
     assert.match(await para.textContent(), /91–5/);
     assert.equal(await para.locator('a').count(),4);
-    assert.equal(await page.locator('[data-stat=matches]').first().textContent(),'11,368');
+    assert.equal(await page.locator('[data-stat=matches]').first().textContent(),'11,369');
     await fits();
     let attempts = 0, allow;
     const gate = new Promise(r => { allow = r; });
