@@ -6892,14 +6892,14 @@
 2008-02-23,Spain,Romania,11,17,A,6,0,0,1,0,1,,,,,,,,46.1715,18,47.9438,16,Spain,Romania,0,21,62.3,16,65.97,ESP-ROU-2008-02-23-001,1,,,,,,,,,,,,
 2008-02-23,Portugal,Georgia,6,11,A,5,0,0,1,0,1,,,,,,,,42.1418,36,51.2301,13,Portugal,Georgia,0,22,60.04,14,67.25,PRT-GEO-2008-02-23-001,1,,,,,,,,,,,,
 2008-02-23,Monaco,Greece,9,21,A,12,0,0,1,0,1,,,,,,,,34.8633,106,36.2112,95,Monaco,Greece,0,77,38.81,,,MCO-GRC-2008-02-23-001,1,,,,,,,,,,,,
-2008-02-23,Ireland,Scotland,34,13,H,21,0,0,1,0,1,,Dublin,Ireland,2008 Six Nations Championship,Official International,,,56.1448,7,53.3424,10,Ireland,Scotland,0,7,78.42,10,74.69,IRE-SCO-2008-02-23-001,1,,,,,,,,,,,,
+2008-02-23,Ireland,Scotland,34,13,H,21,0,0,1,0,1,Croke Park,Dublin,Ireland,2008 Six Nations Championship,Official International,,74234,56.1448,7,53.3424,10,Ireland,Scotland,0,7,78.42,10,74.69,IRE-SCO-2008-02-23-001,1,5,3,1,0,0,0,1,1,2,0,0,0
 2008-02-23,France,England,13,24,A,11,0,0,1,0,1,,Paris,France,2008 Six Nations Championship,Official International,,,60.0477,6,62.2182,4,France,England,0,6,82.17,5,83.82,FRA-ENG-2008-02-23-001,1,,,,,,,,,,,,
 2008-03-01,Russia,Portugal,41,26,H,15,0,0,1,0,1,,,,,,,,48.3946,16,41.7506,40,Russia,Portugal,0,17,65.88,22,59.46,RUS-PRT-2008-03-01-001,1,,,,,,,,,,,,
 2008-03-08,Scotland,England,15,9,H,6,0,0,1,0,1,Murrayfield,Edinburgh,Scotland,2008 Six Nations Championship,Official International,,,52.7128,10,63.3011,4,Scotland,England,0,10,74.2,4,84.96,SCO-ENG-2008-03-08-001,1,,,,,,,,,,,,
 2008-03-08,Russia,Spain,42,16,H,26,0,0,1,0,1,,,,,,,,48.4302,16,45.0487,20,Russia,Spain,0,17,65.94,21,61.37,RUS-ESP-2008-03-08-001,1,,,,,,,,,,,,
 2008-03-08,Romania,Portugal,21,15,H,6,0,0,1,0,1,,,,,,,,49.0666,15,41.715,40,Romania,Portugal,0,16,66.9,22,59.41,ROU-PRT-2008-03-08-001,1,,,,,,,,,,,,
 2008-03-08,Ireland,Wales,12,16,A,4,0,0,1,0,1,Croke Park,Dublin,Ireland,2008 Six Nations Championship,Official International,,,56.7744,7,55.7106,8,Ireland,Wales,0,7,78.91,8,77.25,IRE-WAL-2008-03-08-001,1,,,,,,,,,,,,
-2008-03-09,France,Italy,25,13,H,12,0,0,1,0,1,Stade de France,Saint-Denis,France,2008 Six Nations Championship,Official International,,,58.9648,6,51.4548,12,France,Italy,0,6,81.03,11,72.41,FRA-ITA-2008-03-09-001,1,,,,,,,,,,,,
+2008-03-09,France,Italy,25,13,H,12,0,0,1,0,1,Stade de France,Saint-Denis,France,2008 Six Nations Championship,Official International,,79284,58.9648,6,51.4548,12,France,Italy,0,6,81.03,11,72.41,FRA-ITA-2008-03-09-001,1,3,2,2,0,0,0,1,1,2,0,0,0
 2008-03-15,Wales,France,29,12,H,17,0,0,1,0,1,Millennium Stadium,Cardiff,Wales,2008 Six Nations Championship,Official International,,,57.117,7,58.9648,6,Wales,France,0,7,78.71,6,81.03,WAL-FRA-2008-03-15-001,1,2,2,5,0,0,0,0,0,4,0,0,0
 2008-03-15,Russia,Romania,12,8,H,4,0,0,1,0,1,,,,,,,,48.9729,16,49.0666,15,Russia,Romania,0,17,66.3,16,66.9,RUS-ROU-2008-03-15-001,1,,,,,,,,,,,,
 2008-03-15,Italy,Scotland,23,20,H,3,0,0,1,0,1,,Rome,Italy,2008 Six Nations Championship,Official International,,,51.4548,12,54.4716,10,Italy,Scotland,0,11,72.41,9,75.97,ITA-SCO-2008-03-15-001,1,,,,,,,,,,,,
@@ -7140,7 +7140,7 @@
 2009-02-14,Germany,Romania,0,22,A,22,0,0,1,0,1,,,,2008-10 European Nations Cup Division 1A,,,,44.2316,26,50.2205,14,Germany,Romania,0,26,56.68,17,67.88,DEU-ROU-2009-02-14-001,1,,,,,,,,,,,,
 2009-02-14,Georgia,Portugal,20,20,D,0,0,0,1,0,1,,,,2008-10 European Nations Cup Division 1A,,,,53.5222,11,40.0293,57,Georgia,Portugal,0,14,69.47,23,57.87,GEO-PRT-2009-02-14-001,1,,,,,,,,,,,,
 2009-02-14,France,Scotland,22,13,H,9,0,0,1,0,1,Stade de France,Saint-Denis,France,2009 Six Nations Championship,Official International,,,56.6495,8,54.4081,10,France,Scotland,0,8,78.71,9,75.88,FRA-SCO-2009-02-14-001,1,1,1,5,0,0,0,1,1,2,0,0,0
-2009-02-15,Italy,Ireland,9,38,A,29,0,0,1,0,1,,Rome,Italy,2009 Six Nations Championship,Official International,,,53.1034,11,57.3496,7,Italy,Ireland,0,11,74.46,7,79.31,ITA-IRE-2009-02-15-001,1,,,,,,,,,,,,
+2009-02-15,Italy,Ireland,9,38,A,29,0,0,1,0,1,Stadio Flaminio,Rome,Italy,2009 Six Nations Championship,Official International,,30000,53.1034,11,57.3496,7,Italy,Ireland,0,11,74.46,7,79.31,ITA-IRE-2009-02-15-001,1,0,0,3,0,0,0,5,5,1,0,0,0
 2009-02-21,Portugal,Germany,44,6,H,38,0,0,1,0,1,,,,2008-10 European Nations Cup Division 1A,,,,41.0293,45,43.18,32,Portugal,Germany,0,23,58.87,26,56.41,PRT-DEU-2009-02-21-001,1,,,,,,,,,,,,
 2009-02-27,France,Wales,21,16,H,5,0,0,1,0,1,Stade de France,Saint-Denis,France,2009 Six Nations Championship,Official International,,,57.1253,8,60.6996,4,France,Wales,0,8,79.13,4,82.51,FRA-WAL-2009-02-27-001,1,,,,,,,,,,,,
 2009-02-28,Spain,Georgia,11,55,A,44,0,0,1,0,1,,,,2008-10 European Nations Cup Division 1A,,,,44.0948,26,52.5222,11,Spain,Georgia,0,21,60.47,15,68.47,ESP-GEO-2009-02-28-001,1,,,,,,,,,,,,
@@ -7153,7 +7153,7 @@
 2009-03-14,Georgia,Romania,28,23,H,5,0,0,1,0,1,,,,2008-10 European Nations Cup Division 1A,,,,53.2081,11,49.6183,15,Georgia,Romania,0,14,69.22,18,66.56,GEO-ROU-2009-03-14-001,1,,,,,,,,,,,,
 2009-03-14,Cyprus,Slovakia,33,7,H,26,0,0,1,0,1,,,,,,,,39.1359,67,34.8945,105,Cyprus,Slovakia,0,,,,,CYP-SVK-2009-03-14-001,1,,,,,,,,,,,,
 2009-03-15,Portugal,Spain,24,19,H,5,0,0,1,0,1,,,,2008-10 European Nations Cup Division 1A,,,,42.4019,37,43.4089,29,Portugal,Spain,0,22,59.55,21,59.72,PRT-ESP-2009-03-15-001,1,,,,,,,,,,,,
-2009-03-15,England,France,34,10,H,24,0,0,1,0,1,Twickenham,London,England,2009 Six Nations Championship,Official International,,,57.7697,8,58.1828,7,England,France,0,8,79.68,7,80.16,ENG-FRA-2009-03-15-001,1,,,,,,,,,,,,
+2009-03-15,England,France,34,10,H,24,0,0,1,0,1,Twickenham,London,England,2009 Six Nations Championship,Official International,,82000,57.7697,8,58.1828,7,England,France,0,8,79.68,7,80.16,ENG-FRA-2009-03-15-001,1,5,3,1,0,0,0,2,0,0,0,0,0
 2009-03-15,Belgium,Czechia,15,15,D,0,0,0,1,0,1,,,,,,,,43.5385,27,37.0532,89,Belgium,Czechia,0,27,55.12,37,51.46,BEL-CZE-2009-03-15-001,1,,,,,,,,,,,,
 2009-03-21,Wales,Ireland,15,17,A,2,0,0,1,0,1,Millennium Stadium,Cardiff,Wales,2009 Six Nations Championship,Official International,,,60.0841,5,60.1732,4,Wales,Ireland,0,5,81.88,4,82.01,WAL-IRE-2009-03-21-001,1,0,0,4,1,0,0,2,2,0,1,0,0
 2009-03-21,Ukraine,Czechia,20,10,H,10,0,0,1,0,1,,,,,,,,39.7622,61,38.0017,79,Ukraine,Czechia,0,31,52.71,36,52.12,UKR-CZE-2009-03-21-001,1,,,,,,,,,,,,
