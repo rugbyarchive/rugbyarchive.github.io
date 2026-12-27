@@ -147,20 +147,8 @@ function passes(i, contextDate, ignoreTestStatus) {
   var h = r[F.home], a = r[F.away];
 
   if (t >= 0) {
-    /* HOME, AWAY AND NEUTRAL ARE MUTUALLY EXCLUSIVE. Either one side is at
-       home and the other is away, or neither is, and then the match is
-       neutral - there is no such thing as being "at home at a neutral venue".
-       Note the `&& !r[F.neutral]` on the first two: without it, Home would
-       have swept up the 11 Wales matches that are really neutral (the 2023
-       World Cup pool games in France, and the 1997-99 "home" fixtures played
-       at Wembley while the Millennium Stadium was built). In those the home
-       designation is only which column the name sits in.
-       The three now partition a team's matches exactly:
-       Wales 409 home + 353 away + 45 neutral = 807. */
     if (h !== t && a !== t) return false;
-    if (S.side === "home") { if (h !== t || r[F.neutral]) return false; }
-    else if (S.side === "away") { if (a !== t || r[F.neutral]) return false; }
-    else if (S.side === "neutral") { if (!r[F.neutral]) return false; }
+    if (S.side !== "any" && reviewRules.venueSide(r, t) !== S.side) return false;
   }
   if (o >= 0 && h !== o && a !== o) return false;
   if (t >= 0 && o >= 0 && h !== o && a !== o) return false;
@@ -856,6 +844,9 @@ function crowdLabel(row) {
 // Keep the qualification when citations are offline, but drop it when
 // either the location or the reviewed record is no longer the same.
 function venueNote(row, review) {
+  return [recordedVenueNote(row, review), reviewRules.hostNote(row)].filter(Boolean).join(" ");
+}
+function recordedVenueNote(row, review) {
   var note = D.venue_notes && D.venue_notes[row[F.match_id]];
   if (!note || (note[1] && (!review || review.title !== note[1]))) return "";
   var place = note[0];
@@ -919,7 +910,8 @@ function statusText(r) {
                             : "Not a full international")) +
     " · " + (r[F.eligible] ? "this result moved both world ratings"
                            : "no rating moved") +
-    (medellinHostReview(r) ? " · Colombia hosted this game. The neutral designation is under review" :
+    (reviewRules.hostNote(r) ? " · " + reviewRules.hostNote(r) :
+     medellinHostReview(r) ? " · Colombia hosted this game. The neutral designation is under review" :
      r[F.neutral] ? " · played at a neutral ground, so Home and Away are the "
                     + "fixture as listed" : "") + " " + statusBasis(r);
 }
@@ -1057,7 +1049,7 @@ function rowHTML(i, k) {
     var myScore = mine ? hs : as, theirScore = mine ? as : hs;
     var oppName = opponentName(r);
     var res = myScore > theirScore ? "Won" : (myScore < theirScore ? "Lost" : "Drew");
-    var loc = r[F.neutral] ? "Neutral" : (mine ? "Home" : "Away");
+    var loc = {home: "Home", away: "Away", neutral: "Neutral"}[reviewRules.venueSide(r, S.teamI)];
     cells += '<div role="cell" class="c-opp"><span class="fg">' + flag(oppName) +
              '</span><span class="nm" title="' + esc(oppName) + '">' +
              esc(oppName) + "</span></div>" +
@@ -2522,8 +2514,7 @@ function renderAnalysis(a) {
     document.getElementById("side-label").textContent =
       live ? team + " playing at" : "Playing at";
     document.getElementById("side-note").textContent = live
-      ? "At World Cups and other neutral venues this is only how the fixture "
-        + "was listed, not a real home advantage."
+      ? "Home means the team hosted, even when listed second. Neutral matches count only under Neutral."
       : "Pick a team above first — this filters that team's matches, so it "
         + "does nothing on its own.";
   }

@@ -291,6 +291,19 @@ var franceTourLinks = Object.create(null);
 
 function bind(data, F, homeName, awayName) {
 var ROWS = data.rows, LK = data.lookups;
+// The build checks each exception against the same teams, score, date and
+// venue as the rankings replay. Never infer the host from a country alone.
+var hostedSecond = new Set(data.second_listed_hosts || []);
+function venueSide(r, team) {
+  if (r[F.neutral]) return "neutral";
+  var host = hostedSecond.has(r[F.match_id]) ? r[F.away] : r[F.home];
+  return team === host ? "home" : "away";
+}
+function hostNote(r) {
+  if (r[F.neutral] || !hostedSecond.has(r[F.match_id])) return "";
+  return awayName(r) + " hosted this match and is listed second. Home and Away filters use the host.";
+}
+
 var positions = Object.create(null);
 ROWS.forEach(function (r, i) {
   var id = r[F.match_id];
@@ -397,7 +410,7 @@ function uncertainDate(r) {
   const entry = reviewByMatch[r[F.match_id]];
   return !!(entry && entry.dateUnderReview && matchReview(r));
 }
-return { match: matchReview, dateContext: dateContext, uncertainDate: uncertainDate, exportNote: exportNote, coverage: coverage, coverageNote: coverageNote, byId: reviewByMatch, tourLinks: franceTourLinks };
+return { venueSide: venueSide, hostNote: hostNote, match: matchReview, dateContext: dateContext, uncertainDate: uncertainDate, exportNote: exportNote, coverage: coverage, coverageNote: coverageNote, byId: reviewByMatch, tourLinks: franceTourLinks };
 }
 
 window.RUGBY_MATCH_REVIEWS = { bind: bind };
