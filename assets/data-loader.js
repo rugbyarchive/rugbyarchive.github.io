@@ -2,7 +2,7 @@
   'use strict';
   var pending = Object.create(null), retries = Object.create(null);
   // Share in-flight requests, but let callers retry failures and reload shard globals.
-  window.RUGBY_LOAD = function (url) {
+  window.RUGBY_LOAD = function (url, onLateLoad) {
     var manifest = document.getElementById('release-integrity');
     var expected;
     try {
@@ -21,7 +21,18 @@
     if (pending[url]) return pending[url];
     pending[url] = new Promise(function (resolve, reject) {
       var script = document.createElement('script'), done = false;
-      var timer = setTimeout(function () { finish(false); }, 15000);
+      var timer = setTimeout(function () {
+        finish(false);
+        // A late script can still execute after it is detached. Only a load
+        // event from that integrity-checked script can signal a late success.
+        if (typeof onLateLoad === 'function') {
+          script.onload = function () {
+            script.onload = null;
+            if (window.RUGBY_RELEASE_RECOVERED) window.RUGBY_RELEASE_RECOVERED(target.href);
+            onLateLoad();
+          };
+        }
+      }, 15000);
       function finish(ok) {
         if (done) return;
         done = true; clearTimeout(timer); script.onload = script.onerror = null;

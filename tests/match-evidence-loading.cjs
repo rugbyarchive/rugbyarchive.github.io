@@ -58,6 +58,69 @@ assert(id);
       assert.equal(requests,3);
       await p.close();
     }
+    // A network timeout can happen before a valid response arrives. Keep
+    // rendering the selected match, including while a second attempt is open.
+    for (const width of [390, 1440]) {
+      for (const scenario of ['late', 'switch', 'retry']) {
+        const p = await b.newPage({ viewport: { width, height: 900 } });
+        const errors = [];
+        p.on('pageerror', e => errors.push(e.message));
+        await p.clock.install();
+        await p.route(/cloudflareinsights|formspree/, r => r.abort());
+        const file = /\/data\/match-evidence\.js/;
+        const hold = [];
+        let requests = 0;
+        await p.route(file, async r => {
+          const attempt = requests++;
+          await new Promise(resolve => { hold[attempt] = resolve; });
+          if (attempt === 0) await r.continue();
+          else await r.abort();
+        });
+        const first = 'SAM-USA-2015-09-20-001';
+        const target = scenario === 'switch' ? 'SCO-USA-2015-09-27-001' : first;
+        await p.goto(process.env.SITE_URL + 'index.html#match=' + first,
+          { waitUntil: 'domcontentloaded' });
+        await p.locator('.drawer:visible').first().waitFor();
+        const waitForRequest = async n => {
+          for (let i = 0; i < 100 && !hold[n]; i++) await p.waitForTimeout(30);
+          assert(hold[n], 'No evidence request ' + n);
+        };
+        await waitForRequest(0);
+        await p.clock.fastForward(16000);
+        const retry = p.locator('[data-evidence-retry]:visible').first();
+        await retry.waitFor();
+        await retry.focus();
+        const drawer = p.locator('.drawer:visible').first();
+        if (scenario === 'switch') {
+          await p.evaluate(key => { location.hash = 'match=' + key; }, target);
+          await drawer.getByText('Match ID: ' + target + '.', { exact: true }).waitFor();
+          await drawer.locator('.copylink').first().focus();
+        }
+        if (scenario === 'retry') {
+          await retry.press('Enter');
+          await waitForRequest(1);
+        }
+        hold[0]();
+        const note = drawer.getByText(entries[target].notes[0], { exact: false }).first();
+        await note.waitFor({ state: 'attached' });
+        if (scenario === 'retry') {
+          const failed = p.waitForEvent('requestfailed', req => file.test(req.url()));
+          hold[1]();
+          await failed;
+          await p.waitForTimeout(100);
+        }
+        assert.equal(new URL(p.url()).hash, '#match=' + target);
+        assert((await drawer.innerText()).includes(entries[target].notes[0]));
+        assert.equal(await retry.count(), 0);
+        assert.equal(requests, scenario === 'retry' ? 2 : 1);
+        const focus = scenario === 'switch' ? '.copylink' : '.match-evidence h4';
+        assert(await p.evaluate(selector => document.activeElement.matches(selector), focus));
+        assert.equal(await p.locator('#release-error').count(), 0);
+        assert.deepEqual(errors, []);
+        await p.close();
+      }
+    }
+    console.log('PASS late evidence, switching records and a failed concurrent retry on both screen sizes');
     console.log('PASS match evidence loading: lazy fetch, two failures, inline retry, stable copy focus, sourced kickoff, links and reuse on phone and desktop');
   } finally {await b.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

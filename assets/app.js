@@ -1277,11 +1277,19 @@ var retriedEvidenceId = null;
 function loadMatchEvidence(retry) {
   if (window.RUGBY_MATCH_EVIDENCE || evidenceLoading || (evidenceError && !retry)) return;
   evidenceLoading = true; evidenceError = false;
-  window.RUGBY_LOAD(document.getElementById('match-evidence-data').dataset.src).then(function () {
+  function showEvidence() {
+    if (!evidenceError && !evidenceLoading) return;
     evidenceLoading = false;
+    evidenceError = false;
     paint();
     document.dispatchEvent(new Event('rugby-evidence-change'));
-  }).catch(function () {
+  }
+  function lateEvidence() {
+    if (window.RUGBY_MATCH_EVIDENCE) showEvidence();
+  }
+  var source = document.getElementById('match-evidence-data').dataset.src;
+  window.RUGBY_LOAD(source, lateEvidence).then(showEvidence).catch(function () {
+    if (window.RUGBY_MATCH_EVIDENCE) { showEvidence(); return; }
     evidenceLoading = false; evidenceError = true;
     paint();
     document.dispatchEvent(new Event('rugby-evidence-change'));

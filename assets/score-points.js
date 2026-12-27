@@ -11,6 +11,9 @@
     // Japan, 23:16 penalty try and 23:56 conversion. Japan is first in the archive.
     // https://api.wr-rims-prod.pulselive.com/rugby/v3/match/14200/timeline
     'JPN-SAM-2015-10-03-001': [1, 0],
+    // South Africa, 26:58 penalty try and 27:55 conversion by Pollard.
+    // https://api.wr-rims-prod.pulselive.com/rugby/v3/match/14202/timeline
+    'RSA-USA-2015-10-07-001': [1, 0],
     // Chinese Taipei went from 20 to 27 with a penalty try and its conversion.
     // https://rugby-international.blogspot.com/2011/05/hosts-thailand-meet-chinese-taipei-in.html
     'TPE-IRN-2011-05-04-001': [1, 0]
