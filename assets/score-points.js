@@ -8,6 +8,9 @@
   // England, 12:11 penalty try and 12:36 conversion. Slot 0 home, 1 away.
   var convertedPenaltyTries = {
     'ENG-FJI-2015-09-18-001': [1, 0],
+    // Japan, 23:16 penalty try and 23:56 conversion. Japan is first in the archive.
+    // https://api.wr-rims-prod.pulselive.com/rugby/v3/match/14200/timeline
+    'JPN-SAM-2015-10-03-001': [1, 0],
     // Chinese Taipei went from 20 to 27 with a penalty try and its conversion.
     // https://rugby-international.blogspot.com/2011/05/hosts-thailand-meet-chinese-taipei-in.html
     'TPE-IRN-2011-05-04-001': [1, 0]
