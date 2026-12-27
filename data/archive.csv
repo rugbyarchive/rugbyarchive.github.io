@@ -6401,8 +6401,8 @@
 2006-03-12,France,England,31,6,H,25,0,0,1,0,1,Stade de France,Saint-Denis,France,2006 Six Nations Championship,Official International,,,61.4976,3,59.723,5,France,England,0,3,84.43,5,82.72,FRA-ENG-2006-03-12-001,1,3,2,4,0,0,0,0,0,2,0,0,0
 2006-03-18,Wales,France,16,21,A,5,0,0,1,0,1,Millennium Stadium,Cardiff,Wales,2006 Six Nations Championship,Official International,,,56.6876,7,62.2814,3,Wales,France,0,7,79.34,3,85.23,WAL-FRA-2006-03-18-001,1,1,1,3,0,0,0,2,1,3,0,0,0
 2006-03-18,Portugal,Romania,3,27,A,24,0,0,1,0,1,,,,,,,,45.6833,21,49.1613,13,Portugal,Romania,0,19,63.67,15,67.33,PRT-ROU-2006-03-18-001,1,,,,,,,,,,,,
-2006-03-18,Italy,Scotland,10,13,A,3,0,0,1,0,1,,Rome,Italy,2006 Six Nations Championship,Official International,,,51.1045,12,54.4691,8,Italy,Scotland,0,11,73.08,8,76.69,ITA-SCO-2006-03-18-001,1,,,,,,,,,,,,
-2006-03-18,England,Ireland,24,28,A,4,0,0,1,0,1,Twickenham,London,England,2006 Six Nations Championship,Official International,,,58.9392,5,58.5979,6,England,Ireland,0,5,81.92,6,81.37,ENG-IRE-2006-03-18-001,1,,,,,,,,,,,,
+2006-03-18,Italy,Scotland,10,13,A,3,0,0,1,0,1,Stadio Flaminio,Rome,Italy,2006 Six Nations Championship,Official International,,24973,51.1045,12,54.4691,8,Italy,Scotland,0,11,73.08,8,76.69,ITA-SCO-2006-03-18-001,1,1,1,1,0,0,0,1,1,1,1,0,0
+2006-03-18,England,Ireland,24,28,A,4,0,0,1,0,1,Twickenham,London,England,2006 Six Nations Championship,Official International,,69933,58.9392,5,58.5979,6,England,Ireland,0,5,81.92,6,81.37,ENG-IRE-2006-03-18-001,1,2,1,4,0,0,0,3,2,3,0,0,0
 2006-03-24,Niger,Chad,23,0,H,23,0,0,1,0,1,,,,,,,,39.9003,50,40.0,47,Niger,Chad,0,,,,,NER-TCD-2006-03-24-001,1,,,,,,,,,,,,
 2006-03-24,Burkina Faso,Mali,5,3,H,2,0,0,1,0,1,,,,,,,,39.8973,50,39.9109,49,Burkina Faso,Mali,0,,,,,BFA-MLI-2006-03-24-001,1,,,,,,,,,,,,
 2006-03-26,Niger,Burkina Faso,17,5,H,12,0,0,1,0,1,,,,,,,,40.9653,37,40.5986,43,Niger,Burkina Faso,0,,,,,NER-BFA-2006-03-26-001,1,,,,,,,,,,,,
@@ -6622,9 +6622,9 @@
 2007-02-03,Portugal,Spain,21,18,H,3,0,0,1,0,1,,,,,,,,45.5771,20,43.294,26,Portugal,Spain,0,21,62.37,25,57.78,PRT-ESP-2007-02-03-001,1,,,,,,,,,,,,
 2007-02-03,Italy,France,3,39,A,36,0,0,1,0,1,,Rome,Italy,2007 Six Nations Championship,Official International,,,51.6939,12,62.973,2,Italy,France,0,12,72.79,2,85.87,ITA-FRA-2007-02-03-001,1,0,0,1,0,0,0,5,4,2,0,0,0
 2007-02-03,England,Scotland,42,20,H,22,0,0,1,0,1,Twickenham,London,England,2007 Six Nations Championship,Official International,,,55.6611,7,54.7575,8,England,Scotland,0,7,78.61,9,76.73,ENG-SCO-2007-02-03-001,1,,,,,,,,,,,,
-2007-02-04,Wales,Ireland,9,19,A,10,0,0,1,0,1,,,,2007 Six Nations Championship,Official International,,,54.663,8,61.8081,4,Wales,Ireland,0,8,76.87,5,84.67,WAL-IRE-2007-02-04-001,1,,,,,,,,,,,,
+2007-02-04,Wales,Ireland,9,19,A,10,0,0,1,0,1,Millennium Stadium,Cardiff,Wales,2007 Six Nations Championship,Official International,,74239,54.663,8,61.8081,4,Wales,Ireland,0,8,76.87,5,84.67,WAL-IRE-2007-02-04-001,1,0,0,3,0,0,0,3,2,0,0,0,0
 2007-02-10,Spain,Russia,14,39,A,25,0,0,1,0,1,,,,,,,,42.8223,27,44.7553,23,Spain,Russia,0,25,57.54,20,62.7,ESP-RUS-2007-02-10-001,1,,,,,,,,,,,,
-2007-02-10,Scotland,Wales,21,9,H,12,0,0,1,0,1,Murrayfield,Edinburgh,Scotland,2007 Six Nations Championship,Official International,,,53.8431,9,54.0775,8,Scotland,Wales,0,9,75.96,8,76.35,SCO-WAL-2007-02-10-001,1,,,,,,,,,,,,
+2007-02-10,Scotland,Wales,21,9,H,12,0,0,1,0,1,Murrayfield,Edinburgh,Scotland,2007 Six Nations Championship,Official International,,67800,53.8431,9,54.0775,8,Scotland,Wales,0,9,75.96,8,76.35,SCO-WAL-2007-02-10-001,1,0,0,7,0,0,0,0,0,3,0,0,0
 2007-02-10,South Korea,Tonga,3,85,A,82,0,0,1,0,1,,,,,,,,43.9268,24,47.0254,18,South Korea,Tonga,0,22,60.05,17,66.01,KOR-TON-2007-02-10-001,1,,,,,,,,,,,,
 2007-02-10,England,Italy,20,7,H,13,0,0,1,0,1,Twickenham,London,England,2007 Six Nations Championship,Official International,,,56.5756,7,51.4357,12,England,Italy,0,6,79.37,12,72.79,ENG-ITA-2007-02-10-001,1,,,,,,,,,,,,
 2007-02-11,Ireland,France,17,20,A,3,0,0,1,0,1,Croke Park,Dublin,Ireland,2007 Six Nations Championship,Official International,,,62.3936,4,63.2312,2,Ireland,France,0,4,85.19,2,85.87,IRE-FRA-2007-02-11-001,1,,,,,,,,,,,,
