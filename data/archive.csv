@@ -6277,11 +6277,11 @@
 2005-07-23,Ivory Coast,Zimbabwe,33,3,H,30,0,0,1,0,1,,,,,,,,40.2782,41,40.0114,45,Ivory Coast,Zimbabwe,0,39,49.52,43,47.58,CIV-ZWE-2005-07-23-001,1,,,,,,,,,,,,
 2005-07-29,Vanuatu,Solomon Islands,12,20,A,8,0,0,1,0,1,,,,,,,,34.2979,108,39.4414,59,Vanuatu,Solomon Islands,0,91,35.67,72,39.67,VUT-SLB-2005-07-29-001,1,,,,,,,,,,,,
 2005-07-30,Tahiti,Cook Islands,22,47,A,25,0,0,1,0,1,,,,,,,,36.081,96,41.3369,31,Tahiti,Cook Islands,0,87,37.06,55,44.68,TAH-COK-2005-07-30-001,1,,,,,,,,,,,,
-2005-07-30,South Africa,Australia,22,16,H,6,0,0,1,0,1,,,,2005 Tri Nations Series,,,,63.43,3,65.1702,2,South Africa,Australia,0,3,86.52,2,88.38,RSA-AUS-2005-07-30-001,1,,,,,,,,,,,,
+2005-07-30,South Africa,Australia,22,16,H,6,0,0,1,0,1,Loftus Versfeld,Pretoria,South Africa,2005 Tri Nations Series,Official International,,50000,63.43,3,65.1702,2,South Africa,Australia,0,3,86.52,2,88.38,RSA-AUS-2005-07-30-001,1,1,1,3,2,0,0,1,1,3,0,0,0
 2005-07-30,Fiji,Samoa,21,15,H,6,0,0,1,0,1,,,,,,,,50.6014,12,50.6797,11,Fiji,Samoa,0,12,72.27,11,72.71,FJI-SAM-2005-07-30-001,1,,,,,,,,,,,,
 2005-08-06,Uganda,Zimbabwe,16,22,A,6,0,0,1,0,1,,,,,,,,37.9928,79,39.0015,66,Uganda,Zimbabwe,0,63,43.26,48,46.82,UGA-ZWE-2005-08-06-001,1,,,,,,,,,,,,
 2005-08-06,Tanzania,Mauritius,10,20,A,10,0,0,1,0,1,,,,,,,,37.4513,86,40.0,47,Tanzania,Mauritius,0,,,,,TZA-MUS-2005-08-06-001,1,,,,,,,,,,,,
-2005-08-06,South Africa,New Zealand,22,16,H,6,0,0,1,0,1,,,,2005 Tri Nations Series,,,,64.304,2,67.4087,1,South Africa,New Zealand,0,3,87.41,1,90.9,RSA-NZL-2005-08-06-001,1,,,,,,,,,,,,
+2005-08-06,South Africa,New Zealand,22,16,H,6,0,0,1,0,1,Newlands,Cape Town,South Africa,2005 Tri Nations Series,Official International,Freedom Cup,49118,64.304,2,67.4087,1,South Africa,New Zealand,0,3,87.41,1,90.9,RSA-NZL-2005-08-06-001,1,1,1,4,1,0,0,1,1,3,0,0,0
 2005-08-06,Cook Islands,Niue Island,24,5,H,19,0,0,1,0,1,,,,,,,,42.4985,27,39.9166,50,Cook Islands,Niue Island,0,53,45.49,68,41.4,COK-NIU-2005-08-06-001,1,,,,,,,,,,,,
 2005-08-06,Burundi,Rwanda,5,16,A,11,0,0,1,0,1,,,,,,,,35.4592,98,39.4764,57,Burundi,Rwanda,0,,,,,BDI-RWA-2005-08-06-001,1,,,,,,,,,,,,
 2005-08-07,Trinidad and Tobago,St Lucia,82,0,H,82,0,0,1,0,1,,,,,,,,43.3114,25,39.4467,60,Trinidad and Tobago,St Lucia,0,51,46.36,69,40.7,TTO-LCA-2005-08-07-001,1,,,,,,,,,,,,
@@ -6294,7 +6294,7 @@
 2005-08-13,Solomon Islands,Papua New Guinea,7,45,A,38,0,0,1,0,1,,,,,,,,40.227,44,40.4295,41,Solomon Islands,Papua New Guinea,0,71,40.57,61,43.52,SLB-PNG-2005-08-13-001,1,,,,,,,,,,,,
 2005-08-13,Burundi,Mauritius,0,75,A,75,0,0,1,0,1,,,,,,,,33.7877,110,41.9946,28,Burundi,Mauritius,0,,,,,BDI-MUS-2005-08-13-001,1,,,,,,,,,,,,
 2005-08-13,Barbados,St Lucia,87,0,H,87,0,0,1,0,1,,,,,,,,40.7059,38,37.5772,83,Barbados,St Lucia,0,81,38.48,69,40.7,BRB-LCA-2005-08-13-001,1,,,,,,,,,,,,
-2005-08-13,Australia,New Zealand,13,30,A,17,0,0,1,0,1,,,,2005 Tri Nations Series,,,,64.2961,3,66.3982,1,Australia,New Zealand,0,3,87.49,1,89.85,AUS-NZL-2005-08-13-001,1,,,,,,,,,,,,
+2005-08-13,Australia,New Zealand,13,30,A,17,0,0,1,0,1,Telstra Stadium,Sydney,Australia,2005 Tri Nations Series,Official International,Bledisloe Cup,82309,64.2961,3,66.3982,1,Australia,New Zealand,0,3,87.49,1,89.85,AUS-NZL-2005-08-13-001,1,1,1,2,0,0,0,3,3,3,0,0,0
 2005-08-20,Uganda,Zimbabwe,20,9,H,11,0,0,1,0,1,,,,,,,,36.7936,93,40.2006,45,Uganda,Zimbabwe,0,63,42.92,48,47.17,UGA-ZWE-2005-08-20-001,1,,,,,,,,,,,,
 2005-08-20,Papua New Guinea,Vanuatu,97,3,H,94,0,0,1,0,1,,,,,,,,42.3492,28,33.5122,111,Papua New Guinea,Vanuatu,0,54,45.03,92,34.77,PNG-VUT-2005-08-20-001,1,,,,,,,,,,,,
 2005-08-20,Australia,South Africa,19,22,A,3,0,0,1,0,1,,,,2005 Tri Nations Series,,,,62.6615,3,65.3145,2,Australia,South Africa,0,3,85.9,2,88.46,AUS-RSA-2005-08-20-001,1,,,,,,,,,,,,
