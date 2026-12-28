@@ -26,7 +26,7 @@ const assert = require('node:assert/strict');
           window.RUGBY_POINTS([2,2,0,0,0,1],rule,'unrelated',0),
           window.RUGBY_POINTS([2,2,0,0,0,1],rule,d.rows[i][mid],1)];
       });
-      assert.deepEqual(result,[[3,3,3,0,0,1,1,0,2,0,0,0],'35 – 11',0,['TPE-IRN-2011-05-04-001','ENG-FJI-2015-09-18-001','JPN-SAM-2015-10-03-001','FJI-URY-2015-10-06-001','RSA-USA-2015-10-07-001','ENG-URY-2015-10-10-001'],21,21]);
+      assert.deepEqual(result,[[3,3,3,0,0,1,1,0,2,0,0,0],'35 – 11',0,['TPE-IRN-2011-05-04-001','NAM-SAM-2011-09-14-001','ENG-FJI-2015-09-18-001','JPN-SAM-2015-10-03-001','FJI-URY-2015-10-06-001','RSA-USA-2015-10-07-001','ENG-URY-2015-10-10-001'],21,21]);
       const japan=await p.evaluate(()=>{
         const d=window.RUGBY_DATA, mid=d.fields.indexOf('match_id');
         const i=d.rows.findIndex(r=>r[mid]==='JPN-SAM-2015-10-03-001');
@@ -59,6 +59,15 @@ const assert = require('node:assert/strict');
         [[5,6,0,0,0,2,2,1,1,0,0,0],'47 – 15',0],
         [[9,5,0,0,0,1,0,0,1,0,0,0],'60 – 3',0]
       ]);
+      const samoa=await p.evaluate(()=>{
+        const d=window.RUGBY_DATA, mid=d.fields.indexOf('match_id');
+        const i=d.rows.findIndex(r=>r[mid]==='NAM-SAM-2011-09-14-001');
+        const t=document.createElement('div');
+        t.innerHTML=window.__ARCHIVE.matchDetail(i).html;
+        return [d.breakdowns[i],t.querySelector('.restate .tot').textContent,t.querySelectorAll('.bad').length,
+          window.RUGBY_POINTS([5,5,3,0,0,1],d.scoring.rows.at(-1).slice(1),d.rows[i][mid],0)];
+      });
+      assert.deepEqual(samoa,[[2,1,0,0,0,0,5,5,3,0,0,1],'12 – 49',0,51]);
       const taipei=await p.evaluate(()=>{
         const d=window.RUGBY_DATA, mid=d.fields.indexOf('match_id');
         const i=d.rows.findIndex(r=>r[mid]==='TPE-IRN-2011-05-04-001');
@@ -75,6 +84,8 @@ const assert = require('node:assert/strict');
           return window.__SC.rows(20000).filter(r=>r[0]==='2015-09-18'&&r[1]==='England');
         },target);
         assert.deepEqual(actual,[['2015-09-18','England',35,11,'Fiji',home,away,false]]);
+        const rotorua=await p.evaluate(()=>window.__SC.rows(20000).filter(r=>r[0]==='2011-09-14'&&r[1]==='Namibia'));
+        assert.deepEqual(rotorua,[['2011-09-14','Namibia',12,49,'Samoa',target===1971?10:12,target===1971?43:49,false]]);
         const poolB=await p.evaluate(()=>window.__SC.rows(20000).filter(r=>r[0]==='2015-10-03'&&r[1]==='Japan'));
         const [japanScore,samoaScore]=target===1971?[24,4]:[26,5];
         assert.deepEqual(poolB,[['2015-10-03','Japan',26,5,'Samoa',japanScore,samoaScore,false]]);

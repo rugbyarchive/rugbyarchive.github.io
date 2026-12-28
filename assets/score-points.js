@@ -20,6 +20,9 @@
     // England, 81:29 penalty try, converted at 81:54.
     // https://api.wr-rims-prod.pulselive.com/rugby/v3/match/14193/timeline
     'ENG-URY-2015-10-10-001': [1, 0],
+    // Samoa (second in the archive) converted its 69:59 penalty try at 70:58.
+    // https://api.wr-rims-prod.pulselive.com/rugby/v3/match/10928/timeline
+    'NAM-SAM-2011-09-14-001': [0, 1],
     // Chinese Taipei went from 20 to 27 with a penalty try and its conversion.
     // https://rugby-international.blogspot.com/2011/05/hosts-thailand-meet-chinese-taipei-in.html
     'TPE-IRN-2011-05-04-001': [1, 0]
