@@ -8,7 +8,7 @@ import subprocess
 
 PUBLIC_DIRS = {'assets', 'data', 'team', 'rivalry'}
 PUBLIC_ROOT = {'.nojekyll', 'robots.txt', 'sitemap.xml', 'CNAME'}
-REQUIRED = {'index.html', 'rankings.html', 'head-to-head.html', 'scoring.html', 'about.html', 'report.html', 'discover.html', '404.html', 'robots.txt', 'sitemap.xml', 'google21750ad7fbd75984.html', 'data/archive-data.js', 'data/rankings-core.js', 'data/rankings-official.js'}
+REQUIRED = {'index.html', 'rankings.html', 'head-to-head.html', 'scoring.html', 'about.html', 'report.html', 'discover.html', '404.html', 'robots.txt', 'sitemap.xml', 'google21750ad7fbd75984.html', 'data/archive-data.js', 'data/archive-data-web.js', 'data/rankings-core.js', 'data/rankings-official.js'}
 
 def stage(root, output):
     root, output = root.resolve(), output.resolve()

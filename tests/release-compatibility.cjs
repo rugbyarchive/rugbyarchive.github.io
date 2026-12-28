@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   try {
     for (const width of [390, 1440]) {
-      for (const asset of ['data/archive-data.js', 'assets/app.js', 'assets/insights.js', 'assets/filter-charts.js', 'assets/ranking-records.js']) {
+      for (const asset of ['data/archive-data-web.js', 'assets/app.js', 'assets/insights.js', 'assets/filter-charts.js', 'assets/ranking-records.js']) {
         const page = await browser.newPage({ viewport: { width, height: 900 } });
         const errors = [];
         page.on('pageerror', (error) => errors.push(error.message));

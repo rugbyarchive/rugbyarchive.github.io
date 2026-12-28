@@ -29,7 +29,12 @@ const assert = require('node:assert/strict');
       await p.locator('nav.mainnav a[href="discover.html"]').count(),
       1,
     );
-    await p.locator('#feedback a').click();
+    const feedback = p.locator('#feedback').getByRole('link', {
+      name: 'Send general feedback',
+      exact: true,
+    });
+    assert.equal(await feedback.getAttribute('href'), 'report.html?general=1');
+    await feedback.click();
     await p.locator('#report-form').waitFor();
     assert.equal(
       await p.locator('#report-heading').textContent(),
@@ -38,7 +43,7 @@ const assert = require('node:assert/strict');
     assert.equal(await p.locator('#report-match').isVisible(), false);
     assert(
       !requests.some(
-        (x) => x.includes('report-shards') || x.includes('archive-data.js'),
+        (x) => x.includes('report-shards') || x.includes('archive-data'),
       ),
     );
     assert.equal(sendCount, 0);
@@ -84,7 +89,7 @@ const assert = require('node:assert/strict');
   );
   await b.close();
   console.log(
-    'PASS discovery/feedback: Explore navigation and23summaries; general feedback needs no fixture payload, validates required fields, retains text on failure and acknowledges mocked success at desktop/phone widths; no real submission.',
+    'PASS discovery/feedback: Explore navigation and 23 summaries; general feedback needs no fixture payload, validates required fields, retains text on failure and acknowledges mocked success at desktop/phone widths; no real submission.',
   );
 })().catch((e) => {
   console.error(e);

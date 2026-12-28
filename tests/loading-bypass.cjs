@@ -96,7 +96,7 @@ const assert = require('node:assert/strict');
     await p.route(/cloudflareinsights|formspree/, (r) => r.abort());
     let resume;
     const hold = new Promise((resolve) => { resume = resolve; });
-    const file = /[/]data[/](archive-data|rankings-core)[.]js/;
+    const file = /[/]data[/](archive-data-web|rankings-core)[.]js/;
     await p.route(file, async (req) => {
       await hold;
       await req.continue();

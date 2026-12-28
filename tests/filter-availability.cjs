@@ -52,19 +52,19 @@ const { createHash } = require('node:crypto');
       d.rows[0][d.fields.indexOf('match_class')] = 4;
       const fixture = text.slice(0, start) + JSON.stringify(d) + text.slice(end + 1);
       const integrity = 'sha256-' + createHash('sha256').update(fixture).digest('base64');
-      await p.route('**/data/archive-data.js*', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: fixture }));
+      await p.route('**/data/archive-data-web.js*', (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: fixture }));
       // This is a coherent future release fixture, not a bypass of integrity.
       // Change the expected page digest together with its test-only data.
       await p.route('**/index.html', async (route) => {
         const response = await route.fetch();
         let html = await response.text(), replacements = 0;
-        html = html.replace(/<script\b[^>]*\bsrc="data\/archive-data\.js[^"]*"[^>]*>/g, (tag) => {
+        html = html.replace(/<script\b[^>]*\bsrc="data\/archive-data-web\.js[^"]*"[^>]*>/g, (tag) => {
           replacements++;
           return tag.replace(/integrity="[^"]*"/, 'integrity="' + integrity + '"');
         });
         assert.equal(replacements, 1);
         html = html.replace(/(<script id="release-integrity" type="application\/json">)(.*?)(<\/script>)/, (_, open, value, close) => {
-          const map = JSON.parse(value); map['data/archive-data.js'] = integrity;
+          const map = JSON.parse(value); map['data/archive-data-web.js'] = integrity;
           return open + JSON.stringify(map) + close;
         });
         await route.fulfill({ response, body: html });

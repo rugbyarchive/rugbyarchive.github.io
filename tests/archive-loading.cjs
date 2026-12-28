@@ -50,9 +50,9 @@ const vm = require('node:vm');
     const core = await p.evaluate(() => {
       const scripts = Array.from(document.scripts);
       const guard = scripts.findIndex((s) => s.src.includes('/assets/release-guard.js'));
-      const data = scripts.filter((s) => s.src.includes('/data/archive-data.js'));
+      const data = scripts.filter((s) => s.src.includes('/data/archive-data-web.js'));
       const records = performance.getEntriesByType('resource')
-        .filter((r) => r.name.includes('/data/archive-data.js'));
+        .filter((r) => r.name.includes('/data/archive-data'));
       return {
         guardFirst: guard >= 0 && guard < scripts.indexOf(data[0]),
         deferred: data.length === 1 && data[0].defer && data[0].parentNode === document.head,

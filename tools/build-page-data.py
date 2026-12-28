@@ -3,9 +3,40 @@ from pathlib import Path
 import json,re,hashlib,sys
 from datetime import date
 
+def browser_script(data):
+    """Group values by field on the wire, then expose the original rows.
+
+    The canonical archive-data.js remains readable as a JSON assignment for
+    downloads, older links and offline consumers. This file is for browsers.
+    """
+    fields = data['fields']
+    rows = data['rows']
+    if not fields or len(set(fields)) != len(fields) or any(len(row) != len(fields) for row in rows):
+        raise ValueError('Archive fields and match rows must have the same width')
+    columns = [[row[j] for row in rows] for j in range(len(fields))]
+    payload = json.dumps({**data, 'rows': columns}, ensure_ascii=False,
+                         allow_nan=False, separators=(',', ':'))
+    payload = payload.replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+    return """(function (data) {
+  'use strict';
+  const columns = data.rows;
+  const rows = new Array(columns[0].length);
+  for (let i = 0; i < rows.length; i++) {
+    const row = new Array(columns.length);
+    for (let j = 0; j < columns.length; j++) row[j] = columns[j][i];
+    rows[i] = row;
+  }
+  data.rows = rows;
+  window.RUGBY_DATA = data;
+})(""" + payload + ");\n"
+
+
+
+
 def build(site):
     source=site/'data/archive-data.js'
     data=json.loads(source.read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
+    (site/'data/archive-data-web.js').write_text(browser_script(data), encoding='utf-8', newline='\n')
     fields={name:i for i,name in enumerate(data['fields'])};look=data['lookups'];buckets=[{} for _ in range(64)]
     def bucket(key):
         h=0
