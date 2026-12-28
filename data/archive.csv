@@ -6739,12 +6739,12 @@
 2007-07-07,Zambia,Uganda,5,21,A,16,0,0,1,0,1,,,,,,,,37.0216,88,41.1134,45,Zambia,Uganda,0,69,41.35,39,49.59,ZMB-UGA-2007-07-07-001,1,,,,,,,,,,,,
 2007-07-07,Ivory Coast,Tunisia,16,14,H,2,0,0,1,0,1,,,,,,,,40.8725,49,41.4428,41,Ivory Coast,Tunisia,0,43,48.91,32,52.65,CIV-TUN-2007-07-07-001,1,,,,,,,,,,,,
 2007-07-07,Cameroon,Kenya,19,22,A,3,0,0,1,0,1,,,,,,,,38.9256,70,39.5031,63,Cameroon,Kenya,0,80,38.52,42,48.96,CMR-KEN-2007-07-07-001,1,,,,,,,,,,,,
-2007-07-07,Australia,South Africa,25,17,H,8,0,0,1,0,1,,,,2007 Tri Nations Series,,,,63.7718,2,62.5042,4,Australia,South Africa,0,2,86.49,4,85.41,AUS-RSA-2007-07-07-001,1,,,,,,,,,,,,
+2007-07-07,Australia,South Africa,25,17,H,8,0,0,1,0,1,Telstra Stadium,Sydney,Australia,2007 Tri Nations Series,Official International,Mandela Challenge Plate,51174,63.7718,2,62.5042,4,Australia,South Africa,0,2,86.49,4,85.41,AUS-RSA-2007-07-07-001,1,3,2,2,0,0,0,2,2,1,0,0,0
 2007-07-11,Nigeria,Benin,36,6,H,30,0,0,1,0,1,,,,,,,,41.903,37,33.5306,115,Nigeria,Benin,0,89,35.99,,,NGA-BEN-2007-07-11-001,1,,,,,,,,,,,,
 2007-07-11,Indonesia,Laos,17,3,H,14,0,0,1,0,1,,,,,,,,40.26,58,33.9589,113,Indonesia,Laos,0,,,,,IDN-LAO-2007-07-11-001,1,,,,,,,,,,,,
 2007-07-11,Ghana,Togo,10,21,A,11,0,0,1,0,1,,,,,,,,32.949,119,37.1851,84,Ghana,Togo,0,,,,,GHA-TGO-2007-07-11-001,1,,,,,,,,,,,,
 2007-07-11,Brunei,Cambodia,8,30,A,22,0,0,1,0,1,,,,,,,,36.6814,89,40.4634,54,Brunei,Cambodia,0,,,,,BRN-KHM-2007-07-11-001,1,,,,,,,,,,,,
-2007-07-14,New Zealand,South Africa,33,6,H,27,0,0,1,0,1,Jade Stadium,Christchurch,New Zealand,2007 Tri Nations Series,,,,70.2614,1,61.931,4,New Zealand,South Africa,0,1,93.29,4,84.82,NZL-RSA-2007-07-14-001,1,3,3,4,0,0,0,0,0,2,0,0,0
+2007-07-14,New Zealand,South Africa,33,6,H,27,0,0,1,0,1,Jade Stadium,Christchurch,New Zealand,2007 Tri Nations Series,Official International,Freedom Cup,33708,70.2614,1,61.931,4,New Zealand,South Africa,0,1,93.29,4,84.82,NZL-RSA-2007-07-14-001,1,3,3,4,0,0,0,0,0,2,0,0,0
 2007-07-14,Cambodia,Indonesia,10,11,A,1,0,0,1,0,1,,,,,,,,41.8461,38,40.3299,56,Cambodia,Indonesia,0,,,,,KHM-IDN-2007-07-14-001,1,,,,,,,,,,,,
 2007-07-14,Brunei,Laos,17,6,H,11,0,0,1,0,1,,,,,,,,35.2987,101,33.8891,113,Brunei,Laos,0,,,,,BRN-LAO-2007-07-14-001,1,,,,,,,,,,,,
 2007-07-17,Eswatini,Mauritius,12,41,A,29,0,0,1,0,1,,,,,,,,37.1825,85,42.6588,28,Swaziland,Mauritius,0,82,37.57,,,SWZ-MUS-2007-07-17-001,1,,,,,,,,,,,,
@@ -6755,7 +6755,7 @@
 2007-07-18,Benin,Ghana,7,20,A,13,0,0,1,0,1,,,,,,,,33.5306,114,32.0726,126,Benin,Ghana,0,,,,,BEN-GHA-2007-07-18-001,1,,,,,,,,,,,,
 2007-07-19,Mauritius,Reunion,17,12,H,5,0,0,1,0,1,,,,,,,,43.7874,26,42.7945,29,Mauritius,Reunion,0,,,,,MUS-REU-2007-07-19-001,1,,,,,,,,,,,,
 2007-07-19,Botswana,Eswatini,46,0,H,46,0,0,1,0,1,,,,,,,,35.2563,100,36.054,95,Botswana,Swaziland,0,79,38.64,82,37.57,BWA-SWZ-2007-07-19-001,1,,,,,,,,,,,,
-2007-07-21,New Zealand,Australia,26,12,H,14,0,0,1,0,1,,,,2007 Tri Nations Series,,,,70.2614,1,64.345,2,New Zealand,Australia,0,1,93.29,2,87.08,NZL-AUS-2007-07-21-001,1,1,0,7,0,0,0,0,0,3,1,0,0
+2007-07-21,New Zealand,Australia,26,12,H,14,0,0,1,0,1,Eden Park,Auckland,New Zealand,2007 Tri Nations Series,Official International,Bledisloe Cup,45472,70.2614,1,64.345,2,New Zealand,Australia,0,1,93.29,2,87.08,NZL-AUS-2007-07-21-001,1,1,0,7,0,0,0,0,0,3,1,0,0
 2007-07-21,Eswatini,Reunion,7,52,A,45,0,0,1,0,1,,,,,,,,34.8843,103,42.1938,36,Swaziland,Reunion,0,82,37.57,,,SWZ-REU-2007-07-21-001,1,,,,,,,,,,,,
 2007-07-21,Botswana,Mauritius,31,11,H,20,0,0,1,0,1,,,,,,,,36.4259,91,44.3881,24,Botswana,Mauritius,0,79,38.64,,,BWA-MUS-2007-07-21-001,1,,,,,,,,,,,,
 2007-08-04,England,Wales,62,5,H,57,0,0,1,0,1,,,,,,,,56.1553,7,53.9077,9,England,Wales,0,7,78.88,8,76.15,ENG-WAL-2007-08-04-001,1,,,,,,,,,,,,
