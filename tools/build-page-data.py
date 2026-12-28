@@ -36,7 +36,6 @@ def browser_script(data):
 def build(site):
     source=site/'data/archive-data.js'
     data=json.loads(source.read_text(encoding='utf-8').split('=',1)[1].strip().rstrip(';'))
-    (site/'data/archive-data-web.js').write_text(browser_script(data), encoding='utf-8', newline='\n')
     fields={name:i for i,name in enumerate(data['fields'])};look=data['lookups'];buckets=[{} for _ in range(64)]
     def bucket(key):
         h=0

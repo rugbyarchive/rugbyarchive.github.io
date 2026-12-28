@@ -10,6 +10,18 @@ artifact = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(artifact)
 
 class ArtifactTests(unittest.TestCase):
+    def test_browser_archive_matches_final_data(self):
+        # Check the real release in the Pages job, before packaging any files.
+        import json
+        import runpy
+        root = Path(__file__).resolve().parents[1]
+        canonical = (root / 'data/archive-data.js').read_text(encoding='utf-8')
+        dataset = json.loads(canonical.split('=', 1)[1].strip().removesuffix(';'))
+        browser_script = runpy.run_path(str(root / 'tools/build-page-data.py'))['browser_script']
+        web = (root / 'data/archive-data-web.js').read_text(encoding='utf-8')
+        self.assertTrue(web == browser_script(dataset),
+                        'Stale browser data. Rebuild discovery after preparing match notes.')
+
     def test_runtime_parity_and_exclusions(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / 'repo'; root.mkdir()

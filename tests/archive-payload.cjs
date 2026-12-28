@@ -14,7 +14,13 @@ const web = read('archive-data-web');
 const ctx = { window: {} };
 vm.runInNewContext(web, ctx);
 const expected = JSON.parse(canonical.slice(canonical.indexOf('=') + 1).trim().replace(/;$/, ''));
-assert.deepEqual(JSON.parse(JSON.stringify(ctx.window.RUGBY_DATA)), expected);
+// Avoid constructing a multi-megabyte diff if a generated lookup is missing.
+const actual = JSON.parse(JSON.stringify(ctx.window.RUGBY_DATA));
+const { isDeepStrictEqual } = require('node:util');
+assert.deepEqual(Object.keys(actual).sort(), Object.keys(expected).sort());
+for (const key of Object.keys(expected)) {
+  assert(isDeepStrictEqual(actual[key], expected[key]), 'Mismatch in ' + key);
+}
 const bytes = s => zlib.gzipSync(s).length;
 assert(bytes(web) < bytes(canonical), 'The browser file must transmit fewer bytes');
 for (const tool of ['index', 'head-to-head', 'scoring']) {

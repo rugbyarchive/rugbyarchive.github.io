@@ -245,6 +245,10 @@ def build(site, *, defer_sitemap=False):
  reviews,coverage,gaps,date_reviews,venue_reviews=current_reviews(site,data,specs,include_dates=True,include_venues=True)
  build_ranking_reviews(site,data,f,reviews,gaps,date_reviews)
  build_match_notes(site,data,f,reviews,venue_reviews)
+ # Match notes complete the public data with local times, crowds and venues.
+ # Generate the compact version only after those lookups are final.
+ browser_script=runpy.run_path(str(site/'tools/build-page-data.py'))['browser_script']
+ (site/'data/archive-data-web.js').write_text(browser_script(data),encoding='utf-8',newline='\n')
  pages=[]
  for filename,a,b in specs:
   ai=teams.index(a);bi=teams.index(b) if b else None
