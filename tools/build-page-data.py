@@ -14,23 +14,65 @@ def browser_script(data):
     if not fields or len(set(fields)) != len(fields) or any(len(row) != len(fields) for row in rows):
         raise ValueError('Archive fields and match rows must have the same width')
     columns = [[row[j] for row in rows] for j in range(len(fields))]
-    payload = json.dumps({**data, 'rows': columns}, ensure_ascii=False,
+    # Reuse repeated team codes and display-name indexes only in transit.
+    # Save literal exceptions, including IDs with unusual sequence numbers.
+    from collections import Counter
+    idx = {name: j for j, name in enumerate(fields)}
+    counts = [Counter() for _ in data['lookups']['teams']]
+    for row in rows:
+        codes = row[idx['match_id']].split('-')
+        for pos, side in enumerate(('home', 'away')):
+            team = row[idx[side]]
+            if type(team) is not int or not 0 <= team < len(counts):
+                raise ValueError('Unknown team index in archive row')
+            counts[team][(codes[pos] if pos < len(codes) else '', row[idx[side + '_as']])] += 1
+    teams = [c.most_common(1)[0][0] if c else None for c in counts]
+
+    # The JS decoder mirrors these defaults. The full runtime must match
+    # the canonical file exactly, including historical exceptions.
+    packed = ('match_id', 'home_as', 'away_as', 'margin', 'result')
+    for key in packed:
+        columns[idx[key]] = []
+    for i, row in enumerate(rows):
+        home, away = teams[row[idx['home']]], teams[row[idx['away']]]
+        diff = row[idx['home_score']] - row[idx['away_score']]
+        defaults = (f"{home[0]}-{away[0]}-{row[idx['date']]}-001",
+                    home[1], away[1], abs(diff), 'H' if diff > 0 else 'A' if diff < 0 else 'D')
+        for key, default in zip(packed, defaults):
+            j = idx[key]
+            if row[j] != default:
+                columns[j].append((i, row[j]))
+    payload = json.dumps(({**data, 'rows': columns}, teams), ensure_ascii=False,
                          allow_nan=False, separators=(',', ':'))
     payload = payload.replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
-    return """(function (data) {
+    return """(function (payload) {
   'use strict';
-  const columns = data.rows;
-  const rows = new Array(columns[0].length);
+  const [data, teams] = payload;
+  const cols = data.rows;
+  const at = name => cols[data.fields.indexOf(name)];
+  const home = at('home'), away = at('away'), dates = at('date');
+  const hs = at('home_score'), awayScore = at('away_score');
+  function restore(name, defaultAt) {
+    const j = data.fields.indexOf(name);
+    const values = new Array(dates.length);
+    for (let i = 0; i < values.length; i++) values[i] = defaultAt(i);
+    for (const [i, value] of cols[j]) values[i] = value;
+    cols[j] = values;
+  }
+  restore('match_id', i => teams[home[i]][0] + '-' + teams[away[i]][0] + '-' + dates[i] + '-001');
+  restore('home_as', i => teams[home[i]][1]);
+  restore('away_as', i => teams[away[i]][1]);
+  restore('margin', i => Math.abs(hs[i] - awayScore[i]));
+  restore('result', i => hs[i] > awayScore[i] ? 'H' : hs[i] < awayScore[i] ? 'A' : 'D');
+  const rows = new Array(dates.length);
   for (let i = 0; i < rows.length; i++) {
-    const row = new Array(columns.length);
-    for (let j = 0; j < columns.length; j++) row[j] = columns[j][i];
+    const row = new Array(cols.length);
+    for (let j = 0; j < cols.length; j++) row[j] = cols[j][i];
     rows[i] = row;
   }
   data.rows = rows;
   window.RUGBY_DATA = data;
 })(""" + payload + ");\n"
-
-
 
 
 def build(site):
