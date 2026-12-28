@@ -26,7 +26,7 @@ const assert = require('node:assert/strict');
           window.RUGBY_POINTS([2,2,0,0,0,1],rule,'unrelated',0),
           window.RUGBY_POINTS([2,2,0,0,0,1],rule,d.rows[i][mid],1)];
       });
-      assert.deepEqual(result,[[3,3,3,0,0,1,1,0,2,0,0,0],'35 – 11',0,['TPE-IRN-2011-05-04-001','ENG-FJI-2015-09-18-001','JPN-SAM-2015-10-03-001','RSA-USA-2015-10-07-001'],21,21]);
+      assert.deepEqual(result,[[3,3,3,0,0,1,1,0,2,0,0,0],'35 – 11',0,['TPE-IRN-2011-05-04-001','ENG-FJI-2015-09-18-001','JPN-SAM-2015-10-03-001','FJI-URY-2015-10-06-001','RSA-USA-2015-10-07-001','ENG-URY-2015-10-10-001'],21,21]);
       const japan=await p.evaluate(()=>{
         const d=window.RUGBY_DATA, mid=d.fields.indexOf('match_id');
         const i=d.rows.findIndex(r=>r[mid]==='JPN-SAM-2015-10-03-001');
@@ -46,6 +46,19 @@ const assert = require('node:assert/strict');
           window.RUGBY_POINTS([9,7,0,0,0,1],values,d.rows[i][mid],1)];
       });
       assert.deepEqual(springboks,[[9,7,0,0,0,1,0,0,0,0,0,0],'64 – 0',0,66]);
+      const poolA=await p.evaluate(()=>{
+        const d=window.RUGBY_DATA, mid=d.fields.indexOf('match_id');
+        return ['FJI-URY-2015-10-06-001','ENG-URY-2015-10-10-001'].map(id=>{
+          const i=d.rows.findIndex(r=>r[mid]===id);
+          const t=document.createElement('div');
+          t.innerHTML=window.__ARCHIVE.matchDetail(i).html;
+          return [d.breakdowns[i],t.querySelector('.restate .tot').textContent,t.querySelectorAll('.bad').length];
+        });
+      });
+      assert.deepEqual(poolA,[
+        [[5,6,0,0,0,2,2,1,1,0,0,0],'47 – 15',0],
+        [[9,5,0,0,0,1,0,0,1,0,0,0],'60 – 3',0]
+      ]);
       const taipei=await p.evaluate(()=>{
         const d=window.RUGBY_DATA, mid=d.fields.indexOf('match_id');
         const i=d.rows.findIndex(r=>r[mid]==='TPE-IRN-2011-05-04-001');
