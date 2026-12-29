@@ -34,7 +34,11 @@
     // Dunedin. Both Australian tries were converted, including the penalty try.
     // https://api.wr-rims-prod.pulselive.com/rugby/v3/match/2484/timeline
     // https://stats.allblacks.com/match-centre/report/All-Blacks-Australia-11-August-2001
-    'NZL-AUS-2001-08-11-001': [0, 1]
+    'NZL-AUS-2001-08-11-001': [0, 1],
+    // Auckland. Mehrtens converted the penalty try at 55 minutes.
+    // https://api.wr-rims-prod.pulselive.com/rugby/v3/match/2555/timeline
+    // https://stats.allblacks.com/match-centre/report/All-Blacks-South-Africa-25-August-2001
+    'NZL-RSA-2001-08-25-001': [1, 0]
   };
 
   window.RUGBY_POINTS = function (counts, values, matchId, side) {
