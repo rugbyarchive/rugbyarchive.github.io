@@ -9759,7 +9759,7 @@
 2018-11-24,Georgia,Tonga,20,9,H,11,0,0,1,0,1,,,,,,,,54.823,14,56.4871,13,Georgia,Tonga,0,15,72.58,12,73.83,GEO-TON-2018-11-24-001,1,,,,,,,,,,,,
 2018-11-24,France,Fiji,14,21,A,7,0,0,1,0,1,,,,,,,,59.1857,8,57.6497,10,France,Fiji,0,8,78.89,10,76.4,FRA-FJI-2018-11-24-001,1,,,,,,,,,,,,
 2018-11-24,England,Australia,37,18,H,19,0,0,1,0,1,,,,,,,,65.6934,4,63.4387,6,England,Australia,0,4,85.55,6,83.09,ENG-AUS-2018-11-24-001,1,,,,,,,,,,,,
-2019-02-01,France,Wales,19,24,A,5,0,0,1,0,1,Stade de France,Saint-Denis,France,2019 Six Nations Championship,Official International,,60000,57.7321,10,67.7636,3,France,Wales,0,9,77.34,3,87.26,FRA-WAL-2019-02-01-001,1,2,0,2,1,0,0,3,3,1,0,0,0
+2019-02-01,France,Wales,19,24,A,5,0,0,1,0,1,Stade de France,Saint-Denis,France,2019 Six Nations Championship,Official International,,55439,57.7321,10,67.7636,3,France,Wales,0,9,77.34,3,87.26,FRA-WAL-2019-02-01-001,1,2,0,2,1,0,0,3,3,1,0,0,0
 2019-02-02,Uruguay,Canada,20,17,H,3,0,0,1,0,1,,,,,,,,52.2318,16,48.2817,21,Uruguay,Canada,0,17,66.83,20,62.94,URY-CAN-2019-02-02-001,1,,,,,,,,,,,,
 2019-02-02,Scotland,Italy,33,20,H,13,0,0,1,0,1,Murrayfield,Edinburgh,Scotland,2019 Six Nations Championship,Official International,,67144,62.5101,7,53.4686,15,Scotland,Italy,0,7,81.86,15,72.76,SCO-ITA-2019-02-02-001,1,5,4,0,0,0,0,3,1,1,0,0,0
 2019-02-02,Ireland,England,20,32,A,12,0,0,1,0,1,Aviva Stadium,Dublin,Ireland,2019 Six Nations Championship,Official International,Millennium Trophy,51700,71.5597,2,66.4052,4,Ireland,England,0,2,91.18,4,86.23,IRE-ENG-2019-02-02-001,1,2,2,2,0,0,0,4,3,2,0,0,0
@@ -9778,11 +9778,11 @@
 2019-02-16,Portugal,Poland,65,5,H,60,0,0,1,0,1,,,,,,,,44.7948,26,41.1072,50,Portugal,Poland,0,28,57.1,33,52.31,PRT-POL-2019-02-16-001,1,,,,,,,,,,,,
 2019-02-17,Georgia,Spain,24,10,H,14,0,0,1,0,1,,,,,,,,56.4008,13,49.0496,21,Georgia,Spain,0,12,73.9,20,63.23,GEO-ESP-2019-02-17-001,1,,,,,,,,,,,,
 2019-02-22,Canada,Chile,56,0,H,56,0,0,1,0,1,,,,,,,,46.7275,24,40.2529,59,Canada,Chile,0,21,61.35,29,54.34,CAN-CHL-2019-02-22-001,1,,,,,,,,,,,,
-2019-02-23,Wales,England,21,13,H,8,0,0,1,0,1,,,,2019 Six Nations Championship,Official International,,,68.0605,4,68.2207,3,Wales,England,0,4,87.56,3,88.03,WAL-ENG-2019-02-23-001,1,,,,,,,,,,,,
+2019-02-23,Wales,England,21,13,H,8,0,0,1,0,1,Principality Stadium,Cardiff,Wales,2019 Six Nations Championship,Official International,,73931,68.0605,4,68.2207,3,Wales,England,0,4,87.56,3,88.03,WAL-ENG-2019-02-23-001,1,2,1,3,0,0,0,1,1,2,0,0,0
 2019-02-23,USA,Brazil,33,28,H,5,0,0,1,0,1,,,,,,,,58.1591,9,43.7336,31,USA,Brazil,0,13,73.62,26,58.1,USA-BRA-2019-02-23-001,1,,,,,,,,,,,,
-2019-02-23,France,Scotland,27,10,H,17,0,0,1,0,1,,,,2019 Six Nations Championship,Official International,,,57.4353,11,61.9335,7,France,Scotland,0,10,77.03,7,81.31,FRA-SCO-2019-02-23-001,1,,,,,,,,,,,,
+2019-02-23,France,Scotland,27,10,H,17,0,0,1,0,1,Stade de France,Saint-Denis,France,2019 Six Nations Championship,Official International,Auld Alliance Trophy,76963,57.4353,11,61.9335,7,France,Scotland,0,10,77.03,7,81.31,FRA-SCO-2019-02-23-001,1,4,2,1,0,0,0,1,1,1,0,0,0
 2019-02-24,Switzerland,Ivory Coast,6,6,D,0,0,0,1,0,1,,,,,,,,42.1344,43,39.8713,62,Switzerland,Ivory Coast,0,31,53.26,44,46.66,CHE-CIV-2019-02-24-001,1,,,,,,,,,,,,
-2019-02-24,Italy,Ireland,16,26,A,10,0,0,1,0,1,,,,2019 Six Nations Championship,Official International,,,53.4686,15,70.3208,2,Italy,Ireland,0,15,72.76,2,89.93,ITA-IRE-2019-02-24-001,1,,,,,,,,,,,,
+2019-02-24,Italy,Ireland,16,26,A,10,0,0,1,0,1,Stadio Olimpico,Rome,Italy,2019 Six Nations Championship,Official International,,49720,53.4686,15,70.3208,2,Italy,Ireland,0,15,72.76,2,89.93,ITA-IRE-2019-02-24-001,1,2,0,2,0,0,0,4,3,0,0,0,0
 2019-03-02,USA,Uruguay,25,32,A,7,0,0,1,0,1,,,,,,,,58.1591,10,52.5368,16,USA,Uruguay,0,13,73.62,17,67.14,USA-URY-2019-03-02-001,1,,,,,,,,,,,,
 2019-03-02,Germany,Russia,18,26,A,8,0,0,1,0,1,,,,,,,,43.3856,33,50.7545,18,Germany,Russia,0,28,57.14,19,64.43,DEU-RUS-2019-03-02-001,1,,,,,,,,,,,,
 2019-03-02,Brazil,Chile,15,10,H,5,0,0,1,0,1,,,,,,,,43.7336,31,40.1741,61,Brazil,Chile,0,26,58.1,29,54.34,BRA-CHL-2019-03-02-001,1,,,,,,,,,,,,
