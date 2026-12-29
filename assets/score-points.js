@@ -25,7 +25,12 @@
     'NAM-SAM-2011-09-14-001': [0, 1],
     // Chinese Taipei went from 20 to 27 with a penalty try and its conversion.
     // https://rugby-international.blogspot.com/2011/05/hosts-thailand-meet-chinese-taipei-in.html
-    'TPE-IRN-2011-05-04-001': [1, 0]
+    'TPE-IRN-2011-05-04-001': [1, 0],
+    // Durban, New Zealand. Mehrtens converted the penalty try at 14 minutes.
+    // https://api.wr-rims-prod.pulselive.com/rugby/v3/match/2477/timeline
+    // https://stats.allblacks.com/match-centre/report/All-Blacks-South-Africa-10-August-2002
+    // https://rugby-365.blogspot.com/2002/08/
+    'RSA-NZL-2002-08-10-001': [0, 1]
   };
 
   window.RUGBY_POINTS = function (counts, values, matchId, side) {
