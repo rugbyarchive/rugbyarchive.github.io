@@ -30,7 +30,11 @@
     // https://api.wr-rims-prod.pulselive.com/rugby/v3/match/2477/timeline
     // https://stats.allblacks.com/match-centre/report/All-Blacks-South-Africa-10-August-2002
     // https://rugby-365.blogspot.com/2002/08/
-    'RSA-NZL-2002-08-10-001': [0, 1]
+    'RSA-NZL-2002-08-10-001': [0, 1],
+    // Dunedin. Both Australian tries were converted, including the penalty try.
+    // https://api.wr-rims-prod.pulselive.com/rugby/v3/match/2484/timeline
+    // https://stats.allblacks.com/match-centre/report/All-Blacks-Australia-11-August-2001
+    'NZL-AUS-2001-08-11-001': [0, 1]
   };
 
   window.RUGBY_POINTS = function (counts, values, matchId, side) {

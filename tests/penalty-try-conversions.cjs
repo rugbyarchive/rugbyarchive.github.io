@@ -26,7 +26,17 @@ const assert = require('node:assert/strict');
           window.RUGBY_POINTS([2,2,0,0,0,1],rule,'unrelated',0),
           window.RUGBY_POINTS([2,2,0,0,0,1],rule,d.rows[i][mid],1)];
       });
-      assert.deepEqual(result,[[3,3,3,0,0,1,1,0,2,0,0,0],'35 – 11',0,['RSA-NZL-2002-08-10-001','TPE-IRN-2011-05-04-001','NAM-SAM-2011-09-14-001','ENG-FJI-2015-09-18-001','JPN-SAM-2015-10-03-001','FJI-URY-2015-10-06-001','RSA-USA-2015-10-07-001','ENG-URY-2015-10-10-001'],21,21]);
+      assert.deepEqual(result,[[3,3,3,0,0,1,1,0,2,0,0,0],'35 – 11',0,['NZL-AUS-2001-08-11-001','RSA-NZL-2002-08-10-001','TPE-IRN-2011-05-04-001','NAM-SAM-2011-09-14-001','ENG-FJI-2015-09-18-001','JPN-SAM-2015-10-03-001','FJI-URY-2015-10-06-001','RSA-USA-2015-10-07-001','ENG-URY-2015-10-10-001'],21,21]);
+      const dunedin=await p.evaluate(()=>{
+        const d=window.RUGBY_DATA, mid=d.fields.indexOf('match_id');
+        const i=d.rows.findIndex(r=>r[mid]==='NZL-AUS-2001-08-11-001');
+        const t=document.createElement('div');
+        t.innerHTML=window.__ARCHIVE.matchDetail(i).html;
+        const v=d.scoring.rows.at(-1).slice(1);
+        return [d.breakdowns[i],t.querySelector('.restate .tot').textContent,t.querySelectorAll('.bad').length,
+          window.RUGBY_POINTS([1,2,3,0,0,1],v,d.rows[i][mid],0)];
+      });
+      assert.deepEqual(dunedin,[[2,1,1,0,0,0,1,2,3,0,0,1],'15 – 23',0,25]);
       const durban=await p.evaluate(()=>{
         const d=window.RUGBY_DATA, mid=d.fields.indexOf('match_id');
         const i=d.rows.findIndex(r=>r[mid]==='RSA-NZL-2002-08-10-001');
@@ -94,6 +104,8 @@ const assert = require('node:assert/strict');
           return window.__SC.rows(20000).filter(r=>r[0]==='2015-09-18'&&r[1]==='England');
         },target);
         assert.deepEqual(actual,[['2015-09-18','England',35,11,'Fiji',home,away,false]]);
+        const carisbrook=await p.evaluate(()=>window.__SC.rows(20000).filter(r=>r[0]==='2001-08-11'&&r[1]==='New Zealand'));
+        assert.deepEqual(carisbrook,[['2001-08-11','New Zealand',15,23,'Australia',target===1971?13:15,target===1971?21:23,false]]);
         const kingsPark=await p.evaluate(()=>window.__SC.rows(20000).filter(r=>r[0]==='2002-08-10'&&r[1]==='South Africa'));
         assert.deepEqual(kingsPark,[['2002-08-10','South Africa',23,30,'New Zealand',target===1971?21:23,target===1971?26:30,false]]);
         const rotorua=await p.evaluate(()=>window.__SC.rows(20000).filter(r=>r[0]==='2011-09-14'&&r[1]==='Namibia'));
