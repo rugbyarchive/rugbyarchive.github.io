@@ -9621,12 +9621,12 @@
 2018-06-09,Canada,Scotland,10,48,A,38,0,0,1,0,1,,,,,,,12824,47.2894,23,64.2744,6,Canada,Scotland,0,21,61.96,6,83.85,CAN-SCO-2018-06-09-001,1,,,,,,,,,,,,
 2018-06-09,Australia,Ireland,18,9,H,9,0,0,1,0,1,,,,,,,,65.7408,3,69.5996,2,Australia,Ireland,0,4,85.51,2,89.13,AUS-IRE-2018-06-09-001,1,,,,,,,,,,,,
 2018-06-09,Argentina,Wales,10,23,A,13,0,0,1,0,1,,,,,,,,58.5234,10,65.1007,5,Argentina,Wales,0,9,78.23,5,84.47,ARG-WAL-2018-06-09-001,1,,,,,,,,,,,,
-2018-06-16,Zimbabwe,Morocco,23,23,D,0,0,0,1,0,1,,,,,,,,39.7898,62,46.8259,25,Zimbabwe,Morocco,0,44,47.62,38,48.93,ZWE-MAR-2018-06-16-001,1,,,,,,,,,,,,
+2018-06-16,Zimbabwe,Morocco,23,23,D,0,0,0,1,0,1,Harare Sports Club,Harare,Zimbabwe,2018 Rugby Africa Gold Cup,Official International,,5000,39.7898,62,46.8259,25,Zimbabwe,Morocco,0,44,47.62,38,48.93,ZWE-MAR-2018-06-16-001,1,2,2,3,0,0,0,2,2,3,0,0,0
 2018-06-16,USA,Scotland,30,29,H,1,0,0,1,0,1,,,,,,,,53.9885,13,64.2744,6,USA,Scotland,0,15,69.37,6,83.85,USA-SCO-2018-06-16-001,1,,,,,,,,,,,,
 2018-06-16,South Africa,England,23,12,H,11,0,0,1,0,1,,,,,,,,64.0664,6,65.3183,5,South Africa,England,0,7,83.83,4,85.2,RSA-ENG-2018-06-16-001,1,,,,,,,,,,,,
 2018-06-16,Samoa,Tonga,18,28,A,10,0,0,1,0,1,,,,,,,,50.9613,18,53.6648,14,Samoa,Tonga,0,16,69.04,13,71.07,SAM-TON-2018-06-16-001,1,,,,,,,,,,,,
 2018-06-16,New Zealand,France,26,13,H,13,0,0,1,0,1,,,,,,,,73.9508,1,59.4109,8,New Zealand,France,0,1,94.0,8,79.12,NZL-FRA-2018-06-16-001,1,,,,,,,,,,,,
-2018-06-16,Namibia,Uganda,55,6,H,49,0,0,1,0,1,,,,,,,,46.9177,24,40.9747,50,Namibia,Uganda,0,24,59.03,37,49.3,NAM-UGA-2018-06-16-001,1,,,,,,,,,,,,
+2018-06-16,Namibia,Uganda,55,6,H,49,0,0,1,0,1,Hage Geingob Rugby Stadium,Windhoek,Namibia,2018 Rugby Africa Gold Cup,Official International,,3000,46.9177,24,40.9747,50,Namibia,Uganda,0,24,59.03,37,49.3,NAM-UGA-2018-06-16-001,1,9,5,0,0,0,0,0,0,2,0,0,0
 2018-06-16,Japan,Italy,22,25,A,3,0,0,1,0,1,Noevir Stadium Kobe,Kobe,Japan,,,,20276,56.8898,12,51.3241,16,Japan,Italy,0,11,76.04,14,70.75,JPN-ITA-2018-06-16-001,1,,,,,,,,,,,,
 2018-06-16,Germany,Portugal,16,13,H,3,0,0,1,0,1,,,,,,,,40.4337,54,47.3817,22,Germany,Portugal,0,29,54.38,23,59.53,DEU-PRT-2018-06-16-001,1,,,,,,,,,,,,
 2018-06-16,Fiji,Georgia,37,15,H,22,0,0,1,0,1,,,,,,,,58.7089,9,57.7914,11,Fiji,Georgia,0,9,77.93,12,74.72,FJI-GEO-2018-06-16-001,1,,,,,,,,,,,,
@@ -9636,8 +9636,8 @@
 2018-06-23,South Africa,England,10,25,A,15,0,0,1,0,1,,,,,,,,64.8916,5,64.4931,6,South Africa,England,0,5,84.66,6,84.36,RSA-ENG-2018-06-23-001,1,,,,,,,,,,,,
 2018-06-23,Philippines,Singapore,32,24,H,8,0,0,1,0,1,,,,,,,,37.5484,83,39.4688,67,Philippines,Singapore,0,58,43.44,56,44.36,PHL-SGP-2018-06-23-001,1,,,,,,,,,,,,
 2018-06-23,New Zealand,France,49,14,H,35,0,0,1,0,1,,,,,,,,73.9508,1,59.4109,9,New Zealand,France,0,1,94.0,8,79.12,NZL-FRA-2018-06-23-001,1,,,,,,,,,,,,
-2018-06-23,Namibia,Tunisia,118,0,H,118,0,0,1,0,1,,,,,,,,47.0762,22,40.6341,54,Namibia,Tunisia,0,23,59.03,42,47.78,NAM-TUN-2018-06-23-001,1,,,,,,,,,,,,
-2018-06-23,Morocco,Kenya,24,28,A,4,0,0,1,0,1,,,,,,,,46.4223,23,44.7336,28,Morocco,Kenya,0,38,49.1,28,55.67,MAR-KEN-2018-06-23-001,1,,,,,,,,,,,,
+2018-06-23,Namibia,Tunisia,118,0,H,118,0,0,1,0,1,Hage Geingob Rugby Stadium,Windhoek,Namibia,2018 Rugby Africa Gold Cup,Official International,,2000,47.0762,22,40.6341,54,Namibia,Tunisia,0,23,59.03,42,47.78,NAM-TUN-2018-06-23-001,1,17,13,0,0,0,1,0,0,0,0,0,0
+2018-06-23,Morocco,Kenya,24,28,A,4,0,0,1,0,1,Stade du COC,Casablanca,Morocco,2018 Rugby Africa Gold Cup,Official International,,800,46.4223,23,44.7336,28,Morocco,Kenya,0,38,49.1,28,55.67,MAR-KEN-2018-06-23-001,1,4,2,0,0,0,0,4,4,0,0,0,0
 2018-06-23,Japan,Georgia,28,0,H,28,0,0,1,0,1,Toyota Stadium,Toyota,Japan,,,,14776,55.0332,13,56.8791,11,Japan,Georgia,0,11,74.21,12,74.15,JPN-GEO-2018-06-23-001,1,,,,,,,,,,,,
 2018-06-23,Fiji,Tonga,19,27,A,8,0,0,1,0,1,,,,,,,,59.6213,8,54.6944,14,Fiji,Tonga,0,9,78.5,14,71.87,FJI-TON-2018-06-23-001,1,,,,,,,,,,,,
 2018-06-23,Canada,USA,17,42,A,25,0,0,1,0,1,,,,,,,6213,45.631,26,55.7171,13,Canada,USA,0,22,60.18,15,71.37,CAN-USA-2018-06-23-001,1,,,,,,,,,,,,
@@ -9645,7 +9645,7 @@
 2018-06-23,Argentina,Scotland,15,44,A,29,0,0,1,0,1,,,,,,,,57.1104,10,62.5458,7,Argentina,Scotland,0,10,76.75,7,81.85,ARG-SCO-2018-06-23-001,1,,,,,,,,,,,,
 2018-06-26,Philippines,Singapore,38,12,H,26,0,0,1,0,1,,,,,,,,38.4404,77,38.5767,76,Philippines,Singapore,0,56,44.24,58,43.57,PHL-SGP-2018-06-26-001,1,,,,,,,,,,,,
 2018-06-30,Samoa,Germany,66,15,H,51,0,0,1,0,1,,,,,,,,49.9317,19,41.8285,45,Samoa,Germany,0,16,68.24,29,55.6,SAM-DEU-2018-06-30-001,1,,,,,,,,,,,,
-2018-06-30,Morocco,Namibia,7,63,A,56,0,0,1,0,1,,,,,,,,44.9534,27,47.1599,22,Morocco,Namibia,0,40,48.45,23,59.03,MAR-NAM-2018-06-30-001,1,,,,,,,,,,,,
+2018-06-30,Morocco,Namibia,7,63,A,56,0,0,1,0,1,Stade du COC,Casablanca,Morocco,2018 Rugby Africa Gold Cup,Official International,,600,44.9534,27,47.1599,22,Morocco,Namibia,0,40,48.45,23,59.03,MAR-NAM-2018-06-30-001,1,1,1,0,0,0,0,8,8,0,0,0,1
 2018-06-30,Kenya,Zimbabwe,45,36,H,9,0,0,1,0,1,RFUEA Ground,Nairobi,Kenya,2018 Rugby Africa Gold Cup,Official International,,5000,46.2024,23,40.1934,59,Kenya,Zimbabwe,0,28,56.31,44,47.45,KEN-ZWE-2018-06-30-001,1,6,4,0,0,0,1,5,2,0,0,0,1
 2018-06-30,Cook Islands,Hong Kong,3,26,A,23,0,0,1,0,1,,,,,,,,41.1599,49,49.5712,20,Cook Islands,Hong Kong,0,54,45.11,21,60.48,COK-HKG-2018-06-30-001,1,,,,,,,,,,,,
 2018-07-07,Tunisia,Zimbabwe,18,14,H,4,0,0,1,0,1,Stade Boujemaa Kemiti,Béja,Tunisia,2018 Rugby Africa Gold Cup,Official International,,2000,40.5504,53,40.0943,60,Tunisia,Zimbabwe,0,42,47.78,44,47.45,TUN-ZWE-2018-07-07-001,1,2,1,1,1,0,0,2,2,0,0,0,0
