@@ -9619,7 +9619,7 @@
 2018-06-09,Dominican Republic,Guadeloupe,17,39,A,22,0,0,1,0,1,,,,,,,,37.8876,81,36.7044,89,Dominican Republic,Guadeloupe,0,,,,,DOM-GLP-2018-06-09-001,1,,,,,,,,,,,,
 2018-06-09,Cayman Islands,Bermuda,20,19,H,1,0,0,1,0,1,,,,,,,,44.3665,31,37.2565,85,Cayman Islands,Bermuda,0,52,45.2,75,37.39,CYM-BMU-2018-06-09-001,1,,,,,,,,,,,,
 2018-06-09,Canada,Scotland,10,48,A,38,0,0,1,0,1,,,,,,,12824,47.2894,23,64.2744,6,Canada,Scotland,0,21,61.96,6,83.85,CAN-SCO-2018-06-09-001,1,,,,,,,,,,,,
-2018-06-09,Australia,Ireland,18,9,H,9,0,0,1,0,1,,,,,,,,65.7408,3,69.5996,2,Australia,Ireland,0,4,85.51,2,89.13,AUS-IRE-2018-06-09-001,1,,,,,,,,,,,,
+2018-06-09,Australia,Ireland,18,9,H,9,0,0,1,0,1,Suncorp Stadium,Brisbane,Australia,2018 Ireland tour of Australia,Official International,Lansdowne Cup,46273,65.7408,3,69.5996,2,Australia,Ireland,0,4,85.51,2,89.13,AUS-IRE-2018-06-09-001,1,2,1,2,0,0,0,0,0,3,0,0,0
 2018-06-09,Argentina,Wales,10,23,A,13,0,0,1,0,1,,,,,,,,58.5234,10,65.1007,5,Argentina,Wales,0,9,78.23,5,84.47,ARG-WAL-2018-06-09-001,1,,,,,,,,,,,,
 2018-06-16,Zimbabwe,Morocco,23,23,D,0,0,0,1,0,1,Harare Sports Club,Harare,Zimbabwe,2018 Rugby Africa Gold Cup,Official International,,5000,39.7898,62,46.8259,25,Zimbabwe,Morocco,0,44,47.62,38,48.93,ZWE-MAR-2018-06-16-001,1,2,2,3,0,0,0,2,2,3,0,0,0
 2018-06-16,USA,Scotland,30,29,H,1,0,0,1,0,1,,,,,,,,53.9885,13,64.2744,6,USA,Scotland,0,15,69.37,6,83.85,USA-SCO-2018-06-16-001,1,,,,,,,,,,,,
@@ -9631,7 +9631,7 @@
 2018-06-16,Germany,Portugal,16,13,H,3,0,0,1,0,1,,,,,,,,40.4337,54,47.3817,22,Germany,Portugal,0,29,54.38,23,59.53,DEU-PRT-2018-06-16-001,1,,,,,,,,,,,,
 2018-06-16,Fiji,Georgia,37,15,H,22,0,0,1,0,1,ANZ Stadium,Suva,Fiji,2018 Pacific Nations Cup,Official International,,2457,58.7089,9,58.0914,10,Fiji,Georgia,0,9,77.93,12,74.72,FJI-GEO-2018-06-16-001,1,6,2,1,0,0,0,2,1,1,0,0,0
 2018-06-16,Canada,Russia,20,43,A,23,0,0,1,0,1,,,,,,,3312,47.2894,22,49.2331,20,Canada,Russia,0,21,61.96,19,63.08,CAN-RUS-2018-06-16-001,1,,,,,,,,,,,,
-2018-06-16,Australia,Ireland,21,26,A,5,0,0,1,0,1,,,,,,,,66.8267,3,68.5138,2,Australia,Ireland,0,3,86.57,2,88.06,AUS-IRE-2018-06-16-001,1,,,,,,,,,,,,
+2018-06-16,Australia,Ireland,21,26,A,5,0,0,1,0,1,AAMI Park,Melbourne,Australia,2018 Ireland tour of Australia,Official International,Lansdowne Cup,29018,66.8267,3,68.5138,2,Australia,Ireland,0,3,86.57,2,88.06,AUS-IRE-2018-06-16-001,1,2,2,0,0,0,1,2,2,4,0,0,0
 2018-06-16,Argentina,Wales,12,30,A,18,0,0,1,0,1,,,,,,,,57.8811,10,65.7429,3,Argentina,Wales,0,10,77.56,5,85.14,ARG-WAL-2018-06-16-001,1,,,,,,,,,,,,
 2018-06-23,South Africa,England,10,25,A,15,0,0,1,0,1,Newlands,Cape Town,South Africa,2018 England tour of South Africa,Official International,,33827,64.8916,5,64.4931,6,South Africa,England,0,5,84.66,6,84.36,RSA-ENG-2018-06-23-001,1,1,1,1,0,0,0,1,1,6,0,0,0
 2018-06-23,Philippines,Singapore,32,24,H,8,0,0,1,0,1,,,,,,,,37.5484,83,39.4688,67,Philippines,Singapore,0,58,43.44,56,44.36,PHL-SGP-2018-06-23-001,1,,,,,,,,,,,,
@@ -9639,9 +9639,9 @@
 2018-06-23,Namibia,Tunisia,118,0,H,118,0,0,1,0,1,Hage Geingob Rugby Stadium,Windhoek,Namibia,2018 Rugby Africa Gold Cup,Official International,,2000,47.0762,22,40.6341,54,Namibia,Tunisia,0,23,59.03,42,47.78,NAM-TUN-2018-06-23-001,1,17,13,0,0,0,1,0,0,0,0,0,0
 2018-06-23,Morocco,Kenya,24,28,A,4,0,0,1,0,1,Stade du COC,Casablanca,Morocco,2018 Rugby Africa Gold Cup,Official International,,800,46.4223,23,44.7336,28,Morocco,Kenya,0,38,49.1,28,55.67,MAR-KEN-2018-06-23-001,1,4,2,0,0,0,0,4,4,0,0,0,0
 2018-06-23,Japan,Georgia,28,0,H,28,0,0,1,0,1,Toyota Stadium,Toyota,Japan,,,,14776,55.0332,13,57.1341,10,Japan,Georgia,0,11,74.21,12,74.15,JPN-GEO-2018-06-23-001,1,,,,,,,,,,,,
-2018-06-23,Fiji,Tonga,19,27,A,8,0,0,1,0,1,,,,,,,,59.6663,8,54.1244,14,Fiji,Tonga,0,9,78.5,14,71.87,FJI-TON-2018-06-23-001,1,,,,,,,,,,,,
+2018-06-23,Fiji,Tonga,19,27,A,8,0,0,1,0,1,Churchill Park,Lautoka,Fiji,2018 June Internationals,Official International,,3285,59.6663,8,54.1244,14,Fiji,Tonga,0,9,78.5,14,71.87,FJI-TON-2018-06-23-001,1,3,2,0,0,0,0,3,3,2,0,0,0
 2018-06-23,Canada,USA,17,42,A,25,0,0,1,0,1,,,,,,,6213,45.631,26,55.7171,14,Canada,USA,0,22,60.18,15,71.37,CAN-USA-2018-06-23-001,1,,,,,,,,,,,,
-2018-06-23,Australia,Ireland,16,20,A,4,0,0,1,0,1,,,,,,,,65.6954,5,69.6451,2,Australia,Ireland,0,4,85.42,2,89.21,AUS-IRE-2018-06-23-001,1,,,,,,,,,,,,
+2018-06-23,Australia,Ireland,16,20,A,4,0,0,1,0,1,Allianz Stadium,Sydney,Australia,2018 Ireland tour of Australia,Official International,Lansdowne Cup,44085,65.6954,5,69.6451,2,Australia,Ireland,0,4,85.42,2,89.21,AUS-IRE-2018-06-23-001,1,1,1,3,0,0,0,1,0,5,0,0,0
 2018-06-23,Argentina,Scotland,15,44,A,29,0,0,1,0,1,,,,,,,,57.1104,10,62.5458,7,Argentina,Scotland,0,10,76.75,7,81.85,ARG-SCO-2018-06-23-001,1,,,,,,,,,,,,
 2018-06-26,Philippines,Singapore,38,12,H,26,0,0,1,0,1,,,,,,,,38.4404,77,38.5767,76,Philippines,Singapore,0,56,44.24,58,43.57,PHL-SGP-2018-06-26-001,1,,,,,,,,,,,,
 2018-06-30,Samoa,Germany,66,15,H,51,0,0,1,0,1,,,,,,,,50.2017,19,41.8285,45,Samoa,Germany,0,16,68.24,29,55.6,SAM-DEU-2018-06-30-001,1,,,,,,,,,,,,
