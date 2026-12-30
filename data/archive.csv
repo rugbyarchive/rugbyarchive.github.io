@@ -9704,11 +9704,11 @@
 2018-10-20,Israel,Malta,14,21,A,7,0,0,1,0,1,,,,,,,,35.6159,101,40.9457,52,Israel,Malta,0,58,42.86,40,48.77,ISR-MLT-2018-10-20-001,1,,,,,,,,,,,,
 2018-10-20,Croatia,Cyprus,46,24,H,22,0,0,1,0,1,,,,,,,,38.2741,80,33.0865,121,Croatia,Cyprus,0,49,45.5,,,HRV-CYP-2018-10-20-001,1,,,,,,,,,,,,
 2018-10-27,New Zealand,Australia,37,20,H,17,1,0,1,0,1,,,,2018 Bledisloe Cup,,Bledisloe Cup,,72.9956,1,63.1268,7,New Zealand,Australia,0,1,92.97,7,82.87,NZL-AUS-2018-10-27-001,1,,,,,,,,,,,,
-2018-10-27,Malta,Bosnia and Herzegovina,41,7,H,34,0,0,1,0,1,,,,,,,,41.7127,44,31.8109,134,Malta,Bosnia and Herzegovina,0,39,49.48,75,37.35,MLT-BIH-2018-10-27-001,1,,,,,,,,,,,,
-2018-10-27,Denmark,Norway,42,10,H,32,0,0,1,0,1,,,,,,,,31.8453,133,30.3148,142,Denmark,Norway,0,83,34.35,92,31.0,DNK-NOR-2018-10-27-001,1,,,,,,,,,,,,
-2018-10-27,Croatia,Israel,19,16,H,3,0,0,1,0,1,,,,,,,,38.546,77,34.8489,106,Croatia,Israel,0,50,45.5,60,42.16,HRV-ISR-2018-10-27-001,1,,,,,,,,,,,,
+2018-10-27,Malta,Bosnia and Herzegovina,41,7,H,34,0,0,1,0,1,Hibernians Stadium,Paola,Malta,2018-19 Rugby Europe Conference 1 South,Official International,,1500,41.7127,44,31.8109,134,Malta,Bosnia and Herzegovina,0,39,49.48,75,37.35,MLT-BIH-2018-10-27-001,1,6,4,1,0,0,0,1,1,0,0,0,0
+2018-10-27,Denmark,Norway,42,10,H,32,0,0,1,0,1,Odense Atletikstadion,Odense,Denmark,2018-19 Rugby Europe Conference 2 North,Official International,,1000,31.8453,133,30.3148,142,Denmark,Norway,0,83,34.35,92,31.0,DNK-NOR-2018-10-27-001,1,5,4,3,0,0,0,1,1,1,0,0,0
+2018-10-27,Croatia,Israel,19,16,H,3,0,0,1,0,1,Stadion Stjepan Spajić,Zagreb,Croatia,2018-19 Rugby Europe Conference 1 South,Official International,,800,38.546,77,34.8489,106,Croatia,Israel,0,50,45.5,60,42.16,HRV-ISR-2018-10-27-001,1,3,2,0,0,0,0,1,1,3,0,0,0
 2018-10-27,Bulgaria,Slovenia,13,25,A,12,0,0,1,0,1,,,,,,,,32.4296,129,32.2887,131,Bulgaria,Slovenia,0,90,31.73,70,38.44,BGR-SVN-2018-10-27-001,1,,,,,,,,,,,,
-2018-10-27,Austria,Latvia,20,26,A,6,0,0,1,0,1,,,,,,,,30.7862,139,35.3231,101,Austria,Latvia,0,79,35.91,58,42.83,AUT-LVA-2018-10-27-001,1,,,,,,,,,,,,
+2018-10-27,Austria,Latvia,20,26,A,6,0,0,1,0,1,"Wiener Sportclub-Platz, Dornbach",Vienna,Austria,2018-19 Rugby Europe Conference 2 North,Official International,,1000,30.7862,139,35.3231,101,Austria,Latvia,0,79,35.91,58,42.83,AUT-LVA-2018-10-27-001,1,2,2,2,0,0,0,3,1,3,0,0,0
 2018-11-03,Wales,Scotland,21,10,H,11,0,0,1,0,1,Principality Stadium,Cardiff,Wales,2018 Autumn Internationals,Official International,Doddie Weir Cup,63188,66.5137,3,63.6805,6,Wales,Scotland,0,3,85.95,6,83.03,WAL-SCO-2018-11-03-001,1,2,1,3,0,0,0,1,1,1,0,0,0
 2018-11-03,USA,Maori All Blacks,22,59,A,37,0,0,0,1,0,Soldier Field Stadium,Chicago,United States,2018 Autumn Internationals,International Fixture (Non-Test),,,56.1541,13,,,USA,Maori All Blacks,0,15,71.64,,,USA-MAOR-2018-11-03-001,1,3,2,1,0,0,0,9,7,0,0,0,0
 2018-11-03,Poland,Lithuania,33,0,H,33,0,0,1,0,1,Stadion Miejski,Łódź,Poland,2018-19 Rugby Europe Trophy,Official International,,2155,41.2106,50,44.4328,30,Poland,Lithuania,0,33,52.86,34,52.54,POL-LTU-2018-11-03-001,1,3,3,4,0,0,0,0,0,0,0,0,0
@@ -10020,7 +10020,7 @@
 2019-11-30,Senegal,Mauritius,63,0,H,63,0,0,1,0,1,,,,,,,,39.4585,67,35.058,105,Senegal,Mauritius,0,54,44.89,93,30.56,SEN-MUS-2019-11-30-001,1,,,,,,,,,,,,
 2019-12-01,Madagascar,Nigeria,63,3,H,60,0,0,1,0,1,,,,,,,,41.0998,50,42.1892,40,Madagascar,Nigeria,0,52,45.1,70,38.42,MDG-NGA-2019-12-01-001,1,,,,,,,,,,,,
 2020-02-01,Wales,Italy,42,0,H,42,0,0,1,0,1,Principality Stadium,Cardiff,Wales,2020 Six Nations Championship,Official International,,68582,65.6326,4,55.5337,12,Wales,Italy,0,4,85.03,12,72.06,WAL-ITA-2020-02-01-001,1,5,4,3,0,0,0,0,0,0,0,0,0
-2020-02-01,Russia,Spain,12,31,A,19,0,0,1,0,1,Fisht Stadium,Sochi,Russia,2020 Rugby Europe Championship,Official International,,,47.7839,23,54.4757,13,Russia,Spain,0,20,63.08,16,68.15,RUS-ESP-2020-02-01-001,1,2,1,0,0,0,0,5,3,0,0,0,0
+2020-02-01,Russia,Spain,12,31,A,19,0,0,1,0,1,Fisht Stadium,Sochi,Russia,2020 Rugby Europe Championship,Official International,,8237,47.7839,23,54.4757,13,Russia,Spain,0,20,63.08,16,68.15,RUS-ESP-2020-02-01-001,1,2,1,0,0,0,0,5,3,0,0,0,0
 2020-02-01,Portugal,Belgium,23,17,H,6,0,0,1,0,1,"University Grounds, Lisbon",Lisbon,Portugal,2020 Rugby Europe Championship,Official International,,955,49.0027,21,42.1564,41,Portugal,Belgium,0,24,61.01,27,55.72,PRT-BEL-2020-02-01-001,1,2,2,3,0,0,0,1,1,1,0,0,1
 2020-02-01,Ireland,Scotland,19,12,H,7,0,0,1,0,1,Aviva Stadium,Dublin,Ireland,2020 Six Nations Championship,Official International,Centenary Quaich,51000,64.872,5,60.4592,8,Ireland,Scotland,0,5,84.46,9,79.24,IRE-SCO-2020-02-01-001,1,1,1,4,0,0,0,0,0,4,0,0,0
 2020-02-01,Georgia,Romania,41,13,H,28,0,0,1,0,1,Dinamo Arena,Tbilisi,Georgia,2020 Rugby Europe Championship,Official International,Antim Cup,20000,54.4506,14,51.9491,17,Georgia,Romania,0,14,71.26,19,66.64,GEO-ROU-2020-02-01-001,1,6,4,1,0,0,0,1,1,2,0,0,0
