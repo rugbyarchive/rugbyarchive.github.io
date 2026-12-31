@@ -1,26 +1,26 @@
 {
   "index.html": {
-    "sha256": "19ac8dd2ab24c9b0e72b34cdd2d02b4b28503fcec8ba8531a29bd57a97ba89d6",
+    "sha256": "7a42bd2d39faf42a4bca974c0efe03d100de8b07e5f18efb14b1d3f6d15c7f3b",
     "lastmod": "2026-12-31"
   },
   "about.html": {
-    "sha256": "bed966b27f71596c0c8c1298819733b6c3f5235c5813709508ac8d6fa88ea3ba",
+    "sha256": "829ff6b9279b0fb032074158b2cb4f8e8cfbdc035f6974e2e14e0ccdfe7b006d",
     "lastmod": "2026-12-31"
   },
   "head-to-head.html": {
-    "sha256": "f38438d6a4600527d2fec7f02b1b140d232cc00002d0e9c6c26d0e62246b43b9",
+    "sha256": "4e10a8d2e213b055a3785f7f9598df30ae2e1d0aae2638dfc2e7cdbece10c729",
     "lastmod": "2026-12-31"
   },
   "rankings.html": {
-    "sha256": "9b9dfe015e7fc2b51bd51e7bf1c598b13a4e2ac117a334c2e8d20fda9ba754fd",
+    "sha256": "bd0cddc5bccdcdb9e17ceb88a0b0ab83ff30f64cd5c1c1e004de3fecb4193792",
     "lastmod": "2026-12-31"
   },
   "scoring.html": {
-    "sha256": "b43e5e5e7e1dc10542da97bb6038c81fa5d3d20be3148c1f82e7406ec041138e",
+    "sha256": "62e186032bc504afee0b40b990ad474d6b7be3db0aadb346f32b399608883183",
     "lastmod": "2026-12-31"
   },
   "discover.html": {
-    "sha256": "fc8e1e8dbdd8f87c74c4e000e53f8313561f987aff069aa141b2ec7a0fa6ea6d",
+    "sha256": "48e399ff512dd8e4c402f7394f9b10a65563ab954b5d75f9333af818e7559b3f",
     "lastmod": "2026-12-31"
   },
   "team/argentina.html": {
@@ -48,7 +48,7 @@
     "lastmod": "2026-12-31"
   },
   "team/georgia.html": {
-    "sha256": "db940ad2c0e969c7973f08b583c99c41a88af47e78f1ed83cffbbe4918ea1eb0",
+    "sha256": "df932ea18d6f4b2896db5ef0ffc0d2b45b3988a2da98efebdd9852d955c85e30",
     "lastmod": "2026-12-31"
   },
   "team/ireland.html": {
@@ -76,7 +76,7 @@
     "lastmod": "2026-12-31"
   },
   "team/scotland.html": {
-    "sha256": "175595e9d0465beb543c17db8bb1f7c1dbaa6ef7f13d27cf0ace143515dd8301",
+    "sha256": "a337d116503ed92d813459888db81c1d683eab9e5b7f20f2414721dc89db7253",
     "lastmod": "2026-12-31"
   },
   "team/south-africa.html": {
