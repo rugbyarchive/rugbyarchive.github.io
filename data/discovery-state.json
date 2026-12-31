@@ -1,26 +1,26 @@
 {
   "index.html": {
-    "sha256": "eb883d1a6d6aba1094d7402377132e8ef50450d8371a6d77ee76f614d406d62f",
+    "sha256": "05d72fa81a74d1bbce2ae83a6f0519f4c9bcf2d39d7ee0d80bcc1cb1f4434272",
     "lastmod": "2026-12-31"
   },
   "about.html": {
-    "sha256": "b18c243fa9a2ef0d1b0b9d432b606e243616f9c032ad9cbf22c1266ba101a296",
+    "sha256": "ffebbd7df35104e4caf57208ee31c402935c94a8de6fec8875a7ff9a979f30ef",
     "lastmod": "2026-12-31"
   },
   "head-to-head.html": {
-    "sha256": "e8f5a49b867709bd736a4b8c890486b437144e32b7da4bf2a7e4c4ddd82fb809",
+    "sha256": "8a92e4cb6f87dabe2d31fa43a0e7fc7cbe1c6ebe62b53cba032618fb59c07cee",
     "lastmod": "2026-12-31"
   },
   "rankings.html": {
-    "sha256": "db331640c2e9186ca685ee560b259a7a58b045e365cd37bb34887e5c41598797",
+    "sha256": "51abc20fc6aeff1782904292e193ffb53259ddf2ef8b96935bbec3e64d7436be",
     "lastmod": "2026-12-31"
   },
   "scoring.html": {
-    "sha256": "e68b6620f040bc122179953a99e0a53aa5285b5a8a53d7f9c3cc607dbd84d84f",
+    "sha256": "1e0603d75ec338c8226ee51f92c04ae7daec37c4901b5bebc8f06eeaaa4b81ea",
     "lastmod": "2026-12-31"
   },
   "discover.html": {
-    "sha256": "a042d555ae09562445b5bc5dc2c36ed0c2fdcec9cb35416ed54f22af603c94fa",
+    "sha256": "fc8e1e8dbdd8f87c74c4e000e53f8313561f987aff069aa141b2ec7a0fa6ea6d",
     "lastmod": "2026-12-31"
   },
   "team/argentina.html": {
@@ -72,7 +72,7 @@
     "lastmod": "2026-12-31"
   },
   "team/samoa.html": {
-    "sha256": "0c8b78c90dd4b451a046eb6bf6c1af0efe8080b88d330f124bd279d3373ac722",
+    "sha256": "1f172b05873dcd42eb7085c4ac472920469e9c98ec4a782b1760ce3073a80e95",
     "lastmod": "2026-12-31"
   },
   "team/scotland.html": {
