@@ -7,6 +7,10 @@
   // https://api.wr-rims-prod.pulselive.com/rugby/v3/match/14184/timeline
   // England, 12:11 penalty try and 12:36 conversion. Slot 0 home, 1 away.
   var convertedPenaltyTries = {
+    // CONSUR XV: Madero converted the penalty try and both ordinary tries.
+    // https://www.theguardian.com/sport/2013/jun/02/england-consur-xv-match-report
+    // https://www.skysports.com/rugby-union/consur-xv-vs-england/report/59527
+    'SOUTH-ENG-2013-06-02-001': [1, 0],
     'ENG-FJI-2015-09-18-001': [1, 0],
     // Japan, 23:16 penalty try and 23:56 conversion. Japan is first in the archive.
     // https://api.wr-rims-prod.pulselive.com/rugby/v3/match/14200/timeline

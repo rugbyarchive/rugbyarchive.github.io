@@ -26,7 +26,18 @@ const assert = require('node:assert/strict');
           window.RUGBY_POINTS([2,2,0,0,0,1],rule,'unrelated',0),
           window.RUGBY_POINTS([2,2,0,0,0,1],rule,d.rows[i][mid],1)];
       });
-      assert.deepEqual(result,[[3,3,3,0,0,1,1,0,2,0,0,0],'35 – 11',0,['NZL-AUS-2001-08-11-001','NZL-RSA-2001-08-25-001','RSA-NZL-2002-08-10-001','TPE-IRN-2011-05-04-001','NAM-SAM-2011-09-14-001','ENG-FJI-2015-09-18-001','JPN-SAM-2015-10-03-001','FJI-URY-2015-10-06-001','RSA-USA-2015-10-07-001','ENG-URY-2015-10-10-001'],21,21]);
+      assert.deepEqual(result,[[3,3,3,0,0,1,1,0,2,0,0,0],'35 – 11',0,['NZL-AUS-2001-08-11-001','NZL-RSA-2001-08-25-001','RSA-NZL-2002-08-10-001','TPE-IRN-2011-05-04-001','NAM-SAM-2011-09-14-001','SOUTH-ENG-2013-06-02-001','ENG-FJI-2015-09-18-001','JPN-SAM-2015-10-03-001','FJI-URY-2015-10-06-001','RSA-USA-2015-10-07-001','ENG-URY-2015-10-10-001'],21,21]);
+      const montevideo=await p.evaluate(()=>{
+        const d=window.RUGBY_DATA, mid=d.fields.indexOf('match_id');
+        const i=d.rows.findIndex(r=>r[mid]==='SOUTH-ENG-2013-06-02-001');
+        const t=document.createElement('div');
+        t.innerHTML=window.__ARCHIVE.matchDetail(i).html;
+        const v=d.scoring.rows.at(-1).slice(1);
+        const ledger=[2,3,0,0,0,1];
+        return [d.breakdowns[i],t.querySelector('.restate .tot').textContent,t.querySelectorAll('.bad').length,
+          window.RUGBY_POINTS(ledger,v,d.rows[i][mid],0),window.RUGBY_POINTS(ledger,v,'unrelated',0)];
+      });
+      assert.deepEqual(montevideo,[[2,3,0,0,0,1,7,3,0,0,0,0],'21 – 41',0,21,23]);
       const dunedin=await p.evaluate(()=>{
         const d=window.RUGBY_DATA, mid=d.fields.indexOf('match_id');
         const i=d.rows.findIndex(r=>r[mid]==='NZL-AUS-2001-08-11-001');
@@ -114,6 +125,8 @@ const assert = require('node:assert/strict');
           return window.__SC.rows(20000).filter(r=>r[0]==='2015-09-18'&&r[1]==='England');
         },target);
         assert.deepEqual(actual,[['2015-09-18','England',35,11,'Fiji',home,away,false]]);
+        const southAmerica=await p.evaluate(()=>window.__SC.rows(20000).filter(r=>r[0]==='2013-06-02'&&r[1]==='South America'));
+        assert.deepEqual(southAmerica,[['2013-06-02','South America',21,41,'England',target===1971?18:21,target===1971?34:41,false]]);
         const carisbrook=await p.evaluate(()=>window.__SC.rows(20000).filter(r=>r[0]==='2001-08-11'&&r[1]==='New Zealand'));
         assert.deepEqual(carisbrook,[['2001-08-11','New Zealand',15,23,'Australia',target===1971?13:15,target===1971?21:23,false]]);
         const eden=await p.evaluate(()=>window.__SC.rows(20000).filter(r=>r[0]==='2001-08-25'&&r[1]==='New Zealand'));
