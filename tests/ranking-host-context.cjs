@@ -117,6 +117,13 @@ const fs = require('node:fs/promises');
         'KEN-UGA-2025-07-08-001',
       ]);
       await check(p, 'source=world&date=2021-07-19', [], true);
+      const langford = 'BRA-CAN-2018-02-17-001';
+      await check(p, 'source=archive&date=2018-02-16', []);
+      await check(p, 'source=archive&date=2018-02-17&find=Brazil', [langford], true);
+      await check(p, 'source=archive&date=2018-02-19&find=Canada', [langford], true);
+      await check(p, 'source=archive&date=2018-02-17&find=Chile', []);
+      await check(p, 'source=archive&date=2018-02-20', []);
+      await check(p, 'source=world&date=2018-02-19', [], true);
       const denver = 'SAM-USA-2025-09-14-001';
       await check(p, 'source=archive&date=2025-09-13', []);
       await check(p, 'source=archive&date=2025-09-14&find=USA', [denver], true);
