@@ -9918,7 +9918,7 @@
 2019-08-10,Fiji,Samoa,10,3,H,7,0,0,1,0,1,ANZ Stadium,Suva,Fiji,2019 Pacific Nations Cup,Official International,,4504,58.5441,10,52.2632,17,Fiji,Samoa,0,9,76.98,16,69.07,FJI-SAM-2019-08-10-001,1,1,1,1,0,0,0,0,0,1,0,0,0
 2019-08-10,Australia,New Zealand,47,26,H,21,0,0,1,0,1,Optus Stadium,Perth,Australia,2019 The Rugby Championship,Official International,Bledisloe Cup,61241,62.2499,6,71.6366,1,Australia,New Zealand,0,6,81.93,1,91.55,AUS-NZL-2019-08-10-001,1,6,4,3,0,0,0,4,3,0,0,0,0
 2019-08-10,Argentina,South Africa,13,46,A,33,0,0,1,0,1,Estadio Padre Ernesto Martearena,Salta,Argentina,2019 The Rugby Championship,Official International,,22190,57.2196,12,66.6149,4,Argentina,South Africa,0,10,76.83,4,86.32,ARG-RSA-2019-08-10-001,1,1,1,2,0,0,0,5,3,5,0,0,0
-2019-08-11,England,Wales,33,19,H,14,0,0,1,0,1,,,,,,,,66.5056,5,70.4392,1,England,Wales,0,5,86.28,2,89.97,ENG-WAL-2019-08-11-001,1,,,,,,,,,,,,
+2019-08-11,England,Wales,33,19,H,14,0,0,1,0,1,Twickenham,London,England,2019 Men's Internationals,Official International,,80944,66.5056,5,70.4392,1,England,Wales,0,5,86.28,2,89.97,ENG-WAL-2019-08-11-001,1,3,3,3,1,0,0,3,2,0,0,0,0
 2019-08-17,Wales,England,13,6,H,7,0,0,1,0,1,Principality Stadium,Cardiff,Wales,2019 Men's Internationals,Official International,,73321,69.3458,1,67.599,4,Wales,England,0,2,88.9,4,87.35,WAL-ENG-2019-08-17-001,1,1,1,2,0,0,0,0,0,2,0,0,0
 2019-08-17,Uganda,Zambia,38,22,H,16,0,0,1,0,1,,,,,,,,39.2697,67,35.86,98,Uganda,Zambia,0,42,47.64,65,39.62,UGA-ZMB-2019-08-17-001,1,,,,,,,,,,,,
 2019-08-17,South Africa,Argentina,24,18,H,6,0,0,1,0,1,Loftus Versfeld,Pretoria,South Africa,International Friendly,Official International,,29826,67.1556,4,56.6789,12,South Africa,Argentina,0,5,86.84,11,76.3,RSA-ARG-2019-08-17-001,1,2,1,4,0,0,0,2,1,2,0,0,0
@@ -9934,11 +9934,13 @@
 2019-08-24,Canada,Leinster,35,38,A,3,0,0,0,1,0,Tim Hortons Field,Hamilton,Canada,International Friendly,International Fixture (Non-Test),,7008,47.0842,25,,,Canada,Leinster,0,21,61.35,,,CAN-LEIN-2019-08-24-001,1,5,5,0,0,0,0,6,4,0,0,0,0
 2019-08-25,Mexico,Paraguay,35,27,H,8,0,0,1,0,1,,,,,,,,42.181,43,36.7418,89,Mexico,Paraguay,0,52,45.13,44,47.01,MEX-PRY-2019-08-25-001,1,,,,,,,,,,,,
 2019-08-25,Colombia,Cayman Islands,83,6,H,77,0,0,1,0,1,,,,,,,,43.2319,33,44.7132,27,Colombia,Cayman Islands,0,34,50.77,49,46.02,COL-CYM-2019-08-25-001,1,,,,,,,,,,,,
+2019-08-27,Russia,Jersey Reds,22,35,A,13,0,0,0,1,0,Slava Stadium,Moscow,Russia,International Friendly,International Fixture (Non-Test),,2000,49.939,20,,,Russia,Jersey Reds,0,20,64.8,,,RUS-JRD-2019-08-27-001,1,4,1,0,0,0,0,5,5,0,0,0,0
 2019-08-27,Papua New Guinea,Niue Island,29,10,H,19,0,0,1,0,1,,,,,,,,39.2673,68,38.6569,74,Papua New Guinea,Niue Island,0,86,33.27,98,29.04,PNG-NIU-2019-08-27-001,1,,,,,,,,,,,,
 2019-08-27,Nauru,Solomon Islands,7,61,A,54,0,0,1,0,1,,,,,,,,30.0,144,34.0067,112,Nauru,Solomon Islands,0,,,100,23.81,NRU-SLB-2019-08-27-001,1,,,,,,,,,,,,
 2019-08-28,Colombia,Mexico,51,24,H,27,0,0,1,0,1,,,,,,,,44.5041,29,42.337,40,Colombia,Mexico,0,34,51.11,47,46.32,COL-MEX-2019-08-28-001,1,,,,,,,,,,,,
 2019-08-28,Cayman Islands,Paraguay,7,57,A,50,0,0,1,0,1,,,,,,,,43.441,32,36.5857,91,Cayman Islands,Paraguay,0,51,45.68,50,45.82,CYM-PRY-2019-08-28-001,1,,,,,,,,,,,,
 2019-08-30,France,Italy,47,19,H,28,0,0,1,0,1,,,,,,,,60.2507,8,53.4956,16,France,Italy,0,8,79.74,13,72.06,FRA-ITA-2019-08-30-001,1,,,,,,,,,,,,
+2019-08-30,Canada,BC All-Stars,45,13,H,32,0,0,0,1,0,Westhills Stadium,Langford,Canada,2019 Men's Internationals,International Fixture (Non-Test),,1103,47.0842,25,,,Canada,BC All-Stars,0,21,61.35,,,CAN-BCAS-2019-08-30-001,1,6,6,1,0,0,0,1,1,2,0,0,0
 2019-08-31,Zambia,Uganda,26,35,A,9,0,0,1,0,1,,,,,,,,35.3201,102,39.5044,67,Zambia,Uganda,0,65,39.62,43,47.32,ZMB-UGA-2019-08-31-001,1,,,,,,,,,,,,
 2019-08-31,Wales,Ireland,17,22,A,5,0,0,1,0,1,Principality Stadium,Cardiff,Wales,2019 Men's Internationals,Official International,,62905,69.8711,1,67.7518,4,Wales,Ireland,0,1,89.45,4,87.37,WAL-IRE-2019-08-31-001,1,2,2,1,0,0,0,2,1,1,0,0,1
 2019-08-31,Papua New Guinea,Solomon Islands,15,13,H,2,0,0,1,0,1,,,,,,,,40.2258,60,35.3557,101,Papua New Guinea,Solomon Islands,0,86,33.27,100,23.81,PNG-SLB-2019-08-31-001,1,,,,,,,,,,,,
@@ -9952,8 +9954,8 @@
 2019-09-06,Japan,South Africa,7,41,A,34,0,0,1,0,1,Kumagaya Rugby Ground,Kumagaya,Japan,2019 Men's Internationals,Official International,,22258,59.214,9,67.1556,5,Japan,South Africa,0,10,77.21,5,86.84,JPN-RSA-2019-09-06-001,1,1,1,0,0,0,0,6,4,1,0,0,0
 2019-09-06,England,Italy,37,0,H,37,0,0,1,0,1,St James' Park,Newcastle,England,2019 Men's Internationals,Official International,,50157,68.4286,3,53.4589,16,England,Italy,0,3,88.14,13,72.06,ENG-ITA-2019-09-06-001,1,4,4,3,0,0,0,0,0,0,0,0,0
 2019-09-07,New Zealand,Tonga,92,7,H,85,0,0,1,0,1,Waikato Stadium,Hamilton,New Zealand,2019 Men's Internationals,Official International,,23443,69.558,1,53.5053,15,New Zealand,Tonga,0,1,89.41,15,71.03,NZL-TON-2019-09-07-001,1,14,11,0,0,0,0,1,1,0,0,0,0
-2019-09-07,Ireland,Wales,19,10,H,9,0,0,1,0,1,,,,,,,,69.2637,2,68.3592,4,Ireland,Wales,0,2,88.88,4,87.94,IRE-WAL-2019-09-07-001,1,,,,,,,,,,,,
-2019-09-07,Canada,USA,15,20,A,5,0,0,1,0,1,,,,,,,,47.0842,25,55.8991,13,Canada,USA,0,21,61.35,14,71.91,CAN-USA-2019-09-07-001,1,,,,,,,,,,,,
+2019-09-07,Ireland,Wales,19,10,H,9,0,0,1,0,1,Aviva Stadium,Dublin,Ireland,2019 Men's Internationals,Official International,,46000,69.2637,2,68.3592,4,Ireland,Wales,0,2,88.88,4,87.94,IRE-WAL-2019-09-07-001,1,3,2,0,0,0,0,1,1,1,0,0,0
+2019-09-07,Canada,USA,15,20,A,5,0,0,1,0,1,BC Place,Vancouver,Canada,2019 Men's Internationals,Official International,,11028,47.0842,25,55.8991,13,Canada,USA,0,21,61.35,14,71.91,CAN-USA-2019-09-07-001,1,2,1,1,0,0,0,3,1,1,0,0,0
 2019-09-07,Australia,Samoa,34,15,H,19,0,0,1,0,1,Bankwest Stadium,Sydney,Australia,2019 Men's Internationals,Official International,,16091,64.3285,6,52.1913,17,Australia,Samoa,0,6,84.06,16,69.07,AUS-SAM-2019-09-07-001,1,6,2,0,0,0,0,2,1,1,0,0,0
 2019-09-14,Zambia,Zimbabwe,5,41,A,36,0,0,1,0,1,,,,,,,,34.4385,109,44.074,31,Zambia,Zimbabwe,0,66,39.09,33,51.76,ZMB-ZWE-2019-09-14-001,1,,,,,,,,,,,,
 2019-09-14,Dominican Republic,British Virgin Islands,15,0,H,15,0,0,1,0,1,,,,,,,,35.1524,102,33.2517,119,Dominican Republic,British Virgin Islands,0,,,,,DOM-VGB-2019-09-14-001,1,,,,,,,,,,,,
