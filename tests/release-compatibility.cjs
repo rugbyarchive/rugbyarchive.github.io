@@ -4,7 +4,10 @@ const assert = require('node:assert/strict');
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   try {
     for (const width of [390, 1440]) {
-      for (const asset of ['data/archive-data-web.js', 'assets/app.js', 'assets/insights.js', 'assets/filter-charts.js', 'assets/ranking-records.js']) {
+      for (const asset of [
+        'data/archive-data-web.js', 'assets/app.js', 'assets/insights.js',
+        'assets/filter-charts.js', 'assets/ranking-records.js', 'assets/record-order.js',
+      ]) {
         const page = await browser.newPage({ viewport: { width, height: 900 } });
         const errors = [];
         page.on('pageerror', (error) => errors.push(error.message));
@@ -26,6 +29,27 @@ const assert = require('node:assert/strict');
         assert.equal(await page.locator('#release-error').count(), 0);
         assert.deepEqual(errors, [], asset);
         await page.close();
+      }
+      // A failed tie-break helper must stop the first render on rivalry links too.
+      {
+        const rivalry = await browser.newPage({ viewport: { width, height: 900 } });
+        const errors = [];
+        rivalry.on('pageerror', (error) => errors.push(error.message));
+        await rivalry.route('**/assets/record-order.js*', (route) => route.abort());
+        await rivalry.goto(process.env.SITE_URL + 'head-to-head.html#a=France&b=New%20Zealand');
+        await rivalry.locator('#release-error').waitFor();
+        assert(await rivalry.locator('#app').isHidden());
+        assert.equal(await rivalry.evaluate(() => typeof window.__H2H), 'undefined');
+        assert.deepEqual(errors, []);
+        await rivalry.unroute('**/assets/record-order.js*');
+        await rivalry.getByRole('button', { name: 'Refresh page', exact: true }).click();
+        await rivalry.waitForFunction(() => window.__H2H && !document.querySelector('#app').hidden);
+        const filters = new URLSearchParams(new URL(rivalry.url()).hash.slice(1));
+        assert.equal(filters.get('a'), 'France');
+        assert.equal(filters.get('b'), 'New Zealand');
+        assert.equal(await rivalry.locator('#release-error').count(), 0);
+        assert.deepEqual(errors, []);
+        await rivalry.close();
       }
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       await page.route('**/data/rankings-official.js*', async (route) => {

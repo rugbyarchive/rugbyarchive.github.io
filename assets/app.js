@@ -19,7 +19,8 @@ if (!D || window.__dataFailed) {
 
 // These deferred dependencies render on the first refresh. A failed request
 // must leave the recovery controls in charge, before exposing any filters.
-if (!window.RUGBY_MATCH_REVIEWS || typeof window.renderRankingRecords !== "function" ||
+if (!window.RUGBY_RECORD_ORDER || typeof window.RUGBY_RECORD_ORDER.prefer !== "function" ||
+    !window.RUGBY_MATCH_REVIEWS || typeof window.renderRankingRecords !== "function" ||
     !window.RugbyInsights || typeof window.RugbyInsights.render !== "function" ||
     !window.FilterCharts || typeof window.FilterCharts.render !== "function") {
   if (typeof window.RUGBY_RELEASE_ERROR === "function") {

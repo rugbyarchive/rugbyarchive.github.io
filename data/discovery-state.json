@@ -1,26 +1,26 @@
 {
   "index.html": {
-    "sha256": "ede8e94a8cd1a49e3a6d3bf1bcc6225cbb2d69471f276ec8249f4553efc1d532",
+    "sha256": "0ce2f98e2f5d0fcfef1c68a1aed98249c763c30163d132dcc7844a5a04945ebe",
     "lastmod": "2026-12-31"
   },
   "about.html": {
-    "sha256": "f43d1e2b61f9173e83ce84de6d8145b629dde8d8e3d5754dcce422001c1f3b12",
+    "sha256": "8a6e236f42820e22747c0774aaf4e47ed8d6ee1f86bc11ea0f5f1c7f86b59db2",
     "lastmod": "2026-12-31"
   },
   "head-to-head.html": {
-    "sha256": "15d956283f8c659675a0a19afdab5da246ec9419c50913d3e823664e92f5724c",
+    "sha256": "9ce23aee43c4a2894d53e882be6118fe41ece72ec1238b30076e8f157a9ac3b7",
     "lastmod": "2026-12-31"
   },
   "rankings.html": {
-    "sha256": "ecb946c770fc1b947a461ea406325faf63a919f7035f1ebde9c904b0e6f7a4aa",
+    "sha256": "36082084338f8e41ce2eef1b22056f39d6a2b0c26eb306fa20d101d02fb3e5a8",
     "lastmod": "2026-12-31"
   },
   "scoring.html": {
-    "sha256": "6b10a2c0b4de776ac68a2cd1b80d8b10b70e0ec410ce1a55022ec2b006307f96",
+    "sha256": "3fc929e826c450a163ae20e9aa3956a11eab9fc0bf12c4b18e1cad24fd30c991",
     "lastmod": "2026-12-31"
   },
   "discover.html": {
-    "sha256": "feef97865136d09a69ec5f723a75ab9fc54ecda5ecbbee6abd304af1025cead3",
+    "sha256": "1dfc683c5d7b0703756b169f744332778bbb00eae860c210265d55bdd2e48cee",
     "lastmod": "2026-12-31"
   },
   "team/argentina.html": {
@@ -32,7 +32,7 @@
     "lastmod": "2026-12-31"
   },
   "team/chile.html": {
-    "sha256": "7ada6a8f740f86994cfda72fc759d709bbb1bf49294ae1c67d25080192c12c03",
+    "sha256": "9c85c16f3d20d7a816e353876243b887f6d09f9a04bb91611a8a4f400dc655fd",
     "lastmod": "2026-12-31"
   },
   "team/england.html": {
@@ -92,11 +92,11 @@
     "lastmod": "2026-12-31"
   },
   "team/usa.html": {
-    "sha256": "1348f24a8371146ad9632dad53c53d2e7916c27271194ec961579d6a365cd484",
+    "sha256": "e4723b1051754ce38d3c0c7a9168d108d18e7fe027a40a0a4a31d08edf13882f",
     "lastmod": "2026-12-31"
   },
   "team/uruguay.html": {
-    "sha256": "4924fa0352d3a196d082dace45ab9c77f26a4e46eb3b189d63ee3dcd2502aa86",
+    "sha256": "f4afb56218726ae809ab55b7a4b7674705777533397dcba2c0b2a36810975355",
     "lastmod": "2026-12-31"
   },
   "team/wales.html": {

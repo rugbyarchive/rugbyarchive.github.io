@@ -12,7 +12,8 @@
 "use strict";
 
 var D = window.RUGBY_DATA;
-if (!D || window.__dataFailed || !window.RUGBY_MATCH_REVIEWS) {
+if (!D || window.__dataFailed || !window.RUGBY_MATCH_REVIEWS ||
+    !window.RUGBY_RECORD_ORDER || typeof window.RUGBY_RECORD_ORDER.prefer !== "function") {
   document.getElementById("loading").hidden = true;
   if (!document.getElementById("release-error")) document.getElementById("dataerror").hidden = false;
   return;
