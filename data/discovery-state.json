@@ -1,26 +1,26 @@
 {
   "index.html": {
-    "sha256": "357ddd60b11ed99ccaf17c1fc720da221932835f7a9bd0dec8d330145a19d9fb",
+    "sha256": "90aff014964aa7da9a7aa34b7419c845d00c61f0e2edf3c672e473353e6b71ff",
     "lastmod": "2027-01-01"
   },
   "about.html": {
-    "sha256": "626d7508d2e93ae5f1d35ef9e2a76495773d3b84db8c7dc47c8cbf9bc8fc4471",
+    "sha256": "97888da816d2b090d7d653a67c6dc84beae9e51b603d04696c662d8403b6c2d5",
     "lastmod": "2027-01-01"
   },
   "head-to-head.html": {
-    "sha256": "adfb15c81ae409edd8cf779ab9fca94e65d2f0f8056c5528cd536dca5f8f8c3e",
+    "sha256": "d9e51b30756e0b44b7530708f3755f8cb417f0d2daeca1b10315974074b11cbd",
     "lastmod": "2027-01-01"
   },
   "rankings.html": {
-    "sha256": "a61672799a8144e1bc85ef7dd7f48e74b4056a52b582ff530425370ffafd1336",
+    "sha256": "9a72d1401ac9f6e4e48f774edf77e79b209acf23e01e4f985695bfc3034a9b91",
     "lastmod": "2027-01-01"
   },
   "scoring.html": {
-    "sha256": "33959a96634e652e39ad48825587000b8732c3eec576ae737b3779792279877f",
+    "sha256": "5729c1ed631be65ea4adf39c53a0a6cb504e56fa62acadb478774b322a4ad861",
     "lastmod": "2027-01-01"
   },
   "discover.html": {
-    "sha256": "002ee37b8309a4bacf04adc4cd7c8b6defd36854080d7393508771129246b52b",
+    "sha256": "3f3d2926ff94814e07974e04d8c7e7da4e18e83ba2cad980903a1a9d2d56a993",
     "lastmod": "2027-01-01"
   },
   "team/argentina.html": {
@@ -88,7 +88,7 @@
     "lastmod": "2027-01-01"
   },
   "team/tonga.html": {
-    "sha256": "6015b9f45308b0088d585241464f8c083d7b78d7bc8949c45c84faf0f43f9d4c",
+    "sha256": "1bd914b5f33c6769ee4f13306b0c2d5bf8aa3438ecff1fb0a41d10fbd0ca4448",
     "lastmod": "2027-01-01"
   },
   "team/usa.html": {
