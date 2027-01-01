@@ -189,12 +189,29 @@ const { pathToFileURL } = require('node:url');
   await hash(p, 'country=South%20Korea&venue=Namdong%20Asiad%20Rugby%20Stadium');
   assert.equal(await p.evaluate(() => __ARCHIVE.stats().played), atNamdong);
   await hash(p, 'team=France');
-  await hash(p, 'venue=Kalevi%20Keskstaadion');
-  assert.equal(await p.evaluate(() => __ARCHIVE.state().team), 'France');
-  assert.equal(
-    await p.locator('#link-notice a').getAttribute('href'),
-    '#match=EST-NOR-2026-05-02-001',
-  );
+  for (const mobile of [false, true]) {
+    const est = await page('index', '#venue=Kalevi%20Keskstaadion', mobile);
+    try {
+      await est.waitForFunction(() => window.__ARCHIVE?.state().venue === 'Kalevi Keskstaadion');
+      assert.equal(await est.evaluate(() => __ARCHIVE.stats().played), 1);
+      assert.equal(await est.locator('#link-notice').isVisible(), false);
+      await hash(est, 'city=Tallinn&opp=Turkey');
+      assert.equal(await est.evaluate(() => __ARCHIVE.state().city), 'Tallinn');
+      assert.equal(await est.evaluate(() => __ARCHIVE.stats().played), 1);
+      await hash(est, 'team=France');
+      for (const query of ['opp=Norway', 'yearFrom=2026', 'dateFrom=2026-05-02&dateTo=2026-05-02']) {
+        await hash(est, 'venue=Kalevi%20Keskstaadion&' + query);
+        assert.equal(await est.evaluate(() => __ARCHIVE.state().team), 'France');
+        assert.equal(await est.locator('#link-notice a').getAttribute('href'), '#match=EST-NOR-2026-05-02-001');
+      }
+      await hash(est, 'city=Tallinn&opp=Finland');
+      assert.match(await est.locator('#link-notice a').getAttribute('href'), /city=Tiskre/);
+      await hash(est, 'venue=Kalevi%20Keskstaadion&yearTo=2020');
+      assert.equal(await est.evaluate(() => __ARCHIVE.stats().played), 1);
+      assert.equal(await est.locator('#link-notice').isVisible(), false);
+      assert.deepEqual(est.errors, []);
+    } finally { await est.close(); }
+  }
   await hash(p, 'country=Estonia&city=Tiskre&venue=Estonian%20National%20Cricket%20and%20Rugby%20Field');
   assert.equal(await p.evaluate(() => __ARCHIVE.state().city), 'Tiskre');
   assert.equal(await p.locator('#link-notice').isVisible(), false);

@@ -3610,7 +3610,28 @@ function readHash(raw) {
   }
   // Reject incompatible place names before the cascading pickers can
   // silently discard one of them and broaden a shared search.
-  if (patch.venue === oldGround && !LK.stadium.includes(oldGround)) {
+  // Tallinn and Kalevi are real search terms again. Only offer a correction
+  // when the teams and dates fit a displaced fixture and no current one.
+  var nationalField = 'Estonian National Cricket and Rugby Field';
+  function estoniaTarget(venue, id) {
+    var team = patch.team && teamIndexOf(patch.team);
+    var opp = patch.opp && teamIndexOf(patch.opp);
+    var stadium = LK.stadium.indexOf(venue);
+    var city = LK.city.indexOf('Tallinn');
+    return ROWS.some(function (row, i) {
+      if (id && row[F.match_id] !== id) return false;
+      if (venue ? row[F.stadium] !== stadium : row[F.city] !== city) return false;
+      if (patch.team && row[F.home] !== team && row[F.away] !== team) return false;
+      if (patch.opp && row[F.home] !== opp && row[F.away] !== opp) return false;
+      return (!patch.yearFrom || YEAR[i] >= patch.yearFrom) &&
+        (!patch.yearTo || YEAR[i] <= patch.yearTo) &&
+        (!patch.dateFrom || row[F.date] >= patch.dateFrom) &&
+        (!patch.dateTo || row[F.date] <= patch.dateTo);
+    });
+  }
+  if (patch.venue === oldGround && (!patch.country || patch.country === 'Estonia') &&
+      (!patch.city || patch.city === 'Tallinn') && !estoniaTarget(oldGround) &&
+      estoniaTarget(nationalField, 'EST-NOR-2026-05-02-001')) {
     L.notice('Kalevi Keskstaadion was listed in error for Estonia v Norway on 2 May 2026. The match was played in Tiskre. Your filters are unchanged.');
     var link = document.createElement('a');
     link.href = '#match=EST-NOR-2026-05-02-001';
@@ -3620,8 +3641,8 @@ function readHash(raw) {
   }
   // Before the venue review five games at this field used Tallinn.
   // Offer the corrected location without replacing an active search.
-  var nationalField = 'Estonian National Cricket and Rugby Field';
-  if (patch.city === 'Tallinn' && (!LK.city.includes('Tallinn') || patch.venue === nationalField)) {
+  if (patch.city === 'Tallinn' && (patch.venue === nationalField ||
+      (!patch.venue && !estoniaTarget() && estoniaTarget(nationalField)))) {
     if ((patch.country && patch.country !== 'Estonia') || (patch.venue && patch.venue !== nationalField)) {
       L.notice('The locations in this link do not go together in the archive. Your filters are unchanged.');
       return false;
