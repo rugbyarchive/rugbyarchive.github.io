@@ -10017,15 +10017,15 @@
 2019-10-12,Hungary,Latvia,38,13,H,25,0,0,1,0,1,,,,,,,,31.569,134,37.6189,86,Hungary,Latvia,0,68,38.95,57,43.44,HUN-LVA-2019-10-12-001,1,,,,,,,,,,,,
 2019-10-12,Finland,Moldova,20,15,H,5,0,0,1,0,1,,,,,,,,30.8752,138,33.5548,118,Finland,Moldova,0,90,31.64,55,44.08,FIN-MDA-2019-10-12-001,1,,,,,,,,,,,,
 2019-10-12,Croatia,Israel,39,10,H,29,0,0,1,0,1,,,,,,,,39.5045,65,36.1226,95,Croatia,Israel,0,47,46.52,61,42.17,HRV-ISR-2019-10-12-001,1,,,,,,,,,,,,
-2019-10-12,Bulgaria,Serbia,71,7,H,64,0,0,1,0,1,,,,,,,,32.6711,127,31.3929,137,Bulgaria,Serbia,0,87,33.07,85,33.45,BGR-SRB-2019-10-12-001,1,,,,,,,,,,,,
+2019-10-12,Bulgaria,Serbia,71,7,H,64,0,0,1,0,1,"National Sports Academy ""Vassil Levski""",Sofia,Bulgaria,2019-20 Rugby Europe Conference 2 South,Official International,,,32.6711,127,31.3929,137,Bulgaria,Serbia,0,87,33.07,85,33.45,BGR-SRB-2019-10-12-001,1,10,9,1,0,0,0,1,1,0,0,0,0
 2019-10-13,Uruguay,Wales,13,35,A,22,1,1,1,0,1,EGAO Kenko Stadium,Kumamoto,Japan,2019 Rugby World Cup,Pool D,,27317,51.5887,18,69.3553,2,Uruguay,Wales,0,18,67.41,2,88.88,URY-WAL-2019-10-13-001,1,1,1,2,0,0,0,4,4,0,0,0,1
 2019-10-13,Tonga,USA,31,19,H,12,1,1,1,0,1,Hanazono Rugby Stadium,Higashiosaka,Japan,2019 Rugby World Cup,Pool C,,22012,51.0739,19,52.7741,16,Tonga,USA,0,16,69.22,13,71.82,TON-USA-2019-10-13-001,1,4,4,1,0,0,0,3,2,0,0,0,0
 2019-10-13,Japan,Scotland,28,21,H,7,0,1,1,0,1,International Stadium Yokohama,Yokohama,Japan,2019 Rugby World Cup,Pool A,,67666,62.2761,9,62.3867,8,Japan,Scotland,0,8,80.7,9,80.62,JPN-SCO-2019-10-13-001,1,4,4,0,0,0,0,3,3,0,0,0,0
-2019-10-19,Slovenia,Israel,28,28,D,0,0,0,1,0,1,,,,,,,,32.748,126,35.5799,101,Slovenia,Israel,0,71,37.77,61,41.78,SVN-ISR-2019-10-19-001,1,,,,,,,,,,,,
-2019-10-19,Serbia,Turkey,30,15,H,15,0,0,1,0,1,,,,,,,,30.5346,140,33.9737,112,Serbia,Turkey,0,89,32.35,,,SRB-TUR-2019-10-19-001,1,,,,,,,,,,,,
+2019-10-19,Slovenia,Israel,28,28,D,0,0,0,1,0,1,Stadion Oval Gunclje,Ljubljana,Slovenia,2019-20 Rugby Europe Conference 1 South,Official International,,250,32.748,126,35.5799,101,Slovenia,Israel,0,71,37.77,61,41.78,SVN-ISR-2019-10-19-001,1,3,2,3,0,0,0,4,1,2,0,0,0
+2019-10-19,Serbia,Turkey,30,15,H,15,0,0,1,0,1,NC Makis,Belgrade,Serbia,2019-20 Rugby Europe Conference 2 South,Official International,,215,30.5346,140,33.9737,112,Serbia,Turkey,0,89,32.35,,,SRB-TUR-2019-10-19-001,1,4,2,1,1,0,0,3,0,0,0,0,0
 2019-10-19,Luxembourg,Czechia,7,36,A,29,0,0,1,0,1,Stade Josy Barthel,Luxembourg,Luxembourg,2019-20 Rugby Europe Conference 1 North,Official International,,700,35.1049,105,38.6094,76,Luxembourg,Czechia,0,58,42.55,38,49.06,LUX-CZE-2019-10-19-001,1,1,1,0,0,0,0,6,3,0,0,0,0
 2019-10-19,Ireland,New Zealand,14,46,A,32,1,1,1,0,1,Tokyo Stadium,Chofu,Japan,2019 Rugby World Cup,Quarter-final,,48656,66.7386,4,71.2293,1,Ireland,New Zealand,0,4,85.94,1,91.0,IRE-NZL-2019-10-19-001,1,1,1,0,0,0,1,7,4,1,0,0,0
-2019-10-19,Cyprus,Croatia,20,25,A,5,0,0,1,0,1,,,,,,,,32.5489,129,40.0472,60,Cyprus,Croatia,0,,,45,46.92,CYP-HRV-2019-10-19-001,1,,,,,,,,,,,,
+2019-10-19,Cyprus,Croatia,20,25,A,5,0,0,1,0,1,Stelios Kyriakides Stadium,Paphos,Cyprus,2019-20 Rugby Europe Conference 1 South,Official International,,500,32.5489,129,40.0472,60,Cyprus,Croatia,0,,,45,46.92,CYP-HRV-2019-10-19-001,1,1,0,5,0,0,0,3,2,2,0,0,0
 2019-10-19,Australia,England,16,40,A,24,1,1,1,0,1,Oita Stadium,Oita,Japan,2019 Rugby World Cup,Quarter-final,,36954,64.1721,6,68.4286,3,Australia,England,0,6,83.53,3,88.14,AUS-ENG-2019-10-19-001,1,1,1,3,0,0,0,4,4,4,0,0,0
 2019-10-20,Japan,South Africa,3,26,A,23,0,1,1,0,1,Tokyo Stadium,Chofu,Japan,2019 Rugby World Cup,Quarter-final,,48831,63.6982,6,66.2431,4,Japan,South Africa,0,7,82.09,5,85.76,JPN-RSA-2019-10-20-001,1,0,0,1,0,0,0,3,1,3,0,0,0
 2019-10-20,France,Wales,19,20,A,1,1,1,1,0,1,Oita Stadium,Oita,Japan,2019 Rugby World Cup,Quarter-final,,34426,62.9913,6,69.3553,4,France,Wales,0,8,81.38,2,88.88,FRA-WAL-2019-10-20-001,1,3,2,0,0,0,0,2,2,2,0,0,0
