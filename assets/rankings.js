@@ -388,6 +388,7 @@ function showRankingGaps(teamIds) {
 var hostContexts = [
   ["TPE-THA-2011-05-07-001", "Chinese Taipei", "Thailand", "2011-05-09"],
   ["BRA-CAN-2018-02-17-001", "Brazil", "Canada", "2018-02-19"],
+  ["LBN-QAT-2019-04-05-001", "Lebanon", "Qatar", "2019-04-08"],
   ["BFA-ZWE-2021-07-18-001", "Burkina Faso", "Zimbabwe", "2021-07-19"],
   ["ROU-ESP-2023-03-19-001", "Romania", "Spain", "2023-03-20"],
   ["SAM-JPN-2024-09-15-001", "Samoa", "Japan", "2024-09-23"],
